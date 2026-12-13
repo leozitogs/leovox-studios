@@ -17,7 +17,7 @@
 
 import { type RefObject, useEffect } from 'react'
 import { gsap, ScrollTrigger } from '../../lib/gsap'
-import { NAVEGOU_EVENT } from '../../lib/navegar'
+import { NAVEGOU_EVENT, QUADRO_LIVRE_EVENT } from '../../lib/navegar'
 import { pixoEscrito } from './pixo'
 
 const HEADER_TRIGGER = 0.66 // progresso do pin em que o encolhimento começa
@@ -358,8 +358,16 @@ export function useHeroScroll(
       // fora de quadro) e logo depois de um salto pelo próprio menu, que
       // não deve sumir com a pill que acabou de ser usada.
       let ignorarAte = 0
+      // Na última tela (Contato) o cartaz ocupa o quadro inteiro: a pill
+      // se recolhe assim que ninguém a está usando.
+      let quadroLivre = false
+      const onQuadroLivre = (ev: Event) => {
+        quadroLivre = (ev as CustomEvent<{ livre: boolean }>).detail.livre
+        if (quadroLivre && pastHero) hidePill()
+      }
       const onPointer = (ev: PointerEvent) => {
         cursorNoTopo = ev.clientY <= 96
+        if (quadroLivre && pastHero && !cursorNoTopo) hidePill()
         if (!pastHero || !pillHidden || !cursorNoTopo) return
         pillAcc = 0
         showPill()
@@ -388,10 +396,12 @@ export function useHeroScroll(
       window.addEventListener('pointermove', onPointer, { passive: true })
       navPill?.addEventListener('focusin', onFoco)
       window.addEventListener(NAVEGOU_EVENT, onNavegou)
+      window.addEventListener(QUADRO_LIVRE_EVENT, onQuadroLivre)
       soltarPill = () => {
         window.removeEventListener('pointermove', onPointer)
         navPill?.removeEventListener('focusin', onFoco)
         window.removeEventListener(NAVEGOU_EVENT, onNavegou)
+        window.removeEventListener(QUADRO_LIVRE_EVENT, onQuadroLivre)
         window.removeEventListener('resize', onResize)
         resizeCall?.kill()
         gestos.forEach((g) => window.removeEventListener(g, marcarPessoa))

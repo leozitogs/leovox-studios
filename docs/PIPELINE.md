@@ -18,10 +18,10 @@ com mecânica própria, e nenhuma transição parece reload. Este documento
 | 4 | Selected Projects · O trailer | Absorvida pela tira dos Pilares (v4) | Fundida na cena 3 |
 | 5 | Case Index · O acervo | Lista completa com filtros | Em revisão (ver nota) |
 | 6 | Case Study · O close-up | Página dedicada de cada projeto | Roteirizada |
-| 7 | Sobre · O making-of | A história como prova viva da tese | Roteirizada |
-| 8 | Contato · A próxima cena é a sua | A tagline vira CTA | Roteirizada |
+| 7 | Sobre · O making-of | A história como prova viva da tese | Construída com placeholders |
+| 8 | Contato · A próxima cena é a sua | O cartaz do megafone, com o convite | Em revisão |
 | 9 | 404 · Fora do roteiro | Erro tratado como cena | Roteirizada |
-| + | Footer · Obrigado. | Despedida monumental + easter egg | Roteirizada |
+| + | Footer · Obrigado. | A faixa preta do mesmo cartaz | Em revisão |
 
 ## Cena 1 · Hero · A primeira tomada · ENTREGUE
 
@@ -209,7 +209,18 @@ um estúdio de verdade, não um one-man show. Formato provável: making-of
 do fundador + cards de elenco com função e assinatura à mão. Nomes,
 fotos e funções entram no briefing da cena.
 
-## Cena 8 · Contato · A próxima cena é a sua · ROTEIRIZADA
+## Cena 8 · Contato · A próxima cena é a sua · EM REVISÃO
+
+Atualização de 2026-12-12: Contato e Footer viraram uma tela só, o cartaz
+do megafone, a partir de uma arte de referência enviada pelo PO. A folha
+do Sobre continua subindo depois de "A próxima cena é a sua." e revela o
+cartaz verde, parado atrás dela. "CONTA SEU SONHO." chama, a barra dupla
+é o botão que abre o e-mail, e os stickers da marca entram no megafone e
+no grito. O megafone é um objeto 3D (modelado no Blender por script, em
+`scripts/blender/megafone.py`) com sombra em halftone e contorno de
+tinta: mira o cursor, gira na mão e grita no clique. O texto abaixo fica
+como registro do roteiro original.
+
 
 O clímax comercial. "Desenvolva seus sonhos" deixa de ser headline e
 vira CTA: o botão que o filme inteiro construiu. Fecha o círculo com o
@@ -223,7 +234,13 @@ Erro tratado como cena, não como página quebrada. O mascote perdido
 fora do set, uma linha de humor na voz da marca, e um caminho único e
 óbvio de volta pra primeira tomada.
 
-## Footer · Obrigado. · ROTEIRIZADA
+## Footer · Obrigado. · EM REVISÃO
+
+Atualização de 2026-12-12: o Footer é a faixa preta na base do cartaz do
+Contato, com a marca, o agradecimento, o endereço e a volta ao início. O
+braço que segura o megafone sai de trás dela. O easter egg é o grito. O
+texto abaixo fica como registro do roteiro original.
+
 
 Despedida monumental: a palavra Obrigado. em escala de cena, e o
 mascote como recompensa escondida pra quem chegou até o fim. O easter

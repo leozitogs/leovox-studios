@@ -4,6 +4,8 @@ import { Header } from './components/Header'
 import { ErrorHud } from './components/ErrorHud'
 import { Loader } from './components/Loader'
 import { destroyLenis, initLenis, stopLenis } from './lib/lenis'
+import { Contato } from './scenes/Contato'
+import { Footer } from './scenes/Footer'
 import { Hero } from './scenes/Hero'
 import { Manifesto } from './scenes/Manifesto'
 import { Pilares } from './scenes/Pilares'
@@ -37,6 +39,10 @@ export default function App() {
           </div>
           {/* a folha da Cena 7 sobe por cima do fecho verde dos Pilares */}
           <Sobre />
+          {/* e depois sobe de novo, revelando o cartaz do megafone atrás dela */}
+          <Contato>
+            <Footer />
+          </Contato>
         </main>
         {/* a lâmina de verde chapado dos saltos longos do menu (lib/navegar) */}
         <div className="lamina" aria-hidden="true" />

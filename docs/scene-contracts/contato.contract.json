@@ -1,0 +1,25 @@
+{
+  "$schema": "../../harness/schemas/scene-contract.schema.json",
+  "id": "contato",
+  "title": "Contato e Footer · O cartaz do megafone",
+  "route": "/",
+  "viewports": ["desktop", "mobile", "reduced-motion"],
+  "states": ["coberta", "revelada", "grito", "giro"],
+  "acceptance": [
+    "A folha do Sobre sobe e revela o cartaz verde, que fica parado atrás dela, na ida e na volta",
+    "Contato e Footer dividem a mesma tela: cartaz verde em cima, faixa preta embaixo",
+    "O megafone é um objeto 3D no canvas persistente, com sombra em retícula e contorno de tinta",
+    "A boca do megafone mira o cursor, o arrasto gira o objeto e ao soltar ele volta à pose",
+    "Clique, Enter e a chegada ao cartaz disparam o grito: raios, onda e stickers da marca",
+    "Arrastar o megafone não conta como grito",
+    "As setas do teclado giram o megafone como o arrasto, e soltar a tecla devolve a pose",
+    "O balanço solto do megafone para em menos de 5 segundos depois do grito",
+    "O convite abre o e-mail oficial em um clique e o endereço fica visível na faixa",
+    "O botão Contato do menu leva ao cartaz inteiro e a pill se recolhe quando ninguém a usa",
+    "Foco de teclado nunca fica atrás da folha do Sobre",
+    "Sem WebGL, o mesmo desenho aparece como imagem parada",
+    "Reduced motion mantém o megafone parado e o grito cola um sticker, sem voo",
+    "Fora de cena o canvas para de renderizar e não fica por cima das outras cenas"
+  ],
+  "forbidden": ["glow", "neon", "degradê de luz", "corte branco", "marca de terceiros", "formulário"]
+}

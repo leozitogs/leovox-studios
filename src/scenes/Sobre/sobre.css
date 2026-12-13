@@ -19,6 +19,9 @@
   color: var(--color-black);
   border-radius: var(--sv-raio) var(--sv-raio) 0 0;
   box-shadow: 0 -30px 60px rgba(0, 0, 0, 0.18);
+  /* as fitas (112vw), o fio e o retrato sangram de propósito pros lados:
+     clip corta só na horizontal, sem criar contêiner de rolagem */
+  overflow-x: clip;
 }
 
 /* o papel da folha, por baixo de tudo */
@@ -723,4 +726,15 @@
     left: calc(4% + var(--i) * 32%);
     width: 28vw;
   }
+}
+
+/* ---------- A saída ----------
+   No fim a folha continua subindo e revela o cartaz do Contato, parado
+   atrás dela: os cantos de baixo também são de papel cortado, e a sombra
+   fica só em cima, pra não sujar o verde chapado. */
+
+.sobre {
+  border-bottom-right-radius: var(--sv-raio);
+  border-bottom-left-radius: var(--sv-raio);
+  box-shadow: 0 -60px 60px -30px rgba(0, 0, 0, 0.18);
 }

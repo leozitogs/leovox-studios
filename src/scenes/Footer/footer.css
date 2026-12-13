@@ -1,0 +1,108 @@
+/* ============================================================
+   Footer · Obrigado. · a faixa preta do cartaz (ver contato.css:
+   --u e --ct-faixa-h vêm da cena que o recebe)
+   ============================================================ */
+
+.rodape {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--ct-faixa-h);
+  color: var(--color-green);
+  font-family: var(--font-numeric);
+  text-transform: uppercase;
+}
+
+.rd-logo {
+  position: absolute;
+  left: calc(34 * var(--u));
+  top: 50%;
+  height: calc(58 * var(--u));
+  translate: 0 -50%;
+}
+
+.rd-texto {
+  position: absolute;
+  left: calc(152 * var(--u));
+  top: 50%;
+  font-size: max(12px, calc(9.5 * var(--u)));
+  line-height: 1.35;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+
+.rd-texto a {
+  position: relative;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* a área de toque passa da linha sem mexer no desenho */
+.rd-texto a::after {
+  content: '';
+  position: absolute;
+  inset: -0.5em -0.6em;
+}
+
+/* a barra partida da arte: traço, palavra, traço */
+.rd-topo {
+  position: absolute;
+  left: calc(372 * var(--u));
+  top: 50%;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  translate: 0 -50%;
+}
+
+.rd-topo span {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  padding: calc(3 * var(--u)) calc(6 * var(--u));
+  background: var(--color-green);
+  border-radius: calc(2 * var(--u));
+  color: var(--color-black);
+  font-family: var(--font-display);
+  font-size: max(11px, calc(8.5 * var(--u)));
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: background-color var(--duration-micro) ease;
+}
+
+.rd-topo span::before,
+.rd-topo span::after {
+  content: '';
+  width: calc(14 * var(--u));
+  height: calc(2 * var(--u));
+  background: currentColor;
+}
+
+.rd-topo:hover span,
+.rd-topo:focus-visible span {
+  background: var(--color-papel);
+}
+
+.rodape a:focus-visible {
+  outline: 2px solid var(--color-offwhite);
+  outline-offset: 4px;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .rd-logo {
+    left: calc(24 * var(--u));
+    top: calc(42 * var(--u));
+    height: calc(52 * var(--u));
+  }
+
+  .rd-texto {
+    left: calc(118 * var(--u));
+    top: calc(42 * var(--u));
+  }
+
+  .rd-topo {
+    left: calc(24 * var(--u));
+    top: calc(112 * var(--u));
+  }
+}

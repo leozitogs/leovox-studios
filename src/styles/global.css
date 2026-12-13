@@ -67,6 +67,12 @@ button {
   pointer-events: none;
 }
 
+/* fora de cena o canvas para de renderizar e o último quadro não pode
+   ficar por cima das outras cenas */
+.persistent-canvas[data-ativo='false'] {
+  visibility: hidden;
+}
+
 /* O Canvas do R3F recebe estilo próprio e pode voltar a participar do
    hit-test em alguns browsers. O totem é decorativo; nenhum pixel dele
    pode bloquear controles DOM das cenas. */

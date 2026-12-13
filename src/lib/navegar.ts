@@ -33,6 +33,13 @@ export function marcarRolagem(segundos: number): void {
 
 export const NAVEGOU_EVENT = 'leovox:navegou'
 
+/** Uma cena pede (ou devolve) o quadro inteiro, sem a pill por cima. */
+export const QUADRO_LIVRE_EVENT = 'leovox:quadro-livre'
+
+export function pedirQuadroLivre(livre: boolean): void {
+  window.dispatchEvent(new CustomEvent(QUADRO_LIVRE_EVENT, { detail: { livre } }))
+}
+
 /** A cena registra um destino; devolve a função que o remove. */
 export function registrarDestino(id: string, resolver: Resolver): () => void {
   destinos.set(id, resolver)
@@ -55,14 +62,15 @@ function avisar(id: string): void {
   window.dispatchEvent(new CustomEvent(NAVEGOU_EVENT, { detail: { id } }))
 }
 
-export async function irPara(id: string): Promise<boolean> {
+/** `direto` pula a viagem: foco de teclado não pode esperar a câmera. */
+export async function irPara(id: string, direto = false): Promise<boolean> {
   const y = destinoY(id)
   if (y === null || emSalto) return false
   const lenis = getLenis()
   const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const distancia = Math.abs(y - window.scrollY)
 
-  if (!lenis || reduzido) {
+  if (!lenis || reduzido || direto) {
     if (lenis) lenis.scrollTo(y, { immediate: true, force: true })
     else window.scrollTo(0, y)
     avisar(id)
