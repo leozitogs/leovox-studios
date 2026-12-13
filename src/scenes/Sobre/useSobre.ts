@@ -236,7 +236,7 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
     const st = ScrollTrigger.create({
       trigger: section,
       start: 'top bottom',
-      // O rodapé da cena ainda está visível no limite de rolagem da página.
+      // A folha segue viva enquanto sobe e revela o Contato atrás dela.
       end: 'bottom top',
       onToggle: (self) => {
         ativa = self.isActive

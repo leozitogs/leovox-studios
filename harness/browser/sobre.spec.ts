@@ -95,7 +95,12 @@ test('a folha de contato é uma lista em ordem e só declara placeholders', asyn
 
 test('o salto direto ao fim resolve as anotações e mantém o varal ativo', async ({ app }) => {
   test.skip(ESTATICO(test.info().project.name), 'Sem pin, a cena já nasce resolvida')
-  await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('sobre', 1))
+  // o último quadro da cena: a base da folha encosta na base da janela. Daí em
+  // diante ela continua subindo e revela o Contato
+  await app.evaluate(() => {
+    const altura = document.querySelector<HTMLElement>('.sobre')!.offsetHeight
+    return window.__LEOVOX_HARNESS__!.setProgress('sobre', altura / (altura + window.innerHeight))
+  })
 
   await expect(app.locator('.sv-tira.is-circulada')).toHaveCount(3)
   await expect(app.locator('.sv-tese')).toHaveClass(/is-assinada/)

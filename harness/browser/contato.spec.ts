@@ -71,12 +71,16 @@ test('o megafone grita no clique e no Enter, e girar não é gritar', async ({ a
 
 test('as setas giram o megafone sem gritar', async ({ app }) => {
   test.skip(test.info().project.name !== 'chromium-reduced-motion', 'O giro é direto, sem mola')
+  // três fotos do 3D desenhado sem placa de vídeo passam dos 30s do padrão
+  test.slow()
   await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('contato', 1))
   const megafone = app.getByRole('button', { name: /gritar no megafone/i })
   await expect(app.locator('.persistent-canvas canvas')).toBeVisible()
   await app.waitForTimeout(1500)
   await megafone.focus()
-  const quadro = () => app.locator('.ct-frente').screenshot()
+  const r = (await megafone.boundingBox())!
+  const clip = { x: r.x + r.width / 3, y: r.y + r.height / 3, width: 160, height: 160 }
+  const quadro = () => app.screenshot({ clip })
   const pose = await quadro()
   await app.keyboard.down('ArrowLeft')
   await app.waitForTimeout(300)
