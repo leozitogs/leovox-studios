@@ -4,11 +4,14 @@
 // duas fitas cruzadas na borda (o negativo e a fita do set). Dentro dela:
 // a folha de contato, em que cada tira se revela do papel ao halftone e a
 // mesma mão que assina o hero circula o take que vale; a tese em pessoa;
-// e o elenco secando no varal, que passa a vez ao contato.
+// e o elenco secando no varal, que passa a vez ao contato. O retrato do
+// fundador é uma TV de tubo 3D (src/canvas/Tv.tsx) com a foto dele na tela.
 
 import { type CSSProperties, useRef } from 'react'
 import { ELENCO, FITA_NEGATIVO, FITA_SET, SETAS_DO_RETRATO, TIRAS, type Tira } from './conteudo'
+import { useTvDoRetrato } from './useTvDoRetrato'
 import { useSobre } from './useSobre'
+import { useTv } from '../../lib/tv'
 import './sobre.css'
 
 // o círculo à mão: uma volta e um pouco, com o tremor de quem desenha
@@ -110,6 +113,8 @@ function TiraDeContato({ tira }: { tira: Tira }) {
 export function Sobre() {
   const sectionRef = useRef<HTMLElement>(null)
   useSobre(sectionRef)
+  useTvDoRetrato(sectionRef)
+  const { plano, pronto, colorido } = useTv()
 
   return (
     <section
@@ -157,35 +162,70 @@ export function Sobre() {
       </div>
 
       <div className="sv-tese">
-        <h3 className="sv-tese-frase">
-          Designer que
-          <br />
-          programa.
-          <br />
-          Engenheiro que
-          <br />
-          <span className="sv-sublinha">
-            desenha.
-            <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-              <path pathLength={1} d="M1 6 C 20 3, 45 8, 70 4 S 92 5, 99 3" />
-            </svg>
-          </span>
-        </h3>
+        <div className="sv-tese-texto">
+          <h3 className="sv-tese-frase">
+            Designer que
+            <br />
+            programa.
+            <br />
+            Engenheiro que
+            <br />
+            <span className="sv-sublinha">
+              desenha.
+              <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                <path pathLength={1} d="M1 6 C 20 3, 45 8, 70 4 S 92 5, 99 3" />
+              </svg>
+            </span>
+          </h3>
+          {/* as provas anotadas à mão, fora de ordem, apontando pra TV */}
+          <ul className="sv-setas" role="list">
+            {SETAS_DO_RETRATO.map((s) => (
+              <li key={s}>
+                {s}
+                <svg viewBox="0 0 120 60" aria-hidden="true">
+                  <path
+                    pathLength={1}
+                    d="M6 42 C 38 12, 78 52, 112 22 M112 22 l -21 -1 M112 22 l -6 19"
+                  />
+                </svg>
+              </li>
+            ))}
+          </ul>
+        </div>
         <figure className="sv-retrato" data-placeholder="true">
-          <img
-            src="/branding/mascot/mascot-full-body/mascot-hero-fallback.png"
-            alt="Placeholder do retrato do fundador"
-            draggable={false}
-          />
+          {/* a sombra da TV, impressa em retícula */}
+          <span className="sv-sombra" aria-hidden="true" />
+          {/* a TV de tubo é 3D, no canvas persistente; aqui fica o lugar dela.
+              Enquanto o 3D não chega, e sem WebGL, a mesma TV parada. Na tela,
+              a foto do fundador em retícula: o toque (ou Enter) solta a onda
+              de cor e o seguinte a desfaz. Tocar o gabinete ou as setas giram.
+              Sem WebGL não há o que alternar: o mesmo nó vira só imagem */}
+          <button
+            type="button"
+            className="sv-tv"
+            role={plano ? 'img' : undefined}
+            tabIndex={plano ? -1 : undefined}
+            aria-pressed={plano ? undefined : colorido}
+            aria-disabled={!plano && !pronto ? true : undefined}
+            aria-describedby={plano ? undefined : 'sv-tv-uso'}
+            aria-keyshortcuts={plano ? undefined : 'ArrowLeft ArrowRight'}
+            aria-label={
+              plano
+                ? 'Foto do fundador em retícula, preto sobre branco, na tela de uma TV de tubo coberta de stickers'
+                : 'Foto do fundador em cor, na tela de uma TV de tubo coberta de stickers'
+            }
+          >
+            {plano || !pronto ? <img src="/commons/tv.webp" alt="" draggable={false} /> : null}
+          </button>
+          {/* o centro do botão cai na tela da TV: Enter e clique de leitor de
+              tela (sem ponto) soltam a onda do meio, nunca giram */}
+          <span id="sv-tv-uso" className="sv-so-leitor">
+            Enter ou espaço troca entre retícula e cor. As setas giram a TV.
+          </span>
           <figcaption className="sv-ficha">
             <span>Fundador · file 01/02</span>
             <span>Recife, BR</span>
           </figcaption>
-          <ul className="sv-setas">
-            {SETAS_DO_RETRATO.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
         </figure>
       </div>
 

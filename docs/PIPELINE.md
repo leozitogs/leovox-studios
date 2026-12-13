@@ -200,7 +200,15 @@ set) correndo com a rolagem. Dentro: a folha de contato com três tiras
 que se revelam do papel ao halftone e a mão que circula o take; a tese
 com o sublinhado verde; o elenco como provas no varal, com a física da
 folha solta, que no fim despencam do varal e passam a vez ao contato.
-Fotos, retrato,
+
+Atualização de 2026-12-13: o retrato do fundador virou uma TV de tubo 3D
+no canvas persistente, na mesma tinta do megafone (creme com retícula e
+contorno preto), com stickers da Leovox, oito deles novos. Na tela, a foto
+do fundador em retícula preta sobre branco; o toque solta uma onda de
+dentro do vidro que deixa a foto em cor, e o toque seguinte a devolve. A tese virou cartaz: a frase maior, as provas anotadas à
+mão em Schoolbell, fora de ordem, e a TV grande com a sombra impressa em
+retícula.
+Fotos,
 letra escaneada e elenco ainda são placeholders declarados. O texto
 abaixo fica como registro do roteiro original.
 

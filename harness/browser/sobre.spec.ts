@@ -143,6 +143,30 @@ test('uma prova se solta quando o navegador retira a captura do ponteiro', async
   }
 })
 
+test('o retrato do fundador é a TV de tubo 3D, desenhada quando chega à tela', async ({ app }) => {
+  test.slow() // o teardown com o 3D aceso demora no swiftshader
+  // girar é enfeite, mas tem caminho fora do arrasto: é um botão
+  const tv = app.getByRole('button', { name: /TV de tubo/ })
+  await expect(tv).toHaveCount(1)
+  const canvas = app.locator('.persistent-canvas')
+  await tv.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await expect(canvas).toHaveAttribute('data-ativo', 'true')
+  await expect(canvas.locator('canvas')).toHaveCount(1)
+  // com WebGL, a TV é 3D: nada de imagem parada por cima do canvas
+  await expect(app.locator('.sv-tv img')).toHaveCount(0)
+  // o toque na tela solta a onda de cor e o seguinte a desfaz; Enter também
+  await expect(tv).toHaveAttribute('aria-pressed', 'false')
+  await tv.click()
+  await expect(tv).toHaveAttribute('aria-pressed', 'true')
+  // com a onda correndo o toque espera: ela leva 1,8 s
+  await app.waitForTimeout(2000)
+  await tv.focus()
+  await app.keyboard.press('Enter')
+  await expect(tv).toHaveAttribute('aria-pressed', 'false')
+  // a sombra é desenho, não conteúdo
+  await expect(app.locator('.sv-sombra')).toHaveAttribute('aria-hidden', 'true')
+})
+
 test('sem pin, a cena já vem revelada, circulada e assinada', async ({ app }) => {
   test.skip(!ESTATICO(test.info().project.name), 'Só reduced motion e telas estreitas')
   await expect(app.locator('.sobre')).toHaveClass(/is-estatica/)

@@ -11,7 +11,7 @@
 .sobre {
   --sv-raio: clamp(18px, 3vw, 44px);
   /* 5:1 sobre o papel: cinza de texto que passa no AA */
-  --sv-cinza: #6e6e68;
+  --sv-cinza: #63635d;
   --sv-papel: #ece9e1;
   position: relative;
   z-index: calc(var(--z-content) + 1);
@@ -151,7 +151,7 @@
 }
 
 .sv-fita--set {
-  margin-top: 0.1em;
+  margin-top: 0.4em;
   padding: 0.42em 0 0.3em;
   background: var(--color-green);
   color: var(--color-black);
@@ -433,21 +433,25 @@
     transform 0.6s cubic-bezier(0.2, 1, 0.3, 1) 1.05s;
 }
 
-/* ---------- A tese em pessoa ---------- */
+/* ---------- A tese em pessoa ----------
+   O cartaz do fundador: a frase grande à esquerda com as provas anotadas
+   à mão, e a TV de tubo 3D grande à direita, com a sombra impressa em
+   retícula. */
 
 .sv-tese {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   align-items: center;
-  min-height: 70vh;
+  gap: 2vw;
+  min-height: 92vh;
   margin-top: 22vh;
 }
 
 .sv-tese-frase {
   font-family: var(--font-signature);
   font-weight: 400;
-  font-size: min(7.4vw, 13vh);
-  line-height: 0.9;
+  font-size: min(8.2vw, 14.5vh);
+  line-height: 0.88;
   text-transform: uppercase;
 }
 
@@ -475,86 +479,173 @@
   transition: stroke-dashoffset 0.8s cubic-bezier(0.45, 0, 0.2, 1) 0.2s;
 }
 
-.sv-retrato {
-  position: relative;
-  justify-self: end;
-  width: min(560px, 40vw);
-  margin: 0 -4vw 0 0;
-}
-
-.sv-retrato img {
-  display: block;
-  width: 100%;
-  filter: grayscale(1) contrast(1.1);
-}
-
-.sv-ficha {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 10px;
-  padding-right: 4vw;
-  font-family: var(--font-numeric);
-  font-size: 0.95rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--sv-cinza);
-}
-
+/* as provas anotadas à mão: Schoolbell, fora de ordem e de prumo, cada
+   uma com a sua seta verde riscada na hora em que a tese é assinada */
 .sv-setas {
   list-style: none;
   padding: 0;
-  margin: 0;
+  margin: 4vh 0 0;
 }
 
 .sv-setas li {
-  position: absolute;
-  right: calc(100% + 1vw);
-  font-family: var(--font-numeric);
-  font-size: 1.25rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  /* texto em verde não passa no contraste: o texto fica preto e o verde
-     fica na seta */
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  width: max-content;
+  margin-left: var(--recuo, 0);
+  font-family: var(--font-hand);
+  font-size: clamp(1.6rem, 2.1vw, 2.6rem);
+  line-height: 1.15;
   color: var(--color-black);
+  rotate: var(--giro, 0deg);
   opacity: 0;
-  transform: translateY(8px);
+  translate: 0 10px;
   transition:
     opacity 0.3s,
-    transform 0.3s;
+    translate 0.3s;
 }
 
-.sv-setas li::after {
-  content: ' →' / '';
-  color: var(--color-green);
+.sv-setas svg {
+  flex: 0 0 auto;
+  width: 2.4em;
+  height: 1.2em;
+  overflow: visible;
+}
+
+.sv-setas path {
+  fill: none;
+  stroke: var(--color-green);
+  stroke-width: 5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.25s;
 }
 
 .sv-setas li:nth-child(1) {
-  top: 18%;
+  --giro: -5deg;
+  --recuo: 4%;
 }
 
 .sv-setas li:nth-child(2) {
-  top: 44%;
+  --giro: 3deg;
+  --recuo: 30%;
+  margin-top: 0.4em;
 }
 
 .sv-setas li:nth-child(3) {
-  top: 70%;
+  --giro: -2deg;
+  --recuo: 12%;
+  margin-top: 0.5em;
 }
 
 .sv-tese.is-assinada .sv-setas li {
   opacity: 1;
-  transform: none;
+  translate: 0 0;
   transition:
     opacity 0.4s,
-    transform 0.6s cubic-bezier(0.2, 1, 0.3, 1);
+    translate 0.6s cubic-bezier(0.2, 1, 0.3, 1);
 }
 
-.sv-tese.is-assinada .sv-setas li:nth-child(2) {
-  transition-delay: 0.25s;
+.sv-tese.is-assinada .sv-setas path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.5s cubic-bezier(0.45, 0, 0.2, 1) 0.3s;
 }
 
-.sv-tese.is-assinada .sv-setas li:nth-child(3) {
-  transition-delay: 0.5s;
+.sv-tese.is-assinada .sv-setas li:nth-child(2),
+.sv-tese.is-assinada .sv-setas li:nth-child(2) path {
+  transition-delay: 0.2s;
+}
+
+.sv-tese.is-assinada .sv-setas li:nth-child(3),
+.sv-tese.is-assinada .sv-setas li:nth-child(3) path {
+  transition-delay: 0.4s;
+}
+
+.sv-retrato {
+  position: relative;
+  justify-self: end;
+  width: min(900px, 56vw, 118vh);
+  margin: 0 -3vw 0 0;
+}
+
+/* a sombra da TV impressa em retícula: pontos pretos que somem pra borda */
+.sv-sombra {
+  position: absolute;
+  left: 16%;
+  right: 12%;
+  bottom: 7%;
+  height: 10%;
+  background: radial-gradient(circle, var(--color-black) 34%, transparent 38%) 0 0 / 9px 9px;
+  mask: radial-gradient(closest-side, #000 30%, transparent 100%);
+  pointer-events: none;
+}
+
+/* o lugar da TV de tubo: o canvas desenha o 3D por cima, na medida desta
+   caixa (lib/tv). Sem WebGL, a imagem parada da mesma TV */
+.sv-tv {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  aspect-ratio: 1.18;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.sv-tv.is-pega {
+  cursor: grabbing;
+}
+
+.sv-tv:focus-visible {
+  /* preto: o verde sobre o papel não chega a 3:1 (WCAG 1.4.11) */
+  outline: 2px solid var(--color-black);
+  outline-offset: 4px;
+  border-radius: 0;
+}
+
+/* quem pede menos movimento, mesmo trocando com a página aberta, vê as
+   provas e as setas no lugar, sem deslizar nem riscar */
+@media (prefers-reduced-motion: reduce) {
+  .sv-setas li,
+  .sv-setas path {
+    transition: none !important;
+  }
+}
+
+/* a instrução da TV, só pra leitor de tela */
+.sv-so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sv-tv img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.sv-ficha {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 0 6% 0 12%;
+  font-family: var(--font-numeric);
+  font-size: 1rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sv-cinza);
 }
 
 /* ---------- O varal do elenco ----------
@@ -658,7 +749,7 @@
   font-size: 0.95rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #666;
+  color: var(--sv-cinza);
 }
 
 /* ---------- Sem pin (reduced motion e telas estreitas) ----------
@@ -690,9 +781,16 @@
   }
 
   .sv-setas li {
-    position: static;
     opacity: 1;
-    transform: none;
+    translate: 0 0;
+  }
+
+  .sv-setas path {
+    stroke-dashoffset: 0;
+  }
+
+  .sv-setas li:nth-child(2) {
+    --recuo: 14%;
   }
 
   .sv-prova {

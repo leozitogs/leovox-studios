@@ -13,6 +13,10 @@
     "Cada tira se revela do papel branco ao halftone como função pura da distância ao centro",
     "A mão circula o take escolhido de cada tira quando ela assenta, e desfaz na volta (gesto com histerese)",
     "O verde aparece só no que a mão faz: círculo, seta, anotação, sublinhado, setas do retrato e a fita do set",
+    "As provas do retrato são anotações à mão (Schoolbell, pedido do PO), fora de ordem e de prumo, cada uma com a sua seta verde",
+    "O retrato do fundador é uma TV de tubo 3D do canvas persistente, com tinta, retícula e stickers da Leovox; na tela, a foto do fundador em retícula preta sobre branco; sem WebGL entra a mesma TV parada",
+    "O toque na tela (ou Enter) solta uma onda de dentro do vidro, do ponto tocado pra fora, e o que ela cobre fica em cor; o toque seguinte devolve a retícula; com reduced motion a troca é na hora",
+    "A TV se volta pro cursor e gira na mão, por mola; tocar o gabinete ou as setas do teclado também giram; com reduced motion só a mão move",
     "Fotos ainda não fornecidas são placeholders declarados por data-placeholder",
     "O elenco são provas no varal com a física da folha solta, nunca crachás de cordão",
     "O menu Sobre leva a esta cena e a marca como corrente",
@@ -21,10 +25,12 @@
   "forbidden": [
     "glow",
     "neon",
-    "cursiva tipográfica nas anotações",
+    "cursiva tipográfica nas notas da folha de contato",
     "crachá pendurado em cordão",
-    "foto colorida",
+    "foto colorida fora da onda de cor da TV",
     "filter animado",
-    "número sem prova"
+    "número sem prova",
+    "antena na TV",
+    "brilho ou scanline na tela da TV"
   ]
 }
