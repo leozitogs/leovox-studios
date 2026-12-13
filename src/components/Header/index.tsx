@@ -12,16 +12,12 @@
 //   ela muda; o hover é das letras, que rolam uma a uma (leoleo);
 // - a faixa cinza atrás dos links é o progresso da página.
 //
-// Contato ainda não tem cena: o CTA fica de pé, sem destino, até a
-// Cena 8 ou um contato direto definido pelo PO.
+// O CTA Contato abre a conversa no WhatsApp.
 
-import type { CSSProperties, MouseEvent } from 'react'
+import type { CSSProperties } from 'react'
+import { WHATSAPP } from '../../lib/contato'
 import { NAV_ITENS, useNav } from './useNav'
 import './header.css'
-
-function semDestino(event: MouseEvent<HTMLAnchorElement>) {
-  event.preventDefault()
-}
 
 export function Header() {
   const { headerRef, aoClicar } = useNav()
@@ -64,11 +60,17 @@ export function Header() {
         <span className="nav-marca" aria-hidden="true" />
       </nav>
       {/* CTA no padrão getquoti (spec final do PO): o botão é a
-          máscara. No hover o card branco recua pra trás (sobe um
-          passo, inclina) e o card verde nasce da borda de baixo do
+          máscara. No hover o card verde recua pra trás (sobe um
+          passo, inclina) e o card branco nasce da borda de baixo do
           próprio botão, subindo pela FRENTE e cobrindo o antigo:
           troca de baralho, não lançamento. CSS puro. */}
-      <a className="nav-cta" href="#contato" onClick={semDestino}>
+      <a
+        className="nav-cta"
+        href={WHATSAPP}
+        target="_blank"
+        rel="noopener"
+        aria-label="Contato pelo WhatsApp, abre em nova aba"
+      >
         <span className="nav-cta-card nav-cta-card-a">Contato</span>
         <span className="nav-cta-card nav-cta-card-b" aria-hidden="true">
           Contato

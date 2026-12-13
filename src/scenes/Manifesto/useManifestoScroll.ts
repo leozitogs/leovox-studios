@@ -26,6 +26,7 @@ export function useManifestoScroll(sectionRef: RefObject<HTMLElement | null>): v
     let heroPreviewVisible = document.documentElement.dataset.manifestoNavReady === 'true'
     let manifestoVisible = false
     let manifestoPassed = false
+    let activeIndex = -1
 
     if (reducedMotion) section.classList.add('is-static')
 
@@ -36,13 +37,13 @@ export function useManifestoScroll(sectionRef: RefObject<HTMLElement | null>): v
     })
 
     const setVisible = (visible: boolean) => {
-      if (!nav) return
+      if (!nav || nav.classList.contains('is-visible') === visible) return
       nav.classList.toggle('is-visible', visible)
       nav.inert = !visible
       nav.setAttribute('aria-hidden', String(!visible))
     }
 
-    // O índice nasce como prévia quando o card do hero assenta (92% do
+    // O índice nasce como prévia quando a foto do hero assenta (92% do
     // pin) e vive até o fim do manifesto. Antes, a regra escrita era
     // "prévia E manifesto ativo", e só funcionava porque o isActive vinha
     // undefined no refresh: toggle(classe, undefined) INVERTE a classe, o
@@ -63,6 +64,8 @@ export function useManifestoScroll(sectionRef: RefObject<HTMLElement | null>): v
     window.addEventListener(MANIFESTO_PREVIEW_EVENT, onHeroPreview)
 
     const setActive = (index: number) => {
+      if (activeIndex === index) return
+      activeIndex = index
       navButtons.forEach((button, buttonIndex) => {
         button.classList.toggle('is-active', buttonIndex === index)
         if (buttonIndex === index) button.setAttribute('aria-current', 'step')
@@ -70,36 +73,31 @@ export function useManifestoScroll(sectionRef: RefObject<HTMLElement | null>): v
       })
     }
 
-    const updateActive = () => {
-      const marker = window.innerHeight * 0.55
-      const containing = atos.findIndex((ato) => {
+    const updateProgress = () => {
+      const marker = window.innerHeight / 2
+      const progress = atos.map((ato) => {
         const rect = ato.getBoundingClientRect()
-        return rect.top <= marker && rect.bottom > marker
+        return Math.min(1, Math.max(0, (marker - rect.top) / Math.max(1, rect.height)))
       })
-      if (containing >= 0) setActive(containing)
+      navButtons.forEach((button, index) => {
+        button.style.setProperty('--act-progress', (progress[index] ?? 0).toFixed(3))
+      })
+      const current = progress.findIndex((value) => value < 1)
+      setActive(current === -1 ? atos.length - 1 : current)
+    }
+
+    const syncScroll = (self: ScrollTrigger) => {
+      readTrigger(self)
+      syncVisibility()
+      updateProgress()
     }
 
     const navTrigger = ScrollTrigger.create({
       trigger: section,
       start: 'top bottom',
       end: 'bottom top',
-      onToggle: (self) => {
-        readTrigger(self)
-        syncVisibility()
-        if (self.isActive) updateActive()
-      },
-      // um salto direto do topo pros Pilares atravessa o gatilho inteiro
-      // sem ligá-lo, e o onToggle não dispara; o onUpdate sim
-      onUpdate: (self) => {
-        readTrigger(self)
-        syncVisibility()
-        updateActive()
-      },
-      onRefresh: (self) => {
-        readTrigger(self)
-        syncVisibility()
-        updateActive()
-      },
+      onUpdate: syncScroll,
+      onRefresh: syncScroll,
     })
 
     const reveals = reducedMotion
@@ -139,7 +137,11 @@ export function useManifestoScroll(sectionRef: RefObject<HTMLElement | null>): v
       navTrigger.kill()
       window.removeEventListener(MANIFESTO_PREVIEW_EVENT, onHeroPreview)
       reveals.forEach((reveal) => reveal.kill())
-      navButtons.forEach((button, index) => button.removeEventListener('click', navHandlers[index]))
+      setVisible(false)
+      navButtons.forEach((button, index) => {
+        button.style.removeProperty('--act-progress')
+        button.removeEventListener('click', navHandlers[index])
+      })
     }
   }, [sectionRef])
 }

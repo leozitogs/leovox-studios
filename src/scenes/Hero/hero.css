@@ -24,21 +24,207 @@
   --mf-line: rgba(0, 0, 0, 0.1);
 }
 
-/* ---------- Frame (a cena que vira card no beat 3) ---------- */
+.hero-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/textures/texture-paper.png') center / cover no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.26;
+  pointer-events: none;
+}
+
+/* A margem impressa e a fita ficam fora do recorte da imagem. */
+.hero-photo {
+  --photo-edge: 0px;
+  --photo-cut: calc(var(--photo-edge) * 0.55);
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  will-change: transform;
+}
+
+.hero-photo::before {
+  content: '';
+  position: absolute;
+  inset: calc(0px - var(--photo-edge));
+  background:
+    linear-gradient(151deg, rgb(255 255 255 / 54%), transparent 35%, rgb(39 36 22 / 14%)),
+    url('/textures/texture-paper.png') center / 100% 100% no-repeat,
+    #e7e3d6;
+  background-blend-mode: normal, multiply, normal;
+  clip-path: polygon(
+    0.25% 0.82%,
+    5% 0.35%,
+    14% 0.68%,
+    25% 0.15%,
+    39% 0.42%,
+    49% 0%,
+    61% 0.44%,
+    76% 0.2%,
+    89% 0.64%,
+    99.4% 0.32%,
+    99.83% 2.1%,
+    99.55% 18%,
+    100% 34%,
+    99.68% 49%,
+    99.9% 70%,
+    99.55% 88%,
+    99.85% 99.05%,
+    93% 99.57%,
+    81% 99.33%,
+    69% 100%,
+    55% 99.62%,
+    45% 99.87%,
+    31% 99.35%,
+    18% 99.86%,
+    6% 99.5%,
+    0.3% 99.7%,
+    0.52% 86%,
+    0.13% 73%,
+    0.41% 55%,
+    0% 41%,
+    0.33% 27%,
+    0.08% 12%
+  );
+  pointer-events: none;
+}
+
+.hero-photo::after {
+  content: '';
+  position: absolute;
+  inset: calc(2px - var(--photo-edge));
+  z-index: -1;
+  box-shadow:
+    1px 3px 4px rgb(0 0 0 / 24%),
+    4px 9px 17px rgb(0 0 0 / 17%);
+  pointer-events: none;
+}
 
 .hero-frame {
   position: absolute;
   inset: 0;
   overflow: hidden;
   background: var(--color-black);
-  will-change: transform;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  clip-path: polygon(
+    0 var(--photo-cut),
+    12% 0,
+    32% calc(var(--photo-cut) * 0.44),
+    50% calc(var(--photo-cut) * 0.2),
+    72% calc(var(--photo-cut) * 0.72),
+    94% 0,
+    100% calc(var(--photo-cut) * 0.5),
+    calc(100% - var(--photo-cut)) 34%,
+    100% 64%,
+    calc(100% - var(--photo-cut) * 0.52) 93%,
+    100% calc(100% - var(--photo-cut) * 0.45),
+    77% 100%,
+    57% calc(100% - var(--photo-cut) * 0.55),
+    31% 100%,
+    11% calc(100% - var(--photo-cut) * 0.46),
+    0 100%,
+    calc(var(--photo-cut) * 0.76) 72%,
+    0 56%,
+    calc(var(--photo-cut) * 0.6) 23%
+  );
+}
+
+.hero-tape {
+  position: absolute;
+  width: clamp(5.5rem, 12vw, 13rem);
+  height: clamp(1.85rem, 4vw, 4rem);
+  transform: translate(-50%, -50%) rotate(var(--tape-angle));
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(1px 2px 2px rgb(21 42 13 / 33%));
+}
+
+.hero-tape--top {
+  --tape-angle: -10deg;
+  top: 0;
+  left: 17%;
+}
+
+.hero-tape--bottom {
+  --tape-angle: 11deg;
+  top: 100%;
+  left: 82%;
+}
+
+.hero-tape::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(106deg, transparent 29%, rgb(27 66 15 / 26%) 33%, transparent 36%),
+    linear-gradient(74deg, transparent 66%, rgb(25 61 15 / 29%) 68%, transparent 73%),
+    linear-gradient(169deg, transparent 49%, rgb(20 52 10 / 19%) 52%, transparent 59%),
+    url('/textures/texture-paper.png') 49% 48% / 152% 222% no-repeat,
+    color-mix(in srgb, var(--color-green) 73%, var(--color-green-pastel));
+  background-blend-mode: normal, normal, normal, multiply, normal;
+  clip-path: polygon(
+    0 8%,
+    8% 5%,
+    19% 7%,
+    27% 2%,
+    37% 4%,
+    47% 0,
+    65% 5%,
+    82% 0,
+    98% 3%,
+    96% 14%,
+    99% 20%,
+    97% 30%,
+    100% 43%,
+    98% 54%,
+    99% 65%,
+    96% 74%,
+    99% 95%,
+    90% 97%,
+    84% 93%,
+    75% 100%,
+    64% 96%,
+    53% 99%,
+    42% 94%,
+    34% 98%,
+    19% 93%,
+    13% 99%,
+    2% 95%,
+    4% 80%,
+    1% 72%,
+    3% 62%,
+    0 52%,
+    2% 38%,
+    0 26%,
+    2% 19%
+  );
+}
+
+/* A tira oposta usa outro recorte da mesma textura. */
+.hero-tape--bottom::before {
+  transform: rotate(180deg);
+  background-position:
+    center,
+    center,
+    center,
+    66% 41%;
 }
 
 .hero-bg {
   position: absolute;
   inset: 0;
   background: url('/background/bg-predios.webp') center / cover no-repeat;
+}
+
+/* o contorno irregular dos prédios: só a faixa é verde, a foto continua
+   em preto e branco. O recuo do meio pras pontas é do useHeroScroll */
+.hero-contorno {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--color-green);
+  pointer-events: none;
 }
 
 /* a mesma foto, só os prédios, em multiplicar: o branco some e eles
@@ -184,6 +370,8 @@
    da tinta já saiu da lata */
 .pixo-traco {
   stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  visibility: hidden;
 }
 
 .hero-mascote {
@@ -252,7 +440,7 @@
   opacity: 0;
   visibility: hidden;
   /* o PNG tem o moletom puxado pro verde (73,80,72) e o vídeo é neutro
-     (69,69,69): sem isso, a troca vídeo/png no card dá um salto de tom */
+     (69,69,69): a correção iguala os tons na passagem pra foto */
   filter: grayscale(1) brightness(0.92);
 }
 
@@ -309,10 +497,6 @@
 
 .hero.is-ready video.hero-mascote {
   animation: hero-rise-centered 0.9s cubic-bezier(0.33, 1, 0.68, 1) 0.1s backwards;
-}
-
-.hero.is-ready .hero-grafism {
-  animation: hero-rise-centered 0.9s cubic-bezier(0.33, 1, 0.68, 1) 0.25s backwards;
 }
 
 .hero.is-ready .hero-headline {
@@ -391,5 +575,14 @@
   .hero.is-ready .hero-headline,
   .hero.is-ready .globe-hub {
     animation: none;
+  }
+
+  .hero-photo {
+    --photo-edge: 13px;
+    transform: rotate(-1.1deg) scale(0.81);
+  }
+
+  .hero-tape {
+    opacity: 1;
   }
 }

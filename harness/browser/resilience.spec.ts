@@ -28,6 +28,8 @@ test('abre sem erro quando o navegador não oferece WebGL', async ({ page }) => 
   await expect(page.locator('.persistent-canvas')).toHaveAttribute('data-webgl', 'off')
   await expect(page.locator('.persistent-canvas canvas')).toHaveCount(0)
   const scenes = await page.evaluate(() => window.__LEOVOX_HARNESS__!.listScenes())
-  expect(scenes).toEqual(['hero', 'manifesto', 'pilares', 'sobre'])
+  expect(scenes).toEqual(['hero', 'manifesto', 'pilares', 'sobre', 'contato'])
+  // no lugar do megafone 3D, o mesmo desenho parado
+  await expect(page.locator('.ct-megafone img')).toHaveCount(1)
   expect(errors, errors.join('\n')).toEqual([])
 })

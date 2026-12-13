@@ -14,14 +14,14 @@ agente original.
 
 | Texto sobre fundo         | Ratio  | AA    |
 | ------------------------- | ------ | ----- |
-| `#FBFBFB` sobre `#000000` | 19.5:1 | passa |
-| `#000000` sobre `#FBFBFB` | 19.5:1 | passa |
-| `#000000` sobre `#19BC00` | 11.6:1 | passa |
-| `#FBFBFB` sobre `#222222` | 14.5:1 | passa |
-| `#222222` sobre `#C5F49D` | 11.2:1 | passa |
-| `#FBFBFB` sobre `#19BC00` | 1.7:1  | falha |
-| `#19BC00` sobre `#FBFBFB` | 1.7:1  | falha |
-| `#222222` sobre `#000000` | 1.4:1  | falha |
+| `#FBFBFB` sobre `#000000` | 20.3:1 | passa |
+| `#000000` sobre `#FBFBFB` | 20.3:1 | passa |
+| `#000000` sobre `#19BC00` | 8.2:1  | passa |
+| `#FBFBFB` sobre `#222222` | 15.4:1 | passa |
+| `#222222` sobre `#C5F49D` | 12.7:1 | passa |
+| `#FBFBFB` sobre `#19BC00` | 2.5:1  | falha |
+| `#19BC00` sobre `#FBFBFB` | 2.5:1  | falha |
+| `#222222` sobre `#000000` | 1.3:1  | falha |
 
 Bloqueie verde sobre off-white e off-white sobre verde para texto. Texto em verde
 vira preto, e o verde fica como fundo ou borda.

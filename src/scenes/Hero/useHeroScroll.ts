@@ -17,12 +17,14 @@
 
 import { type RefObject, useEffect } from 'react'
 import { gsap, ScrollTrigger } from '../../lib/gsap'
-import { NAVEGOU_EVENT } from '../../lib/navegar'
+import { NAVEGOU_EVENT, QUADRO_LIVRE_EVENT } from '../../lib/navegar'
+import { pintarContorno } from './contorno'
 import { pixoEscrito } from './pixo'
 
 const HEADER_TRIGGER = 0.66 // progresso do pin em que o encolhimento começa
-const MANIFESTO_NAV_TRIGGER = 0.92 // card quase no enquadramento final da referência
+const MANIFESTO_NAV_TRIGGER = 0.92 // foto quase no enquadramento final
 const MANIFESTO_PREVIEW_EVENT = 'leovox:manifesto-preview'
+const clamp01 = gsap.utils.clamp(0, 1)
 
 // A última palavra da frase troca no lugar depois que ela assenta, com a
 // varredura de glifos do hero do Eduardo: cada letra vira um glifo
@@ -35,6 +37,7 @@ const TROCA_INTERVALO_MS = 2600
 
 export function useHeroScroll(
   sectionRef: RefObject<HTMLElement | null>,
+  photoRef: RefObject<HTMLDivElement | null>,
   frameRef: RefObject<HTMLDivElement | null>,
   headlineRef: RefObject<HTMLDivElement | null>,
   grafismRef: RefObject<SVGSVGElement | null>,
@@ -43,14 +46,31 @@ export function useHeroScroll(
 ): void {
   useEffect(() => {
     const section = sectionRef.current
+    const photo = photoRef.current
+    const topTape = photo?.querySelector<HTMLElement>('.hero-tape--top')
+    const bottomTape = photo?.querySelector<HTMLElement>('.hero-tape--bottom')
     const frame = frameRef.current
     const headline = headlineRef.current
     const grafism = grafismRef.current
     const video = videoRef.current
     const mascoteStatic = mascoteStaticRef.current
-    if (!section || !frame || !headline || !grafism || !video || !mascoteStatic) {
+    if (
+      !section ||
+      !photo ||
+      !topTape ||
+      !bottomTape ||
+      !frame ||
+      !headline ||
+      !grafism ||
+      !video ||
+      !mascoteStatic
+    ) {
       return
     }
+    const tapes = [
+      { el: topTape, start: 7.35, offsetY: -18, lifted: -23, flat: -10 },
+      { el: bottomTape, start: 7.72, offsetY: 18, lifted: 25, flat: 11 },
+    ]
 
     const navPill = document.querySelector<HTMLElement>('.nav-pill')
     const navCta = navPill?.querySelector<HTMLElement>('.nav-cta') ?? null
@@ -60,7 +80,10 @@ export function useHeroScroll(
     // ---------- A assinatura: escrita e desfeita pela mão ----------
     const tracos = Array.from(grafism.querySelectorAll<SVGPathElement>('.pixo-traco'))
     const pixoCheio = grafism.querySelector<SVGImageElement>('.pixo-cheio')
+    let assinatura = -1
     const desenharPixo = (d: number) => {
+      if (d === assinatura) return
+      assinatura = d
       pixoEscrito(d).forEach((v, i) => {
         const traco = tracos[i]
         if (!traco) return
@@ -68,9 +91,9 @@ export function useHeroScroll(
         // sem tinta, o traço some: a ponta redonda deixaria um pingo
         traco.style.visibility = v > 0 ? 'visible' : 'hidden'
       })
-      pixoCheio?.style.setProperty('opacity', String(Math.min(1, Math.max(0, (d - 0.96) / 0.04))))
+      pixoCheio?.style.setProperty('opacity', String(clamp01((d - 0.96) / 0.04)))
     }
-    desenharPixo(1)
+    desenharPixo(0)
 
     // ---------- A frase em duas partes ----------
     // DESENVOLVA cresce até 82% da largura, na altura do rosto; SEUS
@@ -78,10 +101,26 @@ export function useHeroScroll(
     // Medidas de layout (offset), que transform nenhum altera, no espaço
     // do frame. Recalculadas a cada refresh do ScrollTrigger.
     const stack = headline.querySelector<HTMLElement>('.headline-stack')
-    const parteA = headline.querySelector<HTMLElement>('.headline-ghost .hl-a')
-    const parteB = headline.querySelector<HTMLElement>('.headline-ghost .hl-b')
+    const ghost = headline.querySelector<HTMLElement>('.headline-ghost')
+    const partesA = headline.querySelectorAll<HTMLElement>('.hl-a')
+    const partesB = headline.querySelectorAll<HTMLElement>('.hl-b')
+    const parteA = ghost?.querySelector<HTMLElement>('.hl-a')
+    const parteB = ghost?.querySelector<HTMLElement>('.hl-b')
     const trocas = Array.from(headline.querySelectorAll<HTMLElement>('.hl-troca'))
     const predios = frame.querySelector<HTMLElement>('.hero-predios')
+    const fundos = frame.querySelectorAll<HTMLElement>('.hero-bg, .hero-contorno, .hero-predios')
+    // o contorno verde dos prédios: some do meio pras pontas na queda da
+    // frase. Só repinta quando o progresso ou o tamanho mudam
+    const contorno = frame.querySelector<HTMLCanvasElement>('.hero-contorno')
+    let sumico = 0
+    const recuarContorno = (p: number, forcar = false) => {
+      if (!contorno || (p === sumico && !forcar)) return
+      sumico = p
+      pintarContorno(contorno, p)
+    }
+    recuarContorno(0, true)
+    const onTamanho = () => recuarContorno(sumico, true)
+    window.addEventListener('resize', onTamanho)
     const regua = document.createElement('canvas').getContext('2d')
     const alvos = () => {
       if (!stack || !parteA || !parteB) {
@@ -171,19 +210,20 @@ export function useHeroScroll(
     // Reduced-motion: direto no estado final, sem pin nem timelines.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       headline.classList.add('is-scrolling')
+      desenharPixo(1)
+      recuarContorno(1)
       // a frase assentada e assinada, sem troca de palavra
       const assentar = () => {
         const fim = alvos()
-        gsap.set(headline.querySelectorAll('.hl-a'), { x: fim.a.x, y: fim.a.y, scale: fim.a.s })
-        gsap.set(headline.querySelectorAll('.hl-b'), { x: fim.b.x, y: fim.b.y, scale: fim.b.s })
+        gsap.set(partesA, { x: fim.a.x, y: fim.a.y, scale: fim.a.s })
+        gsap.set(partesB, { x: fim.b.x, y: fim.b.y, scale: fim.b.s })
       }
       assentar()
       // a medida depende da Extenda carregada
       void document.fonts?.ready.then(assentar)
-      gsap.set(headline.querySelectorAll('.headline-ghost'), { opacity: 1 })
+      if (ghost) gsap.set(ghost, { opacity: 1 })
       if (predios) predios.style.opacity = '0.22'
       section.classList.add('is-assentado')
-      gsap.set(frame, { scale: 0.88, borderRadius: 28 })
       gsap.set(video, { autoAlpha: 0 })
       gsap.set(mascoteStatic, { autoAlpha: 1 })
       if (navPill) {
@@ -200,9 +240,12 @@ export function useHeroScroll(
           end: 'max',
           onUpdate: (self) => gsap.set(navProgress, { '--p': self.progress }),
         })
-        return () => st.kill()
+        return () => {
+          st.kill()
+          window.removeEventListener('resize', onTamanho)
+        }
       }
-      return
+      return () => window.removeEventListener('resize', onTamanho)
     }
 
     let soltarPill = () => {}
@@ -238,7 +281,7 @@ export function useHeroScroll(
           navPill,
           { clipPath: () => forma().bola },
           {
-            clipPath: 'inset(0px 0px 0px 0px round 16px)',
+            clipPath: 'inset(0px 0px 0px 0px round 6px)',
             duration: 0.95,
             ease: 'power3.inOut',
           },
@@ -358,8 +401,16 @@ export function useHeroScroll(
       // fora de quadro) e logo depois de um salto pelo próprio menu, que
       // não deve sumir com a pill que acabou de ser usada.
       let ignorarAte = 0
+      // Na última tela (Contato) o cartaz ocupa o quadro inteiro: a pill
+      // se recolhe assim que ninguém a está usando.
+      let quadroLivre = false
+      const onQuadroLivre = (ev: Event) => {
+        quadroLivre = (ev as CustomEvent<{ livre: boolean }>).detail.livre
+        if (quadroLivre && pastHero) hidePill()
+      }
       const onPointer = (ev: PointerEvent) => {
         cursorNoTopo = ev.clientY <= 96
+        if (quadroLivre && pastHero && !cursorNoTopo) hidePill()
         if (!pastHero || !pillHidden || !cursorNoTopo) return
         pillAcc = 0
         showPill()
@@ -388,10 +439,12 @@ export function useHeroScroll(
       window.addEventListener('pointermove', onPointer, { passive: true })
       navPill?.addEventListener('focusin', onFoco)
       window.addEventListener(NAVEGOU_EVENT, onNavegou)
+      window.addEventListener(QUADRO_LIVRE_EVENT, onQuadroLivre)
       soltarPill = () => {
         window.removeEventListener('pointermove', onPointer)
         navPill?.removeEventListener('focusin', onFoco)
         window.removeEventListener(NAVEGOU_EVENT, onNavegou)
+        window.removeEventListener(QUADRO_LIVRE_EVENT, onQuadroLivre)
         window.removeEventListener('resize', onResize)
         resizeCall?.kill()
         gestos.forEach((g) => window.removeEventListener(g, marcarPessoa))
@@ -461,7 +514,6 @@ export function useHeroScroll(
             // crossfade vídeo/png e o fade da headline são calculados
             // a cada tick. Determinístico em qualquer direção e ritmo.
             const p10 = self.progress * 10
-            const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
             const fade = (el: HTMLElement, alpha: number) => {
               el.style.opacity = String(alpha)
               el.style.visibility = alpha <= 0.001 ? 'hidden' : 'visible'
@@ -490,7 +542,7 @@ export function useHeroScroll(
               pararTroca()
             }
 
-            // O vídeo roda a cena inteira e só congela quando o card
+            // O vídeo roda a cena inteira e só congela quando a foto
             // começa a encolher e o palco branco aparece.
             setManifestoPreview(self.progress >= MANIFESTO_NAV_TRIGGER)
             if (self.progress >= HEADER_TRIGGER) {
@@ -506,14 +558,12 @@ export function useHeroScroll(
         },
       })
 
-      // ---------- Beat 1 (0.3 a 2.6): a frase cai, a mão desfaz ----------
-      // A frase acende e cai em duas partes; no mesmo ritmo, a assinatura
-      // se desfaz de trás pra frente, como a mão voltando pelo traço.
-      tl.fromTo('.headline-ghost', { opacity: 0.16 }, { opacity: 1, duration: 1.7 }, 0.3)
+      // ---------- Beat 1 (0.3 a 2.6): a frase cai com o muro limpo ----------
+      if (ghost) tl.fromTo(ghost, { opacity: 0.16 }, { opacity: 1, duration: 1.7 }, 0.3)
       tl.fromTo(headline, { '--sweep2': '-30%' }, { '--sweep2': '130%', duration: 1.1 }, 0.2)
       tl.fromTo(headline, { '--sweep2': '-30%' }, { '--sweep2': '130%', duration: 1.0 }, 1.5)
       tl.fromTo(
-        '.hl-a',
+        partesA,
         { x: 0, y: 0, scale: 1 },
         {
           x: () => alvos().a.x,
@@ -526,7 +576,7 @@ export function useHeroScroll(
         0.3,
       )
       tl.fromTo(
-        '.hl-b',
+        partesB,
         { x: 0, y: 0, scale: 1 },
         {
           x: () => alvos().b.x,
@@ -538,49 +588,65 @@ export function useHeroScroll(
         },
         0.3,
       )
-      // A mão é função pura do tempo da timeline (já suavizado pelo
-      // scrub): desfaz de 0.3 a 2.4, fica sem tinta enquanto a frase
-      // assenta e reescreve de 3.3 a 6.0. Duas tweens no mesmo valor se
-      // atropelavam no refresh e apagavam a assinatura no topo.
-      const maoNoTempo = (t: number) => {
-        if (t <= 0.3) return 1
-        if (t < 2.4) {
-          const u = (t - 0.3) / 2.1
-          return 1 - u * u * (3 - 2 * u)
-        }
-        if (t <= 3.3) return 0
-        return Math.min(1, (t - 3.3) / 2.7)
-      }
-      tl.eventCallback('onUpdate', () => desenharPixo(maoNoTempo(tl.time())))
+      // A mão e a visibilidade das fitas seguem o tempo suavizado do scrub.
+      tl.eventCallback('onUpdate', () => {
+        const tempo = tl.time()
+        desenharPixo(clamp01((tempo - 3.3) / 2.7))
+        recuarContorno(clamp01((tempo - 0.3) / 2.3))
+        tapes.forEach(({ el, start }) => {
+          el.style.opacity = String(clamp01((tempo - start) / 0.7))
+        })
+      })
 
       tl.fromTo(
-        ['.hero-bg', '.hero-predios'],
+        fundos,
         { y: 0, scale: 1 },
         { y: '-5vh', scale: 1.08, duration: 5, ease: 'circ.inOut', immediateRender: false },
         0.3,
       )
 
-      // ---------- Beat 3 (6.6 a 10): só o que é movimento de câmera ----------
+      // ---------- Beat 3 (6.6 a 10): a foto recua e as fitas assentam ----------
       tl.fromTo(
-        frame,
-        { scale: 1, borderRadius: 0 },
+        photo,
+        { scale: 1, rotation: 0, '--photo-edge': '0px' },
         {
-          scale: 0.88,
-          borderRadius: 28,
+          scale: 0.81,
+          rotation: -1.1,
+          '--photo-edge': '13px',
           duration: 3.4,
           ease: 'power2.inOut',
           immediateRender: false,
         },
         6.6,
       )
+      tapes.forEach(({ el, start, offsetY, lifted, flat }) => {
+        tl.fromTo(
+          el,
+          { xPercent: -50, yPercent: -50, y: offsetY, rotation: lifted, scale: 1.1 },
+          {
+            xPercent: -50,
+            yPercent: -50,
+            y: 0,
+            rotation: flat,
+            scale: 1,
+            duration: 1.9,
+            ease: 'power2.out',
+            immediateRender: false,
+          },
+          start,
+        )
+      })
     }, section)
 
     return () => {
+      window.removeEventListener('resize', onTamanho)
       pararTroca()
       soltarPill()
       setManifestoPreview(false)
       delete document.documentElement.dataset.manifestoNavReady
       ctx.revert()
+      tapes.forEach(({ el }) => el.style.removeProperty('opacity'))
+      desenharPixo(0)
     }
-  }, [sectionRef, frameRef, headlineRef, grafismRef, videoRef, mascoteStaticRef])
+  }, [sectionRef, photoRef, frameRef, headlineRef, grafismRef, videoRef, mascoteStaticRef])
 }

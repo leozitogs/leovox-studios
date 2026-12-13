@@ -1,0 +1,349 @@
+/* ============================================================
+   Cena 8 · Contato
+   Arte de referência em 735 x 413: --u é um pixel dela na tela, e toda
+   medida da cena é múltiplo de --u. A base do quadro (a faixa preta) é
+   do Footer. Camadas: fundo (z 5), a folha do Sobre (z 21) e o cartaz:
+   frente, faixa e megafone (z 23).
+   ============================================================ */
+
+.contato {
+  --u: min(100vw / 735, 100vh / 413);
+  --ct-faixa-h: calc(76 * var(--u));
+  /* escrito pelo useContato: o que falta subir */
+  --falta: 1;
+  --resto: calc(var(--falta) * var(--falta));
+  position: relative;
+  /* 320vh mais VAO + TRAVA (Contato/passagem.ts): o board liso entre a
+     folha e o cartaz e o tempo da folha parada enquanto as provas caem */
+  height: 385vh;
+  margin-top: -220vh; /* o fundo já está no lugar quando o Sobre termina */
+  color: var(--color-black);
+}
+
+/* a tela final, que chega rolando */
+.ct-sentinela {
+  position: absolute;
+  inset: auto 0 0;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.ct-fundo {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 100vh;
+  overflow: hidden;
+  /* a mesma cor da folha do Sobre: ver --passagem-verde em sobre.css */
+  background: var(--passagem-cor, var(--color-offwhite));
+}
+
+.ct-frente {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: calc(var(--z-content) + 3);
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ct-frente a,
+.ct-frente button {
+  pointer-events: auto;
+}
+
+.contato:not(.is-ativa) .ct-chuva {
+  visibility: hidden;
+}
+
+.ct-faixa {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: calc(var(--z-content) + 3);
+  height: var(--ct-faixa-h);
+  background: var(--color-black);
+  /* faixa é desenho: o clique passa pro que está embaixo */
+  pointer-events: none;
+}
+
+/* ---------- A subida ----------
+   Tudo chega com a rolagem; o megafone puxa, o texto vem atrás e assenta
+   junto no último quadro. Função pura do scroll, igual na volta. */
+
+.ct-titulo {
+  translate: 0 calc(var(--resto) * 20vh);
+}
+
+.ct-texto {
+  translate: 0 calc(var(--resto) * 30vh);
+}
+
+.ct-cta {
+  translate: 0 calc(var(--resto) * 40vh);
+}
+
+.ct-megafone {
+  translate: 0 calc(var(--resto) * 6vh);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contato {
+    --resto: 0;
+  }
+
+  /* a seta do botão não anda; só a cor muda */
+  .ct-cta-seta svg {
+    transition: none;
+  }
+
+  .ct-cta:hover svg {
+    translate: none;
+  }
+}
+
+/* ---------- As ondas do fundo ----------
+   Anéis largos, um tom acima do verde, com centro no megafone. Cor
+   chapada, sem luz. Aparecem conforme o quadro se completa. */
+
+.ct-ondas {
+  /* só quando o fundo já é verde */
+  opacity: calc(1 - var(--falta) / 0.35);
+}
+
+.ct-ondas,
+.ct-onda-grito {
+  position: absolute;
+  right: calc(150 * var(--u));
+  bottom: calc(215 * var(--u));
+}
+
+.ct-ondas i {
+  position: absolute;
+  width: calc(var(--d) * var(--u));
+  height: calc(var(--d) * var(--u));
+  border: calc(var(--e) * var(--u)) solid rgb(255 255 255 / 7%);
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.ct-ondas i:nth-child(1) {
+  --d: 430;
+  --e: 34;
+}
+
+.ct-ondas i:nth-child(2) {
+  --d: 660;
+  --e: 42;
+}
+
+.ct-ondas i:nth-child(3) {
+  --d: 900;
+  --e: 30;
+}
+
+.ct-ondas i:nth-child(4) {
+  --d: 1140;
+  --e: 36;
+}
+
+.ct-onda-grito {
+  width: calc(340 * var(--u));
+  height: calc(340 * var(--u));
+  margin: 0 calc(-170 * var(--u)) calc(-170 * var(--u)) 0;
+  border: calc(14 * var(--u)) solid rgb(255 255 255 / 22%);
+  border-radius: 50%;
+  visibility: hidden;
+}
+
+/* ---------- O convite ---------- */
+
+.ct-convite {
+  position: absolute;
+  left: calc(35 * var(--u));
+  bottom: calc(106 * var(--u));
+  width: calc(320 * var(--u));
+}
+
+.ct-titulo {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(76 * var(--u));
+  line-height: 0.98;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ct-texto {
+  margin-top: calc(12 * var(--u));
+  font-family: var(--font-body);
+  font-size: max(14px, calc(9.5 * var(--u)));
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ct-cta {
+  display: inline-flex;
+  align-items: stretch;
+  gap: calc(2 * var(--u));
+  height: calc(32 * var(--u));
+  min-height: 44px;
+  margin-top: calc(15 * var(--u));
+  color: var(--color-offwhite);
+}
+
+.ct-cta-texto,
+.ct-cta-seta {
+  display: grid;
+  place-items: center;
+  background: var(--color-black);
+  border-radius: calc(3 * var(--u));
+  transition:
+    background-color var(--duration-micro) cubic-bezier(0.2, 1, 0.3, 1),
+    color var(--duration-micro) cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+.ct-cta-texto {
+  padding: 0 calc(18 * var(--u));
+  font-family: var(--font-body);
+  font-size: max(14px, calc(9.5 * var(--u)));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ct-cta-seta {
+  aspect-ratio: 1;
+}
+
+.ct-cta-seta svg {
+  width: 46%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  transition: translate var(--duration-micro) cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+.ct-cta:hover > span,
+.ct-cta:focus-visible > span {
+  background: var(--color-offwhite);
+  color: var(--color-black);
+}
+
+.ct-cta:hover svg {
+  translate: 12% 0;
+}
+
+.ct-cta:focus-visible {
+  outline: 3px solid var(--color-black);
+  outline-offset: 4px;
+  border-radius: calc(3 * var(--u));
+}
+
+/* ---------- A área da mão: o disco da boca do megafone ---------- */
+
+.ct-megafone {
+  position: absolute;
+  right: calc(63 * var(--u));
+  bottom: calc(125 * var(--u));
+  width: calc(300 * var(--u));
+  height: calc(300 * var(--u));
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.ct-megafone.is-pega {
+  cursor: grabbing;
+}
+
+/* o topo do disco passa da borda do quadro em telas baixas e o
+   contorno de fora seria cortado: o anel fica dentro da boca */
+.ct-megafone:focus-visible {
+  outline: max(4px, calc(2.5 * var(--u))) solid var(--color-black);
+  outline-offset: calc(-40 * var(--u));
+}
+
+/* sem WebGL: o mesmo desenho, parado */
+.ct-megafone img {
+  position: absolute;
+  left: calc(-157 * var(--u));
+  top: calc(-75 * var(--u));
+  width: calc(520 * var(--u));
+  max-width: none;
+  pointer-events: none;
+}
+
+/* ---------- A chuva de stickers do grito ---------- */
+
+.ct-chuva {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ct-chuva img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(62 * var(--u));
+  height: calc(62 * var(--u));
+  margin: calc(-31 * var(--u)) 0 0 calc(-31 * var(--u));
+  object-fit: contain;
+  visibility: hidden;
+}
+
+/* ---------- Em pé ----------
+   Desktop primeiro; em pé a arte se reempilha: convite em cima, megafone
+   saindo pela direita e a faixa mais alta. */
+
+@media (max-aspect-ratio: 1/1) {
+  .contato {
+    --u: min(100vw / 400, 100vh / 800);
+    --ct-faixa-h: calc(150 * var(--u));
+  }
+
+  .ct-convite {
+    left: calc(24 * var(--u));
+    right: calc(24 * var(--u));
+    top: calc(62 * var(--u));
+    bottom: auto;
+    width: auto;
+  }
+
+  .ct-titulo {
+    font-size: calc(80 * var(--u));
+    translate: none;
+  }
+
+  .ct-texto,
+  .ct-cta-texto {
+    font-size: max(14px, calc(15 * var(--u)));
+  }
+
+  .ct-cta {
+    height: calc(48 * var(--u));
+  }
+
+  .ct-texto {
+    translate: 0 calc(var(--resto) * 4vh);
+  }
+
+  .ct-cta {
+    translate: 0 calc(var(--resto) * 8vh);
+  }
+
+  .ct-megafone {
+    right: calc(40 * var(--u));
+    bottom: calc(190 * var(--u));
+    width: calc(270 * var(--u));
+    height: calc(270 * var(--u));
+    /* aqui ele fica embaixo do convite: vem por último */
+    translate: 0 calc(var(--resto) * 50vh);
+  }
+
+  .ct-ondas,
+  .ct-onda-grito {
+    bottom: calc(300 * var(--u));
+  }
+}

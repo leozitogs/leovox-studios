@@ -1,0 +1,113 @@
+/* ============================================================
+   Footer · a faixa preta na base do Contato (ver contato.css:
+   --u e --ct-faixa-h vêm da cena que o recebe)
+   ============================================================ */
+
+.rodape {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--ct-faixa-h);
+  color: var(--color-offwhite);
+  font-family: var(--font-body);
+  font-size: max(12px, calc(7 * var(--u)));
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.rodape a {
+  position: relative;
+  transition: color var(--duration-micro) ease;
+}
+
+.rodape a:hover {
+  color: var(--color-green);
+}
+
+/* a área de toque passa da linha sem mexer no desenho */
+.rodape a::after {
+  content: '';
+  position: absolute;
+  inset: -0.7em -0.6em;
+}
+
+.rodape a:focus-visible {
+  outline: 2px solid var(--color-offwhite);
+  outline-offset: 4px;
+}
+
+.rd-logo {
+  position: absolute;
+  left: calc(35 * var(--u));
+  top: 50%;
+  height: calc(46 * var(--u));
+  translate: 0 -50%;
+}
+
+.rd-texto {
+  position: absolute;
+  left: calc(134 * var(--u));
+  top: 50%;
+  display: grid;
+  gap: calc(5 * var(--u));
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+
+.rd-contato {
+  display: flex;
+  gap: calc(14 * var(--u));
+  font-weight: 600;
+}
+
+.rd-contato span,
+.rd-direitos {
+  color: rgb(251 251 251 / 72%);
+}
+
+.rodape .rd-topo {
+  position: absolute;
+  left: calc(440 * var(--u));
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 600;
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+
+.rd-topo svg {
+  width: 1.3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .rodape {
+    font-size: max(12px, calc(11.5 * var(--u)));
+  }
+
+  .rd-logo {
+    left: calc(24 * var(--u));
+    top: calc(34 * var(--u));
+    height: calc(42 * var(--u));
+  }
+
+  .rd-texto {
+    left: calc(24 * var(--u));
+    top: calc(98 * var(--u));
+    white-space: normal;
+    width: calc(235 * var(--u));
+  }
+
+  .rd-contato {
+    flex-direction: column;
+    gap: 0.2em;
+  }
+
+  .rodape .rd-topo {
+    left: calc(130 * var(--u));
+    top: calc(34 * var(--u));
+  }
+}

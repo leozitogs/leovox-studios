@@ -1,9 +1,5 @@
 import { expect, test } from './fixtures'
 
-// O disparo do hero (decisão 77): a frase cai em duas partes e a
-// assinatura (o pixo verde) se desfaz no mesmo ritmo; quando a frase
-// assenta, a mão reescreve a assinatura e a última palavra passa a trocar
-// no lugar, sempre em branco e na mesma fonte.
 const PALAVRAS = ['SONHOS.', 'PROJETOS.', 'PLANOS.', 'NEGÓCIOS.', 'PRODUTOS.']
 
 const tinta = () => {
@@ -21,7 +17,23 @@ const palavra = () =>
 const escalaA = () =>
   new DOMMatrix(getComputedStyle(document.querySelector('.headline-ghost .hl-a')!).transform).a
 
-test('a frase cai, a assinatura se desfaz e volta escrita por cima', async ({ app }) => {
+const montagem = () => {
+  const photo = getComputedStyle(document.querySelector('.hero-photo')!)
+  const frame = getComputedStyle(document.querySelector('.hero-frame')!)
+  const tape = getComputedStyle(document.querySelector('.hero-tape--top')!)
+  const bottomTape = getComputedStyle(document.querySelector('.hero-tape--bottom')!)
+  return {
+    escala: new DOMMatrix(photo.transform).a,
+    borda: Number.parseFloat(photo.getPropertyValue('--photo-edge')),
+    canto: frame.borderTopLeftRadius,
+    recorte: frame.clipPath,
+    fita: Number(tape.opacity),
+    fitaOposta: Number(bottomTape.opacity),
+    angulo: new DOMMatrix(tape.transform).b,
+  }
+}
+
+test('o pixo só é escrito depois que a frase assenta e some na volta', async ({ app }) => {
   test.skip(
     test.info().project.name.includes('reduced-motion'),
     'Sem movimento, o hero já nasce no estado final',
@@ -31,7 +43,7 @@ test('a frase cai, a assinatura se desfaz e volta escrita por cima', async ({ ap
     app.evaluate((v) => window.__LEOVOX_HARNESS__!.setProgress('hero', v), p)
 
   await ir(0)
-  await expect.poll(() => app.evaluate(tinta)).toMatchObject({ total: 25, visiveis: 25, cheio: 1 })
+  await expect.poll(() => app.evaluate(tinta)).toMatchObject({ total: 25, visiveis: 0, cheio: 0 })
   await expect(hero).not.toHaveClass(/is-assentado/)
 
   // a frase assentou e a mão está sem tinta
@@ -40,7 +52,11 @@ test('a frase cai, a assinatura se desfaz e volta escrita por cima', async ({ ap
   await expect(hero).toHaveClass(/is-assentado/)
   await expect.poll(() => app.evaluate(escalaA)).toBeGreaterThan(1.5)
 
-  // a mão reescreveu a assinatura inteira
+  await ir(0.45)
+  await expect.poll(async () => (await app.evaluate(tinta)).visiveis).toBeGreaterThan(0)
+  expect((await app.evaluate(tinta)).cheio).toBe(0)
+
+  // a mão terminou de escrever a assinatura
   await ir(0.62)
   await expect
     .poll(() => app.evaluate(tinta), { timeout: 4000 })
@@ -52,7 +68,89 @@ test('a frase cai, a assinatura se desfaz e volta escrita por cima', async ({ ap
   expect(await app.evaluate(palavra)).toBe('SONHOS.')
   await ir(0)
   await expect.poll(() => app.evaluate(escalaA), { timeout: 4000 }).toBeLessThan(1.01)
-  await expect.poll(() => app.evaluate(tinta)).toMatchObject({ visiveis: 25, cheio: 1 })
+  await expect.poll(() => app.evaluate(tinta)).toMatchObject({ visiveis: 0, cheio: 0 })
+})
+
+// quanto de verde o contorno tem numa fatia vertical da tela (0 a 1)
+const contorno = ([de, ate]: [number, number]) => {
+  const c = document.querySelector<HTMLCanvasElement>('.hero-contorno')!
+  const x = Math.floor(c.width * de)
+  const w = Math.floor(c.width * (ate - de))
+  const px = c.getContext('2d')!.getImageData(x, 0, w, c.height).data
+  let n = 0
+  for (let i = 3; i < px.length; i += 4) if (px[i]! > 128) n += 1
+  return n / (px.length / 4)
+}
+
+test('o contorno dos prédios some do meio pras pontas e volta', async ({ app }) => {
+  const reduzido = test.info().project.name.includes('reduced-motion')
+  const ir = (p: number) =>
+    app.evaluate((v) => window.__LEOVOX_HARNESS__!.setProgress('hero', v), p)
+  const meio = () => app.evaluate(contorno, [0.4, 0.6] as [number, number])
+  const ponta = () => app.evaluate(contorno, [0, 0.1] as [number, number])
+  if (reduzido) {
+    expect(await app.evaluate(contorno, [0, 1] as [number, number])).toBe(0)
+    return
+  }
+  await ir(0)
+  await expect.poll(meio).toBeGreaterThan(0.01)
+  await expect.poll(ponta).toBeGreaterThan(0.01)
+  const inteira = await ponta()
+
+  await ir(0.15)
+  await expect.poll(meio, { timeout: 4000 }).toBe(0)
+  expect(await ponta()).toBeGreaterThan(inteira * 0.9)
+
+  await ir(0.3)
+  await expect.poll(ponta, { timeout: 4000 }).toBe(0)
+
+  await ir(0)
+  await expect.poll(ponta, { timeout: 4000 }).toBeCloseTo(inteira, 4)
+})
+
+test('o recorte recua e as duas fitas assentam e descolam com o scroll', async ({ app }) => {
+  test.skip(
+    test.info().project.name.includes('reduced-motion'),
+    'Sem movimento, a foto já está colada',
+  )
+  const ir = (p: number) =>
+    app.evaluate((v) => window.__LEOVOX_HARNESS__!.setProgress('hero', v), p)
+
+  await ir(0.65)
+  expect(await app.evaluate(montagem)).toMatchObject({
+    escala: 1,
+    borda: 0,
+    fita: 0,
+    fitaOposta: 0,
+  })
+
+  await ir(0.78)
+  await expect.poll(async () => (await app.evaluate(montagem)).fita).toBeGreaterThan(0.2)
+  const durante = await app.evaluate(montagem)
+  expect(durante.fita).toBeLessThan(0.85)
+  expect(durante.fitaOposta).toBeLessThan(durante.fita)
+
+  await ir(0.98)
+  await expect
+    .poll(() => app.evaluate(montagem))
+    .toMatchObject({
+      canto: '0px',
+      fita: 1,
+      fitaOposta: 1,
+      escala: expect.closeTo(0.81, 2),
+      borda: expect.closeTo(13, 1),
+    })
+  const final = await app.evaluate(montagem)
+  expect(final.recorte).toMatch(/^polygon\(/)
+  expect(durante.angulo).toBeLessThan(final.angulo)
+  await expect(app.locator('.hero-tape')).toHaveCount(2)
+  await expect(app.locator('.hero-tape--top')).toBeInViewport()
+  await expect(app.locator('.hero-tape--bottom')).toBeInViewport()
+
+  await ir(0.65)
+  await expect
+    .poll(() => app.evaluate(montagem))
+    .toMatchObject({ escala: 1, borda: 0, canto: '0px', fita: 0, fitaOposta: 0 })
 })
 
 test('a palavra troca no lugar, em branco, sem empurrar a frase', async ({ app }) => {
@@ -64,7 +162,19 @@ test('a palavra troca no lugar, em branco, sem empurrar a frase', async ({ app }
   await expect(app.locator('[data-harness-scene="hero"]')).toHaveClass(/is-assentado/, {
     timeout: 4000,
   })
-  const antes = await app.locator('.headline-ghost .hl-b').boundingBox()
+  // a classe chega antes do último suspiro do scrub: só mede com a caixa parada
+  const caixa = () => app.locator('.headline-ghost .hl-b').boundingBox()
+  await expect
+    .poll(
+      async () => {
+        const uma = JSON.stringify(await caixa())
+        await app.waitForTimeout(150)
+        return uma === JSON.stringify(await caixa())
+      },
+      { timeout: 5000 },
+    )
+    .toBe(true)
+  const antes = await caixa()
   await expect
     .poll(() => app.evaluate(palavra), { timeout: 6000, intervals: [100] })
     .not.toBe('SONHOS.')
@@ -75,18 +185,25 @@ test('a palavra troca no lugar, em branco, sem empurrar a frase', async ({ app }
   expect(await troca.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(251, 251, 251)')
   expect(await troca.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Extenda')
   // a medida segura a linha: a troca não mexe na caixa de SEUS
-  expect(await app.locator('.headline-ghost .hl-b').boundingBox()).toEqual(antes)
+  expect(await caixa()).toEqual(antes)
   // o leitor de tela lê sempre a frase original
   await expect(app.locator('.headline-ghost .hl-medida')).toHaveText('SONHOS.')
 })
 
-test('com reduced motion, a frase já está assentada e assinada', async ({ app }) => {
+test('com reduced motion, o Hero tem foto colada e assinatura, sem pin', async ({ app }) => {
   test.skip(
     !test.info().project.name.includes('reduced-motion'),
     'Só o projeto de movimento reduzido',
   )
   await expect(app.locator('[data-harness-scene="hero"]')).toHaveClass(/is-assentado/)
   expect(await app.evaluate(tinta)).toMatchObject({ visiveis: 25, cheio: 1 })
+  expect(await app.evaluate(montagem)).toMatchObject({
+    borda: 13,
+    canto: '0px',
+    fita: 1,
+    fitaOposta: 1,
+  })
+  await expect(app.locator('.pin-spacer > .hero')).toHaveCount(0)
   await app.waitForTimeout(3000)
   expect(await app.evaluate(palavra)).toBe('SONHOS.')
 })

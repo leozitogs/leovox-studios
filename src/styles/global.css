@@ -59,12 +59,35 @@ button {
   color: var(--color-black);
 }
 
+/* A cor do papel na passagem Sobre, Contato: do off-white ao verde da
+   marca conforme --passagem-verde (0 a 1, escrita pelo useContato), pelo
+   OKLCH, que não acinzenta no meio do caminho */
+html {
+  --passagem-cor: color-mix(
+    in oklch,
+    var(--color-offwhite),
+    var(--color-green) calc(var(--passagem-verde, 0) * 100%)
+  );
+}
+
 /* Canvas R3F único e fixo: sobrevive às trocas de rota */
 .persistent-canvas {
   position: fixed;
   inset: 0;
   z-index: var(--z-canvas);
   pointer-events: none;
+}
+
+/* com o megafone em cena, o 3D sobe junto com o cartaz do Contato, por
+   cima da folha do Sobre e da retícula da passagem */
+.persistent-canvas[data-ativo='true'] {
+  z-index: calc(var(--z-content) + 3);
+}
+
+/* fora de cena o canvas para de renderizar e o último quadro não pode
+   ficar por cima das outras cenas */
+.persistent-canvas[data-ativo='false'] {
+  visibility: hidden;
 }
 
 /* O Canvas do R3F recebe estilo próprio e pode voltar a participar do

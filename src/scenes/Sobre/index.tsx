@@ -4,18 +4,10 @@
 // duas fitas cruzadas na borda (o negativo e a fita do set). Dentro dela:
 // a folha de contato, em que cada tira se revela do papel ao halftone e a
 // mesma mão que assina o hero circula o take que vale; a tese em pessoa;
-// o elenco secando no varal; e os créditos, que passam a vez ao contato.
+// e o elenco secando no varal, que passa a vez ao contato.
 
 import { type CSSProperties, useRef } from 'react'
-import {
-  CREDITOS,
-  ELENCO,
-  FITA_NEGATIVO,
-  FITA_SET,
-  SETAS_DO_RETRATO,
-  TIRAS,
-  type Tira,
-} from './conteudo'
+import { ELENCO, FITA_NEGATIVO, FITA_SET, SETAS_DO_RETRATO, TIRAS, type Tira } from './conteudo'
 import { useSobre } from './useSobre'
 import './sobre.css'
 
@@ -134,7 +126,7 @@ export function Sobre() {
       <header className="sv-abre">
         <div>
           <p className="sv-rot">
-            <b>(07)</b> Making-of
+            <b>Sobre</b> · o estúdio
           </p>
           <h2 id="sobre-titulo" className="sv-titulo">
             Como a Leovox
@@ -222,19 +214,6 @@ export function Sobre() {
           ))}
         </ul>
       </div>
-
-      <dl className="sv-creditos">
-        {CREDITOS.map(([funcao, nome]) => (
-          <div key={funcao}>
-            <dt>{funcao}</dt>
-            <dd>{nome}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="sv-fim">
-        A próxima cena
-        <br />é a <span>sua.</span>
-      </p>
     </section>
   )
 }
