@@ -1,21 +1,26 @@
 /* ============================================================
-   Cena 8 · Contato · o cartaz do megafone
+   Cena 8 · Contato
    Arte de referência em 735 x 413: --u é um pixel dela na tela, e toda
    medida da cena é múltiplo de --u. A base do quadro (a faixa preta) é
-   do Footer. O megafone 3D mora no canvas persistente, entre o fundo
-   (z 5) e a frente (z 20); a folha do Sobre (z 21) cobre os três.
+   do Footer. Camadas: fundo (z 5), a folha do Sobre (z 21) e o cartaz:
+   frente, faixa e megafone (z 23).
    ============================================================ */
 
 .contato {
   --u: min(100vw / 735, 100vh / 413);
   --ct-faixa-h: calc(76 * var(--u));
+  /* escrito pelo useContato: o que falta subir */
+  --falta: 1;
+  --resto: calc(var(--falta) * var(--falta));
   position: relative;
-  height: 200vh;
-  margin-top: -100vh; /* a primeira tela fica atrás do fim do Sobre */
+  /* 320vh mais VAO + TRAVA (Contato/passagem.ts): o board liso entre a
+     folha e o cartaz e o tempo da folha parada enquanto as provas caem */
+  height: 385vh;
+  margin-top: -220vh; /* o fundo já está no lugar quando o Sobre termina */
   color: var(--color-black);
 }
 
-/* a tela em que o cartaz vai sendo revelado */
+/* a tela final, que chega rolando */
 .ct-sentinela {
   position: absolute;
   inset: auto 0 0;
@@ -23,22 +28,22 @@
   pointer-events: none;
 }
 
-.ct-fundo,
-.ct-frente {
+.ct-fundo {
   position: sticky;
   top: 0;
+  z-index: 5;
   height: 100vh;
   overflow: hidden;
-}
-
-.ct-fundo {
-  z-index: 5;
-  background: var(--color-green);
+  /* a mesma cor da folha do Sobre: ver --passagem-verde em sobre.css */
+  background: var(--passagem-cor, var(--color-offwhite));
 }
 
 .ct-frente {
-  z-index: var(--z-content);
-  margin-top: -100vh;
+  position: absolute;
+  inset: auto 0 0;
+  z-index: calc(var(--z-content) + 3);
+  height: 100vh;
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -47,7 +52,6 @@
   pointer-events: auto;
 }
 
-/* só recebe a mão quando está à mostra: atrás da folha não há foco */
 .contato:not(.is-ativa) .ct-chuva {
   visibility: hidden;
 }
@@ -55,13 +59,56 @@
 .ct-faixa {
   position: absolute;
   inset: auto 0 0;
+  z-index: calc(var(--z-content) + 3);
   height: var(--ct-faixa-h);
   background: var(--color-black);
+  /* faixa é desenho: o clique passa pro que está embaixo */
+  pointer-events: none;
+}
+
+/* ---------- A subida ----------
+   Tudo chega com a rolagem; o megafone puxa, o texto vem atrás e assenta
+   junto no último quadro. Função pura do scroll, igual na volta. */
+
+.ct-titulo {
+  translate: 0 calc(var(--resto) * 20vh);
+}
+
+.ct-texto {
+  translate: 0 calc(var(--resto) * 30vh);
+}
+
+.ct-cta {
+  translate: 0 calc(var(--resto) * 40vh);
+}
+
+.ct-megafone {
+  translate: 0 calc(var(--resto) * 6vh);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contato {
+    --resto: 0;
+  }
+
+  /* a seta do botão não anda; só a cor muda */
+  .ct-cta-seta svg {
+    transition: none;
+  }
+
+  .ct-cta:hover svg {
+    translate: none;
+  }
 }
 
 /* ---------- As ondas do fundo ----------
    Anéis largos, um tom acima do verde, com centro no megafone. Cor
-   chapada, sem luz. */
+   chapada, sem luz. Aparecem conforme o quadro se completa. */
+
+.ct-ondas {
+  /* só quando o fundo já é verde */
+  opacity: calc(1 - var(--falta) / 0.35);
+}
 
 .ct-ondas,
 .ct-onda-grito {
@@ -108,196 +155,88 @@
   visibility: hidden;
 }
 
-/* ---------- O lockup, no alto à esquerda ---------- */
-
-.ct-marca {
-  position: absolute;
-  left: calc(34 * var(--u));
-  top: calc(17 * var(--u));
-  display: grid;
-  grid-template: auto auto / calc(34 * var(--u)) auto;
-  column-gap: calc(8 * var(--u));
-  align-items: center;
-  justify-items: start;
-  font-family: var(--font-display);
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-.ct-marca img {
-  grid-row: 1 / 3;
-  width: 100%;
-}
-
-.ct-marca-nome {
-  font-size: calc(9 * var(--u));
-  letter-spacing: 0.04em;
-  padding-bottom: calc(2 * var(--u));
-}
-
-.ct-marca-selo {
-  padding: calc(2.5 * var(--u)) calc(8 * var(--u)) calc(3 * var(--u));
-  background: var(--color-black);
-  border-radius: calc(3 * var(--u));
-  color: var(--color-green);
-  font-size: calc(13.5 * var(--u));
-  letter-spacing: 0.02em;
-}
-
-/* ---------- A etiqueta pendurada, no alto à direita ---------- */
-
-.ct-etiqueta {
-  position: absolute;
-  right: calc(20 * var(--u));
-  top: 0;
-  width: calc(56 * var(--u));
-  height: calc(76 * var(--u));
-  padding: calc(9 * var(--u)) calc(6 * var(--u)) 0;
-  background: var(--color-black);
-  border-radius: 0 0 calc(4 * var(--u)) calc(4 * var(--u));
-  color: var(--color-green);
-  font-family: var(--font-numeric);
-  font-size: calc(8.5 * var(--u));
-  line-height: 1;
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.ct-etiqueta b {
-  display: block;
-  margin: calc(3 * var(--u)) 0 calc(4 * var(--u));
-  background: var(--color-green);
-  color: var(--color-black);
-  font-family: var(--font-display);
-  font-size: calc(33 * var(--u));
-  font-weight: 400;
-  line-height: calc(36 * var(--u));
-  letter-spacing: 0;
-}
-
-.ct-etiqueta span:last-child {
-  font-size: calc(6.8 * var(--u));
-  letter-spacing: 0.02em;
-}
-
 /* ---------- O convite ---------- */
 
 .ct-convite {
   position: absolute;
   left: calc(35 * var(--u));
-  bottom: calc(109 * var(--u));
-  width: calc(339 * var(--u));
+  bottom: calc(106 * var(--u));
+  width: calc(320 * var(--u));
 }
 
 .ct-titulo {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: calc(87 * var(--u));
-  line-height: 0.93;
+  font-size: calc(76 * var(--u));
+  line-height: 0.98;
   letter-spacing: -0.005em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-/* a barra dupla da arte vira o botão: bicho, elo e chamada */
-.ct-cta {
-  display: flex;
-  align-items: stretch;
-  height: calc(32 * var(--u));
-  min-height: 44px;
-  margin-top: calc(9 * var(--u));
-  color: var(--color-green);
+.ct-texto {
+  margin-top: calc(12 * var(--u));
+  font-family: var(--font-body);
+  font-size: max(14px, calc(9.5 * var(--u)));
+  font-weight: 600;
+  line-height: 1.5;
 }
 
-.ct-cta-bicho,
-.ct-cta-texto {
+.ct-cta {
+  display: inline-flex;
+  align-items: stretch;
+  gap: calc(2 * var(--u));
+  height: calc(32 * var(--u));
+  min-height: 44px;
+  margin-top: calc(15 * var(--u));
+  color: var(--color-offwhite);
+}
+
+.ct-cta-texto,
+.ct-cta-seta {
   display: grid;
   place-items: center;
   background: var(--color-black);
-  border-radius: calc(5 * var(--u));
+  border-radius: calc(3 * var(--u));
   transition:
-    background-color var(--duration-micro) ease,
-    color var(--duration-micro) ease;
-}
-
-.ct-cta-bicho {
-  position: relative;
-  flex: 0 0 calc(94 * var(--u));
+    background-color var(--duration-micro) cubic-bezier(0.2, 1, 0.3, 1),
+    color var(--duration-micro) cubic-bezier(0.2, 1, 0.3, 1);
 }
 
 .ct-cta-texto {
-  flex: 1;
-  font-family: var(--font-display);
-  font-size: calc(18 * var(--u));
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
+  padding: 0 calc(18 * var(--u));
+  font-family: var(--font-body);
+  font-size: max(14px, calc(9.5 * var(--u)));
+  font-weight: 700;
   white-space: nowrap;
 }
 
-/* o rosto do mascote espia por cima da barra, com o som dos dois lados */
-.ct-rosto {
-  position: absolute;
-  left: 50%;
-  bottom: calc(1.5 * var(--u));
-  width: calc(40 * var(--u));
-  height: calc(38 * var(--u));
-  margin-left: calc(-20 * var(--u));
+.ct-cta-seta {
+  aspect-ratio: 1;
 }
 
-.ct-rosto::before,
-.ct-rosto::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--color-green);
-  mask: url('/branding/mascot/isotipo-leovox-contorno.svg') center / contain no-repeat;
-}
-
-.ct-rosto::before {
-  background: var(--color-black);
-  mask: none;
-  inset: 12% 14% 10%;
-  border-radius: 50% 50% 40% 40%;
-}
-
-.ct-cta-bicho svg {
-  width: 100%;
+.ct-cta-seta svg {
+  width: 46%;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.6;
+  stroke-width: 2.4;
+  transition: translate var(--duration-micro) cubic-bezier(0.2, 1, 0.3, 1);
 }
 
-.ct-cta-elo {
-  position: relative;
-  flex: 0 0 calc(10 * var(--u));
-}
-
-.ct-cta-elo::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  left: 50%;
-  width: calc(19 * var(--u));
-  height: calc(19 * var(--u));
-  border: calc(2 * var(--u)) solid var(--color-green);
-  border-radius: 50%;
-  background: linear-gradient(var(--color-green) 0 0) center / 55% calc(2.4 * var(--u)) no-repeat
-    var(--color-black);
-  translate: -50% -50%;
-}
-
-.ct-cta:hover .ct-cta-texto,
-.ct-cta:focus-visible .ct-cta-texto {
-  background: var(--color-papel);
+.ct-cta:hover > span,
+.ct-cta:focus-visible > span {
+  background: var(--color-offwhite);
   color: var(--color-black);
+}
+
+.ct-cta:hover svg {
+  translate: 12% 0;
 }
 
 .ct-cta:focus-visible {
   outline: 3px solid var(--color-black);
   outline-offset: 4px;
+  border-radius: calc(3 * var(--u));
 }
 
 /* ---------- A área da mão: o disco da boca do megafone ---------- */
@@ -318,9 +257,11 @@
   cursor: grabbing;
 }
 
+/* o topo do disco passa da borda do quadro em telas baixas e o
+   contorno de fora seria cortado: o anel fica dentro da boca */
 .ct-megafone:focus-visible {
-  outline: 4px solid var(--color-black);
-  outline-offset: calc(6 * var(--u));
+  outline: max(4px, calc(2.5 * var(--u))) solid var(--color-black);
+  outline-offset: calc(-40 * var(--u));
 }
 
 /* sem WebGL: o mesmo desenho, parado */
@@ -362,22 +303,34 @@
     --ct-faixa-h: calc(150 * var(--u));
   }
 
-  .ct-marca {
-    left: calc(24 * var(--u));
-    top: calc(22 * var(--u));
-  }
-
   .ct-convite {
     left: calc(24 * var(--u));
     right: calc(24 * var(--u));
-    top: calc(112 * var(--u));
+    top: calc(62 * var(--u));
     bottom: auto;
     width: auto;
   }
 
+  .ct-titulo {
+    font-size: calc(80 * var(--u));
+    translate: none;
+  }
+
+  .ct-texto,
+  .ct-cta-texto {
+    font-size: max(14px, calc(15 * var(--u)));
+  }
+
   .ct-cta {
-    height: calc(46 * var(--u));
-    max-width: calc(352 * var(--u));
+    height: calc(48 * var(--u));
+  }
+
+  .ct-texto {
+    translate: 0 calc(var(--resto) * 4vh);
+  }
+
+  .ct-cta {
+    translate: 0 calc(var(--resto) * 8vh);
   }
 
   .ct-megafone {
@@ -385,6 +338,8 @@
     bottom: calc(190 * var(--u));
     width: calc(270 * var(--u));
     height: calc(270 * var(--u));
+    /* aqui ele fica embaixo do convite: vem por último */
+    translate: 0 calc(var(--resto) * 50vh);
   }
 
   .ct-ondas,

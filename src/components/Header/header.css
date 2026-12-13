@@ -1,6 +1,6 @@
 /* Nav pill do protótipo: bola com a isologo que vira o header.
    Geometria do mock: pill ~40vw de largura, 4rem de altura, isologo
-   com respiro, links espaçados, CTA branco de canto 12px.
+   com respiro, links espaçados, CTA verde que fica branco no hover.
 
    Motion no padrão leoleo.studio: a pill já existe na largura final e
    a FORMA é que abre, por máscara (clip-path), da bola central até a
@@ -22,7 +22,7 @@
   padding: 0.5rem;
   overflow: hidden;
   background: rgba(17, 17, 17, 0.96);
-  border-radius: 16px;
+  border-radius: 10px;
   white-space: nowrap;
   opacity: 0;
   visibility: hidden;
@@ -43,7 +43,7 @@
   right: 8rem; /* termina antes do CTA: cheia = atrás dos links */
   --p: 0;
   background: rgba(255, 255, 255, 0.09);
-  clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0 round 10px);
+  clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0 round 6px);
   pointer-events: none;
 }
 
@@ -189,10 +189,16 @@
   overflow: hidden;
   padding: 0;
   margin-right: 0.2rem;
-  border-radius: 12px;
+  border-radius: 7px;
   background: transparent;
   opacity: 0; /* entra no fim da coreografia */
   transform: scale(0.7);
+}
+
+/* o cartão fica branco no foco: o anel verde corre por fora dele */
+.nav-cta:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 2px;
 }
 
 .nav-cta-card {
@@ -200,7 +206,7 @@
   align-items: center;
   justify-content: center;
   padding: 0.8rem 1.5rem;
-  border-radius: 12px;
+  border-radius: inherit;
   font-family: var(--font-body);
   font-size: 0.95rem;
   font-weight: 600;
@@ -214,7 +220,7 @@
 .nav-cta-card-a {
   position: relative;
   z-index: 1;
-  background: var(--color-white);
+  background: var(--color-green);
 }
 
 /* o card novo espera no bolso DENTRO da mascara do botao e sobe pela
@@ -223,7 +229,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: var(--color-green);
+  background: var(--color-white);
   transform: translateY(103%);
 }
 
@@ -237,6 +243,16 @@
   transform: translateY(0);
 }
 
+/* sem movimento: a cor troca, nada viaja */
+@media (prefers-reduced-motion: reduce) {
+  .nav-cta-card,
+  .nav-ch::before,
+  .nav-ch::after,
+  .nav-marca {
+    transition: none;
+  }
+}
+
 @media (min-width: 768px) and (max-width: 1199px) {
   .nav-pill {
     top: 1rem;
@@ -244,5 +260,24 @@
 
   .nav-links {
     gap: clamp(1.25rem, 3vw, 2.2rem);
+  }
+}
+
+/* O canto suave: a curva entra e sai da reta sem degrau (superelipse), em
+   vez do quarto de círculo. Onde o navegador ainda não desenha isso, fica
+   o raio simples lá de cima. */
+@supports (corner-shape: squircle) {
+  .nav-pill {
+    border-radius: 15px;
+    corner-shape: squircle;
+  }
+
+  .nav-cta {
+    border-radius: 11px;
+    corner-shape: squircle;
+  }
+
+  .nav-cta-card {
+    corner-shape: inherit;
   }
 }

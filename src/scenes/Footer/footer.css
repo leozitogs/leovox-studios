@@ -1,5 +1,5 @@
 /* ============================================================
-   Footer · Obrigado. · a faixa preta do cartaz (ver contato.css:
+   Footer · a faixa preta na base do Contato (ver contato.css:
    --u e --ct-faixa-h vêm da cena que o recebe)
    ============================================================ */
 
@@ -7,81 +7,27 @@
   position: absolute;
   inset: auto 0 0;
   height: var(--ct-faixa-h);
-  color: var(--color-green);
-  font-family: var(--font-numeric);
-  text-transform: uppercase;
+  color: var(--color-offwhite);
+  font-family: var(--font-body);
+  font-size: max(12px, calc(7 * var(--u)));
+  font-weight: 500;
+  line-height: 1.4;
 }
 
-.rd-logo {
-  position: absolute;
-  left: calc(34 * var(--u));
-  top: 50%;
-  height: calc(58 * var(--u));
-  translate: 0 -50%;
-}
-
-.rd-texto {
-  position: absolute;
-  left: calc(152 * var(--u));
-  top: 50%;
-  font-size: max(12px, calc(9.5 * var(--u)));
-  line-height: 1.35;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  translate: 0 -50%;
-}
-
-.rd-texto a {
+.rodape a {
   position: relative;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  transition: color var(--duration-micro) ease;
+}
+
+.rodape a:hover {
+  color: var(--color-green);
 }
 
 /* a área de toque passa da linha sem mexer no desenho */
-.rd-texto a::after {
+.rodape a::after {
   content: '';
   position: absolute;
-  inset: -0.5em -0.6em;
-}
-
-/* a barra partida da arte: traço, palavra, traço */
-.rd-topo {
-  position: absolute;
-  left: calc(372 * var(--u));
-  top: 50%;
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  translate: 0 -50%;
-}
-
-.rd-topo span {
-  display: flex;
-  align-items: center;
-  gap: calc(5 * var(--u));
-  padding: calc(3 * var(--u)) calc(6 * var(--u));
-  background: var(--color-green);
-  border-radius: calc(2 * var(--u));
-  color: var(--color-black);
-  font-family: var(--font-display);
-  font-size: max(11px, calc(8.5 * var(--u)));
-  line-height: 1.2;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  transition: background-color var(--duration-micro) ease;
-}
-
-.rd-topo span::before,
-.rd-topo span::after {
-  content: '';
-  width: calc(14 * var(--u));
-  height: calc(2 * var(--u));
-  background: currentColor;
-}
-
-.rd-topo:hover span,
-.rd-topo:focus-visible span {
-  background: var(--color-papel);
+  inset: -0.7em -0.6em;
 }
 
 .rodape a:focus-visible {
@@ -89,20 +35,79 @@
   outline-offset: 4px;
 }
 
+.rd-logo {
+  position: absolute;
+  left: calc(35 * var(--u));
+  top: 50%;
+  height: calc(46 * var(--u));
+  translate: 0 -50%;
+}
+
+.rd-texto {
+  position: absolute;
+  left: calc(134 * var(--u));
+  top: 50%;
+  display: grid;
+  gap: calc(5 * var(--u));
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+
+.rd-contato {
+  display: flex;
+  gap: calc(14 * var(--u));
+  font-weight: 600;
+}
+
+.rd-contato span,
+.rd-direitos {
+  color: rgb(251 251 251 / 72%);
+}
+
+.rodape .rd-topo {
+  position: absolute;
+  left: calc(440 * var(--u));
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 600;
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+
+.rd-topo svg {
+  width: 1.3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+
 @media (max-aspect-ratio: 1/1) {
+  .rodape {
+    font-size: max(12px, calc(11.5 * var(--u)));
+  }
+
   .rd-logo {
     left: calc(24 * var(--u));
-    top: calc(42 * var(--u));
-    height: calc(52 * var(--u));
+    top: calc(34 * var(--u));
+    height: calc(42 * var(--u));
   }
 
   .rd-texto {
-    left: calc(118 * var(--u));
-    top: calc(42 * var(--u));
+    left: calc(24 * var(--u));
+    top: calc(98 * var(--u));
+    white-space: normal;
+    width: calc(235 * var(--u));
   }
 
-  .rd-topo {
-    left: calc(24 * var(--u));
-    top: calc(112 * var(--u));
+  .rd-contato {
+    flex-direction: column;
+    gap: 0.2em;
+  }
+
+  .rodape .rd-topo {
+    left: calc(130 * var(--u));
+    top: calc(34 * var(--u));
   }
 }

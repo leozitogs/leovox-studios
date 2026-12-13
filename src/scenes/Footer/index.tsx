@@ -1,8 +1,9 @@
-// Footer · Obrigado. A faixa preta na base do cartaz do Contato: a
-// despedida, o endereço e o caminho de volta pra primeira tomada. O braço
-// que segura o megafone sai de trás dela.
+// Footer · a faixa preta na base do Contato: a marca, o e-mail, os
+// direitos e o caminho de volta ao topo. O braço que segura o megafone sai
+// de trás dela.
 
 import type { MouseEvent } from 'react'
+import { EMAIL } from '../../lib/contato'
 import { irPara } from '../../lib/navegar'
 import './footer.css'
 
@@ -21,14 +22,19 @@ export function Footer() {
         draggable={false}
       />
       <div className="rd-texto">
-        <p>Obrigado por assistir até aqui.</p>
-        <p>
-          <a href="mailto:contato@leovox.com.br">contato@leovox.com.br</a>
+        <p className="rd-contato">
+          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          <span>Recife, Brasil</span>
         </p>
-        <p>© {new Date().getFullYear()} Leovox Studios</p>
+        <p className="rd-direitos">
+          © {new Date().getFullYear()} Leovox Studios. Todos os direitos reservados.
+        </p>
       </div>
       <a className="rd-topo" href="#topo" onClick={voltar}>
-        <span>Voltar ao início</span>
+        Voltar ao topo
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 20V5M5.5 11.5 12 5l6.5 6.5" />
+        </svg>
       </a>
     </footer>
   )

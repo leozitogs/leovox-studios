@@ -157,6 +157,9 @@ export function Hero() {
             />
           </svg>
           <div className="hero-paper" role="presentation" />
+          {/* a faixa verde no topo dos prédios (contorno.ts), na frente da frase: o verde
+              fica sempre chapado */}
+          <canvas className="hero-contorno" aria-hidden="true" />
           {/* os prédios da frente: tudo que está pintado no muro fica atrás deles */}
           <div className="hero-predios" role="presentation" />
           <video

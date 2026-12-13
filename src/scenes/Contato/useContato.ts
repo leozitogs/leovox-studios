@@ -1,15 +1,18 @@
 // Cena 8 · Contato · o motor da cena.
-// 1. CÂMERA: a folha do Sobre sobe e revela o cartaz. É só CSS (sticky),
-//    então ida e volta são o próprio scroll.
+// 1. CÂMERA, função pura do scroll: no fim do Sobre
+//    as provas caem do varal, um vão de board passa, o papel fica verde aos
+//    poucos (passagem.ts) e as peças sobem (--falta, de 1 a 0).
 // 2. GESTOS em tempo real: o megafone mira o cursor, gira na mão e grita.
-//    O grito sai no clique, no Enter e uma vez quando o cartaz fica livre.
+//    O grito sai no clique, no Enter e na chegada ao quadro final, sempre
+//    soltando as figurinhas.
 // Com reduced motion o megafone fica parado e o grito cola um sticker na
 // boca dele, sem voo.
 
 import { type RefObject, useEffect } from 'react'
-import { gsap } from '../../lib/gsap'
+import { gsap, ScrollTrigger } from '../../lib/gsap'
 import { ANCORA, mao, mudarMegafone, quandoPronto } from '../../lib/megafone'
 import { irPara, pedirQuadroLivre, registrarDestino } from '../../lib/navegar'
+import { INICIO, passagem } from './passagem'
 
 export const STICKERS = [
   'paz',
@@ -40,7 +43,9 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
     const onda = section?.querySelector<HTMLElement>('.ct-onda-grito')
     if (!section || !botao || !sentinela || !onda) return
 
-    const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // a preferência pode mudar com a página aberta: vale a de agora
+    const calma = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let reduzido = calma.matches
     const figuras = Array.from(section.querySelectorAll<HTMLImageElement>('.ct-chuva img'))
     mao.ancora = botao
 
@@ -49,6 +54,54 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
       'contato',
       () => window.scrollY + section.getBoundingClientRect().bottom - window.innerHeight,
     )
+
+    // ---------- a passagem e a subida ----------
+    // A folha do Sobre e as provas são de outra cena: o recado vai por
+    // variáveis no html, que o sobre.css lê.
+    const raiz = document.documentElement
+    const limpar = () => {
+      raiz.style.removeProperty('--passagem-sobre')
+      raiz.style.removeProperty('--passagem-queda')
+      raiz.style.removeProperty('--passagem-verde')
+    }
+    let ultimo = Number.NaN
+    const passar = (base: number, forcar = false) => {
+      if (base === ultimo && !forcar) return
+      ultimo = base
+      const p = passagem(base)
+      // com reduced motion nada se mexe: a folha não para e as provas ficam
+      // no varal. Só o verde acompanha a rolagem, que é cor e não movimento
+      const trava = reduzido ? 0 : p.trava
+      const queda = reduzido ? 0 : p.queda
+      const verde = p.tinta
+      section.dataset.verde = verde.toFixed(3)
+      if (trava > 0) {
+        raiz.style.setProperty('--passagem-sobre', `translateY(${(trava * 100).toFixed(3)}vh)`)
+      } else raiz.style.removeProperty('--passagem-sobre')
+      if (queda > 0) raiz.style.setProperty('--passagem-queda', queda.toFixed(4))
+      else raiz.style.removeProperty('--passagem-queda')
+      // a folha do Sobre e o fundo do Contato mudam de cor juntos
+      raiz.style.setProperty('--passagem-verde', verde.toFixed(4))
+    }
+    const onTamanho = () => passar(ultimo, true)
+    window.addEventListener('resize', onTamanho)
+    const onCalma = () => {
+      reduzido = calma.matches
+      passar(ultimo, true)
+    }
+    calma.addEventListener('change', onCalma)
+    const subir = () => {
+      const base = sentinela.getBoundingClientRect().top / window.innerHeight
+      passar(base)
+      section.style.setProperty('--falta', Math.min(1, Math.max(0, base)).toFixed(4))
+    }
+    const camera = ScrollTrigger.create({
+      trigger: sentinela,
+      start: `top bottom+=${Math.round(INICIO * 100 - 100)}%`,
+      end: 'bottom bottom',
+      onUpdate: subir,
+      onRefresh: subir,
+    })
 
     // ---------- o grito ----------
     let vez = 0
@@ -126,17 +179,26 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
       ([e]) => e?.isIntersecting && mudarMegafone({ perto: true }),
       { rootMargin: '250% 0px' },
     )
-    const mostra = new IntersectionObserver(
+    // o modelo passa da borda de cima do quadro final: começa a desenhar
+    // antes do quadro entrar, pra a boca subir da borda da tela e não
+    // surgir no meio dela
+    const desenha = new IntersectionObserver(
       ([e]) => {
         if (!e) return
         mudarMegafone({ ativo: e.isIntersecting })
         section.classList.toggle('is-ativa', e.isIntersecting)
+      },
+      { rootMargin: '0px 0px 45% 0px' },
+    )
+    const mostra = new IntersectionObserver(
+      ([e]) => {
+        if (!e) return
         livre = e.intersectionRatio >= GRITA
         pedirQuadroLivre(livre)
         if (e.intersectionRatio >= GRITA && armado) {
           armado = false
           // num salto do menu o modelo ainda pode estar baixando
-          if (!reduzido) desistir = quandoPronto(gritar)
+          if (!reduzido) desistir = quandoPronto(() => gritar())
         } else if (e.intersectionRatio < REARMA) {
           armado = true
           desistir()
@@ -145,10 +207,11 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
       { threshold: [0, REARMA, GRITA] },
     )
     chega.observe(sentinela)
+    desenha.observe(sentinela)
     mostra.observe(sentinela)
 
-    // quem chega pelo Tab foca algo que ainda está atrás da folha: a câmera
-    // corta direto pro cartaz, pra o foco nunca ficar coberto
+    // quem chega pelo Tab foca algo que ainda não subiu: a câmera corta
+    // direto pro quadro final, pra o foco nunca ficar fora de vista
     const onFoco = (ev: FocusEvent) => {
       if (!livre && (ev.target as HTMLElement).matches(':focus-visible')) {
         void irPara('contato', true)
@@ -230,7 +293,12 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
 
     return () => {
       offDestino()
+      camera.kill()
+      window.removeEventListener('resize', onTamanho)
+      calma.removeEventListener('change', onCalma)
+      limpar()
       chega.disconnect()
+      desenha.disconnect()
       mostra.disconnect()
       desistir()
       section.removeEventListener('focusin', onFoco)

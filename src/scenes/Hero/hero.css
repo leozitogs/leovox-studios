@@ -216,6 +216,17 @@
   background: url('/background/bg-predios.webp') center / cover no-repeat;
 }
 
+/* o contorno irregular dos prédios: só a faixa é verde, a foto continua
+   em preto e branco. O recuo do meio pras pontas é do useHeroScroll */
+.hero-contorno {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--color-green);
+  pointer-events: none;
+}
+
 /* a mesma foto, só os prédios, em multiplicar: o branco some e eles
    passam na frente da frase e do pixo. Começa a 50% e recua enquanto
    a frase cai (useHeroScroll), pra ela não apagar quando assenta */

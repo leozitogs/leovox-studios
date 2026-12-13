@@ -80,19 +80,12 @@ export const ELENCO: readonly Prova[] = [
   { rotulo: 'Você?', numero: '03', convite: true },
 ]
 
-export const CREDITOS: readonly (readonly [string, string])[] = [
-  ['Direção e código', 'Leonardo Sobral'],
-  ['Estúdio', 'Leovox Studios'],
-  ['Elenco', 'A definir'],
-  ['Cidade', 'Recife, BR'],
-]
-
 /** O que corre nas fitas da borda: o filme e o set, não cargos. */
 export const FITA_NEGATIVO = [
-  'Cena 07',
   'Making-of',
   'Leovox 400',
-  'Take 1',
+  'Leovox Studios',
+  'Recife, BR',
   'Como a Leovox foi feita',
 ]
 export const FITA_SET = ['Set de filmagem', 'Não ultrapasse', 'Equipe trabalhando']

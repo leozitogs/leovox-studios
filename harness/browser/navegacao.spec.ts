@@ -47,7 +47,7 @@ test('com gesto de quem lê, a pill nasce da bola sem mexer na largura', async (
   // a forma abre por máscara: a caixa da pill nunca muda de largura
   expect(larguras.ws.length).toBe(1)
   expect(larguras.primeiro).toMatch(/round 32px/)
-  expect(larguras.ultimo).toContain('round 16px')
+  expect(larguras.ultimo).toContain('round 6px')
 })
 
 test('o menu leva a cada cena e marca onde você está', async ({ app }) => {

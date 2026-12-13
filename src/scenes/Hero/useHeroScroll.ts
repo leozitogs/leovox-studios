@@ -18,6 +18,7 @@
 import { type RefObject, useEffect } from 'react'
 import { gsap, ScrollTrigger } from '../../lib/gsap'
 import { NAVEGOU_EVENT, QUADRO_LIVRE_EVENT } from '../../lib/navegar'
+import { pintarContorno } from './contorno'
 import { pixoEscrito } from './pixo'
 
 const HEADER_TRIGGER = 0.66 // progresso do pin em que o encolhimento começa
@@ -107,7 +108,19 @@ export function useHeroScroll(
     const parteB = ghost?.querySelector<HTMLElement>('.hl-b')
     const trocas = Array.from(headline.querySelectorAll<HTMLElement>('.hl-troca'))
     const predios = frame.querySelector<HTMLElement>('.hero-predios')
-    const fundos = frame.querySelectorAll<HTMLElement>('.hero-bg, .hero-predios')
+    const fundos = frame.querySelectorAll<HTMLElement>('.hero-bg, .hero-contorno, .hero-predios')
+    // o contorno verde dos prédios: some do meio pras pontas na queda da
+    // frase. Só repinta quando o progresso ou o tamanho mudam
+    const contorno = frame.querySelector<HTMLCanvasElement>('.hero-contorno')
+    let sumico = 0
+    const recuarContorno = (p: number, forcar = false) => {
+      if (!contorno || (p === sumico && !forcar)) return
+      sumico = p
+      pintarContorno(contorno, p)
+    }
+    recuarContorno(0, true)
+    const onTamanho = () => recuarContorno(sumico, true)
+    window.addEventListener('resize', onTamanho)
     const regua = document.createElement('canvas').getContext('2d')
     const alvos = () => {
       if (!stack || !parteA || !parteB) {
@@ -198,6 +211,7 @@ export function useHeroScroll(
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       headline.classList.add('is-scrolling')
       desenharPixo(1)
+      recuarContorno(1)
       // a frase assentada e assinada, sem troca de palavra
       const assentar = () => {
         const fim = alvos()
@@ -226,9 +240,12 @@ export function useHeroScroll(
           end: 'max',
           onUpdate: (self) => gsap.set(navProgress, { '--p': self.progress }),
         })
-        return () => st.kill()
+        return () => {
+          st.kill()
+          window.removeEventListener('resize', onTamanho)
+        }
       }
-      return
+      return () => window.removeEventListener('resize', onTamanho)
     }
 
     let soltarPill = () => {}
@@ -264,7 +281,7 @@ export function useHeroScroll(
           navPill,
           { clipPath: () => forma().bola },
           {
-            clipPath: 'inset(0px 0px 0px 0px round 16px)',
+            clipPath: 'inset(0px 0px 0px 0px round 6px)',
             duration: 0.95,
             ease: 'power3.inOut',
           },
@@ -575,6 +592,7 @@ export function useHeroScroll(
       tl.eventCallback('onUpdate', () => {
         const tempo = tl.time()
         desenharPixo(clamp01((tempo - 3.3) / 2.7))
+        recuarContorno(clamp01((tempo - 0.3) / 2.3))
         tapes.forEach(({ el, start }) => {
           el.style.opacity = String(clamp01((tempo - start) / 0.7))
         })
@@ -621,6 +639,7 @@ export function useHeroScroll(
     }, section)
 
     return () => {
+      window.removeEventListener('resize', onTamanho)
       pararTroca()
       soltarPill()
       setManifestoPreview(false)

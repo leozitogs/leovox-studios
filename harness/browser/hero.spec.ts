@@ -71,6 +71,43 @@ test('o pixo só é escrito depois que a frase assenta e some na volta', async (
   await expect.poll(() => app.evaluate(tinta)).toMatchObject({ visiveis: 0, cheio: 0 })
 })
 
+// quanto de verde o contorno tem numa fatia vertical da tela (0 a 1)
+const contorno = ([de, ate]: [number, number]) => {
+  const c = document.querySelector<HTMLCanvasElement>('.hero-contorno')!
+  const x = Math.floor(c.width * de)
+  const w = Math.floor(c.width * (ate - de))
+  const px = c.getContext('2d')!.getImageData(x, 0, w, c.height).data
+  let n = 0
+  for (let i = 3; i < px.length; i += 4) if (px[i]! > 128) n += 1
+  return n / (px.length / 4)
+}
+
+test('o contorno dos prédios some do meio pras pontas e volta', async ({ app }) => {
+  const reduzido = test.info().project.name.includes('reduced-motion')
+  const ir = (p: number) =>
+    app.evaluate((v) => window.__LEOVOX_HARNESS__!.setProgress('hero', v), p)
+  const meio = () => app.evaluate(contorno, [0.4, 0.6] as [number, number])
+  const ponta = () => app.evaluate(contorno, [0, 0.1] as [number, number])
+  if (reduzido) {
+    expect(await app.evaluate(contorno, [0, 1] as [number, number])).toBe(0)
+    return
+  }
+  await ir(0)
+  await expect.poll(meio).toBeGreaterThan(0.01)
+  await expect.poll(ponta).toBeGreaterThan(0.01)
+  const inteira = await ponta()
+
+  await ir(0.15)
+  await expect.poll(meio, { timeout: 4000 }).toBe(0)
+  expect(await ponta()).toBeGreaterThan(inteira * 0.9)
+
+  await ir(0.3)
+  await expect.poll(ponta, { timeout: 4000 }).toBe(0)
+
+  await ir(0)
+  await expect.poll(ponta, { timeout: 4000 }).toBeCloseTo(inteira, 4)
+})
+
 test('o recorte recua e as duas fitas assentam e descolam com o scroll', async ({ app }) => {
   test.skip(
     test.info().project.name.includes('reduced-motion'),

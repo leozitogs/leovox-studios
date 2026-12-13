@@ -39,7 +39,7 @@ export default function App() {
           </div>
           {/* a folha da Cena 7 sobe por cima do fecho verde dos Pilares */}
           <Sobre />
-          {/* e depois sobe de novo, revelando o cartaz do megafone atrás dela */}
+          {/* no fim dela o fundo vira verde e o convite sobe */}
           <Contato>
             <Footer />
           </Contato>

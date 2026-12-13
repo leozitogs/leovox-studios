@@ -1,16 +1,14 @@
-// Cena 8 · Contato · A próxima cena é a sua.
-// O cartaz verde espera parado atrás da folha do Sobre, que sobe e o
-// revela: o plano não corta. O megafone é um objeto 3D no canvas
-// persistente; aqui ficam o texto, o convite e a área da mão. O Footer
-// entra como filho e ocupa a faixa preta do mesmo quadro.
+// Cena 8 · Contato.
+// No fim do Sobre as provas caem do varal e o papel fica verde aos poucos
+// com a rolagem; por cima dele sobem o convite, o megafone e a faixa do Footer,
+// cada um no seu tempo. O megafone é um objeto 3D no canvas persistente;
+// aqui ficam o texto, o botão e a área da mão.
 
 import { type ReactNode, useRef } from 'react'
+import { WHATSAPP } from '../../lib/contato'
 import { useMegafone } from '../../lib/megafone'
 import { STICKERS, useContato } from './useContato'
 import './contato.css'
-
-const EMAIL = 'contato@leovox.com.br'
-const ASSUNTO = encodeURIComponent('Quero contar meu sonho')
 
 export function Contato({ children }: { children?: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
@@ -35,41 +33,33 @@ export function Contato({ children }: { children?: ReactNode }) {
           <i />
         </div>
         <i className="ct-onda-grito" />
-        <i className="ct-faixa" />
       </div>
+      <i className="ct-faixa" aria-hidden="true" />
 
       <div className="ct-frente">
-        <div className="ct-marca" aria-hidden="true">
-          <img src="/branding/monogram/lvx-leovox-verde.svg" alt="" draggable={false} />
-          <span className="ct-marca-nome">Leovox Studios</span>
-          <span className="ct-marca-selo">Contato</span>
-        </div>
-
-        <p className="ct-etiqueta" aria-hidden="true">
-          <span>Cena</span>
-          <b>8</b>
-          <span>Última tomada</span>
-        </p>
-
         <div className="ct-convite">
           <h2 id="ct-titulo" className="ct-titulo">
-            Conta seu
-            <br />
-            sonho.
+            Fale com
+            <br />a Leovox.
           </h2>
+          <p className="ct-texto">
+            Identidade, presença digital e automação.
+            <br />
+            Conte no WhatsApp o que você quer construir.
+          </p>
           <a
             className="ct-cta"
-            href={`mailto:${EMAIL}?subject=${ASSUNTO}`}
-            aria-label={`Escrever pra Leovox, e-mail ${EMAIL}`}
+            href={WHATSAPP}
+            target="_blank"
+            rel="noopener"
+            aria-label="Iniciar um projeto pelo WhatsApp, abre em nova aba"
           >
-            <span className="ct-cta-bicho" aria-hidden="true">
-              <svg viewBox="0 0 94 32">
-                <path d="M22 9q-5 7 0 14M14 6q-7 10 0 20M72 9q5 7 0 14M80 6q7 10 0 20" />
+            <span className="ct-cta-texto">Iniciar um projeto</span>
+            <span className="ct-cta-seta" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 12h15M12.5 5.5 19 12l-6.5 6.5" />
               </svg>
-              <i className="ct-rosto" />
             </span>
-            <span className="ct-cta-elo" aria-hidden="true" />
-            <span className="ct-cta-texto">Escrever pra Leovox</span>
           </a>
         </div>
 

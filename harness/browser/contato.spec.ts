@@ -1,42 +1,160 @@
+import type { Page } from 'playwright/test'
+import { TRAVA, VAO } from '../../src/scenes/Contato/passagem'
 import { expect, test } from './fixtures'
 
+const WHATSAPP = /^https:\/\/wa\.me\/5581984539741\?text=/
 const DESKTOP = ['chromium-desktop', 'chromium-compact', 'firefox-desktop']
 
-test('a folha do Sobre sobe e revela o cartaz, que fica parado', async ({ app }) => {
-  const ler = () =>
-    app.evaluate(() => ({
-      frente: document.querySelector('.ct-frente')!.getBoundingClientRect().top,
-      fundo: document.querySelector('.ct-fundo')!.getBoundingClientRect().top,
+// põe o topo da tela final a `telas` do topo da janela: 0 é o quadro final
+const irBase = (app: Page, telas: number) =>
+  app.evaluate((b) => {
+    const el = document.querySelector<HTMLElement>('.contato')!
+    const curso = el.offsetHeight / window.innerHeight - 1
+    return window.__LEOVOX_HARNESS__!.setProgress('contato', 1 - b / curso)
+  }, telas)
+
+const quadro = (app: Page) =>
+  app.evaluate(() => {
+    const provas = [...document.querySelectorAll<HTMLElement>('.sv-prova')]
+    return {
       folha: document.querySelector('.sobre')!.getBoundingClientRect().bottom / window.innerHeight,
-    }))
-  const folhas: number[] = []
-  for (const p of [0.1, 0.5, 0.9, 0.5]) {
-    await app.evaluate((x) => window.__LEOVOX_HARNESS__!.setProgress('contato', x), p)
-    const { frente, fundo, folha } = await ler()
-    expect(Math.abs(frente)).toBeLessThan(1.5)
-    expect(Math.abs(fundo)).toBeLessThan(1.5)
-    expect(folha).toBeCloseTo(1 - p, 1)
-    folhas.push(folha)
+      // o quanto cada prova já caiu do varal, em telas. Lido do translate,
+      // que é a queda; a caixa da foto balança com a física do varal
+      queda: provas.map(
+        (p) => parseFloat(getComputedStyle(p).translate.split(' ')[1] ?? '0') / window.innerHeight,
+      ),
+      verde: Number(document.querySelector<HTMLElement>('.contato')!.dataset.verde),
+      titulo:
+        document.querySelector('.ct-titulo')!.getBoundingClientRect().top / window.innerHeight,
+      cartaz:
+        document.querySelector('.ct-frente')!.getBoundingClientRect().top / window.innerHeight,
+    }
+  })
+
+test('as provas caem do varal com a folha parada, e depois o papel esverdeia', async ({ app }) => {
+  test.skip(test.info().project.name.includes('reduced-motion'), 'Sem queda em reduced motion')
+  // a folha para entre 1 + VAO + TRAVA e 1 + VAO
+  const parada = 1 + VAO + TRAVA / 2
+  const ida = []
+  for (const b of [1.2 + VAO + TRAVA, parada, 1 + VAO, 1, 0.35, 0]) {
+    await irBase(app, b)
+    ida.push(await quadro(app))
   }
-  // a volta é a ida ao contrário
-  expect(folhas[3]).toBeCloseTo(folhas[1]!, 2)
+  // a folha para na base da tela enquanto as provas caem
+  expect(ida[1]!.folha).toBeCloseTo(1, 1)
+  expect(ida[2]!.folha).toBeCloseTo(1, 1)
+  for (let i = 0; i < 3; i += 1) expect(ida[2]!.queda[i]!).toBeGreaterThan(ida[0]!.queda[i]! + 0.5)
+  // a primeira cai antes da última
+  expect(ida[1]!.queda[0]! - ida[0]!.queda[0]!).toBeGreaterThan(
+    ida[1]!.queda[2]! - ida[0]!.queda[2]!,
+  )
+  // depois a página volta a rolar, com um vão de board liso até o cartaz
+  expect(ida[3]!.folha).toBeLessThan(1 - VAO / 2)
+  expect(ida[3]!.cartaz - ida[3]!.folha).toBeCloseTo(VAO, 1)
+  // e o verde cresce até completar
+  expect(ida[1]!.verde).toBe(0)
+  expect(ida[3]!.verde).toBeGreaterThan(ida[2]!.verde)
+  expect(ida[3]!.verde).toBeLessThan(1)
+  expect(ida[4]!.verde).toBe(1)
+  // o convite sobe com a rolagem
+  expect(ida[3]!.titulo).toBeGreaterThan(ida[5]!.titulo)
+
+  // a volta é a ida ao contrário: as provas sobem de volta pro varal
+  await irBase(app, parada)
+  const volta = await quadro(app)
+  expect(volta.verde).toBe(0)
+  for (let i = 0; i < 3; i += 1) expect(volta.queda[i]!).toBeCloseTo(ida[1]!.queda[i]!, 2)
 })
 
-test('o convite, o endereço e a volta ao início estão no mesmo quadro', async ({ app }) => {
+test('com reduced motion, as provas ficam no varal e o papel esverdeia', async ({ app }) => {
+  test.skip(!test.info().project.name.includes('reduced-motion'), 'Só em reduced motion')
+  await irBase(app, 1.2 + VAO + TRAVA)
+  const antes = await quadro(app)
+  await irBase(app, 1)
+  const depois = await quadro(app)
+  for (let i = 0; i < 3; i += 1) expect(depois.queda[i]!).toBeCloseTo(antes.queda[i]!, 2)
+  expect(depois.verde).toBeGreaterThan(0)
+})
+
+test('o papel fica verde aos poucos, sem pontos, e a folha e o fundo andam juntos', async ({
+  app,
+}) => {
+  const cor = () =>
+    app.evaluate(() => {
+      const ler = (sel: string) => getComputedStyle(document.querySelector(sel)!).backgroundColor
+      return { folha: ler('.sobre'), fundo: ler('.ct-fundo') }
+    })
+  await irBase(app, 1.2 + VAO + TRAVA)
+  const papel = await cor()
+  await irBase(app, 1)
+  const meio = await cor()
+  await irBase(app, 0)
+  const verde = await cor()
+  // a mesma cor na folha e no fundo: não existe borda entre os dois
+  expect(meio.folha).toBe(meio.fundo)
+  expect(meio.folha).not.toBe(papel.folha)
+  expect(meio.folha).not.toBe(verde.folha)
+  // nada de retícula nem camada por cima
+  await expect(app.locator('.contato canvas')).toHaveCount(0)
+})
+
+test('o megafone começa a ser desenhado antes do quadro final entrar', async ({ app }) => {
+  // a boca passa da borda de cima do quadro: com o quadro ainda abaixo da
+  // tela, o canvas já desenha, pra ela subir da borda e não surgir no meio
+  await irBase(app, 1.2)
+  await expect(app.locator('.persistent-canvas')).toHaveAttribute('data-ativo', 'true')
+  await irBase(app, 1 + VAO + TRAVA)
+  await expect(app.locator('.persistent-canvas')).toHaveAttribute('data-ativo', 'false')
+})
+
+test('na chegada ao quadro final o megafone solta as figurinhas', async ({ app }) => {
+  test.skip(test.info().project.name.includes('reduced-motion'), 'Sem grito sozinho')
+  test.slow()
+  await irBase(app, 0.6)
   await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('contato', 1))
-  await expect(app.getByRole('heading', { name: /conta seu sonho/i })).toBeInViewport()
-  const convite = app.getByRole('link', { name: /escrever pra leovox/i })
+  const voando = () =>
+    app
+      .locator('.ct-chuva img')
+      .evaluateAll((l) => l.filter((i) => getComputedStyle(i).visibility === 'visible').length)
+  await expect.poll(voando, { timeout: 20000, intervals: [50] }).toBeGreaterThan(0)
+})
+
+test('o Sobre termina no varal, sem créditos nem frase de passagem', async ({ app }) => {
+  const texto = await app.evaluate(() => document.querySelector('.sobre')!.textContent)
+  expect(texto).not.toMatch(/direção e código|a próxima cena é a sua/i)
+})
+
+test('a tela final não tem selo nem número de cena', async ({ app }) => {
+  const texto = await app.evaluate(() => document.querySelector('.ct-frente')!.textContent)
+  expect(texto).not.toMatch(/cena|tomada/i)
+  await expect(
+    app.locator('.sv-abre, .sv-fitas').filter({ hasText: /cena 0?\d|\(0\d\)/i }),
+  ).toHaveCount(0)
+})
+
+test('o convite, o endereço, os direitos e a volta ao topo estão no mesmo quadro', async ({
+  app,
+}) => {
+  await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('contato', 1))
+  await expect(app.getByRole('heading', { name: /fale com a leovox/i })).toBeInViewport()
+  const convite = app.getByRole('link', { name: /iniciar um projeto/i })
   await expect(convite).toBeInViewport()
-  await expect(convite).toHaveAttribute('href', /^mailto:contato@leovox\.com\.br\?subject=/)
-  await expect(app.getByRole('contentinfo')).toBeInViewport()
+  await expect(convite).toHaveAttribute('href', WHATSAPP)
+  await expect(convite).toHaveAttribute('target', '_blank')
+  const rodape = app.getByRole('contentinfo')
+  await expect(rodape).toBeInViewport()
+  await expect(rodape).toContainText(/© \d{4} Leovox Studios\. Todos os direitos reservados\./)
   await expect(app.getByRole('link', { name: 'contato@leovox.com.br', exact: true })).toBeVisible()
 
-  await app.getByRole('link', { name: 'Voltar ao início', exact: true }).click()
+  await app.getByRole('link', { name: 'Voltar ao topo', exact: true }).click()
   await expect.poll(() => app.evaluate(() => window.scrollY), { timeout: 8000 }).toBeLessThan(5)
 })
 
 test('o megafone grita no clique e no Enter, e girar não é gritar', async ({ app }) => {
   test.skip(!DESKTOP.includes(test.info().project.name), 'Gesto de mouse')
+  // três gritos com figurinhas, cada um esperando o anterior assentar, no
+  // 3D desenhado sem placa de vídeo, passam dos 30s do padrão
+  test.slow()
   await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('contato', 1))
   const megafone = app.getByRole('button', { name: /gritar no megafone/i })
   const voando = () =>
@@ -69,26 +187,35 @@ test('o megafone grita no clique e no Enter, e girar não é gritar', async ({ a
   await expect.poll(voando).toBeGreaterThan(0)
 })
 
-test('as setas giram o megafone sem gritar', async ({ app }) => {
-  test.skip(test.info().project.name !== 'chromium-reduced-motion', 'O giro é direto, sem mola')
-  // três fotos do 3D desenhado sem placa de vídeo passam dos 30s do padrão
-  test.slow()
-  await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('contato', 1))
-  const megafone = app.getByRole('button', { name: /gritar no megafone/i })
-  await expect(app.locator('.persistent-canvas canvas')).toBeVisible()
-  await app.waitForTimeout(1500)
-  await megafone.focus()
-  const r = (await megafone.boundingBox())!
-  const clip = { x: r.x + r.width / 3, y: r.y + r.height / 3, width: 160, height: 160 }
-  const quadro = () => app.screenshot({ clip })
-  const pose = await quadro()
-  await app.keyboard.down('ArrowLeft')
-  await app.waitForTimeout(300)
-  expect((await quadro()).equals(pose)).toBe(false)
-  await app.keyboard.up('ArrowLeft')
-  await app.waitForTimeout(300)
-  expect((await quadro()).equals(pose)).toBe(true)
-  await expect(app.locator('.ct-chuva img:visible')).toHaveCount(0)
+// o skip vem antes da página abrir: nos outros perfis nada carrega, e um
+// navegador com o 3D aceso não fica fechando à toa sob carga
+test.describe('giro pelo teclado', () => {
+  test.skip(
+    ({ contextOptions, browserName }) =>
+      contextOptions.reducedMotion !== 'reduce' || browserName !== 'chromium',
+    'O giro é direto, sem mola',
+  )
+
+  test('as setas giram o megafone sem gritar', async ({ app }) => {
+    // três fotos do 3D desenhado sem placa de vídeo passam dos 30s do padrão
+    test.slow()
+    await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('contato', 1))
+    const megafone = app.getByRole('button', { name: /gritar no megafone/i })
+    await expect(app.locator('.persistent-canvas canvas')).toBeVisible()
+    await app.waitForTimeout(1500)
+    await megafone.focus()
+    const r = (await megafone.boundingBox())!
+    const clip = { x: r.x + r.width / 3, y: r.y + r.height / 3, width: 160, height: 160 }
+    const quadro = () => app.screenshot({ clip })
+    const pose = await quadro()
+    await app.keyboard.down('ArrowLeft')
+    await app.waitForTimeout(300)
+    expect((await quadro()).equals(pose)).toBe(false)
+    await app.keyboard.up('ArrowLeft')
+    await app.waitForTimeout(300)
+    expect((await quadro()).equals(pose)).toBe(true)
+    await expect(app.locator('.ct-chuva img:visible')).toHaveCount(0)
+  })
 })
 
 test('com reduced motion, o grito cola um sticker sem voo', async ({ app }) => {
@@ -102,22 +229,18 @@ test('com reduced motion, o grito cola um sticker sem voo', async ({ app }) => {
   expect(await colado.boundingBox()).toEqual(antes)
 })
 
-test('o menu leva ao cartaz inteiro e a pill se recolhe', async ({ app }) => {
+test('o Contato do menu abre o WhatsApp e a pill se recolhe no quadro final', async ({ app }) => {
   test.skip(!DESKTOP.includes(test.info().project.name), 'Navbar de laptop primeiro')
+  // termina com o 3D aceso: sem placa de vídeo, fechar a página pode passar dos 30s
+  test.slow()
   await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('hero', 1))
   const pill = app.locator('.nav-pill')
   await expect(pill).toHaveClass(/is-open/, { timeout: 6000 })
-  await app.locator('.nav-cta').click()
-  await expect
-    .poll(
-      () =>
-        app.evaluate(() =>
-          Math.abs(document.documentElement.scrollHeight - window.innerHeight - window.scrollY),
-        ),
-      { timeout: 8000 },
-    )
-    .toBeLessThan(3)
-  await app.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  // só confere o destino: o teste não abre conversa de verdade
+  const contato = app.getByRole('link', { name: /contato pelo whatsapp/i })
+  await expect(contato).toHaveAttribute('href', WHATSAPP)
+  await expect(contato).toHaveAttribute('target', '_blank')
+  await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('contato', 1))
   await app.mouse.move(400, 600)
   const topo = () => pill.evaluate((el) => el.getBoundingClientRect().bottom)
   await expect.poll(topo, { timeout: 4000 }).toBeLessThan(0)
@@ -125,7 +248,7 @@ test('o menu leva ao cartaz inteiro e a pill se recolhe', async ({ app }) => {
   await expect.poll(topo, { timeout: 4000 }).toBeGreaterThan(0)
 })
 
-test('o foco do teclado nunca fica atrás da folha do Sobre', async ({ app }) => {
+test('o foco do teclado leva ao quadro final', async ({ app }) => {
   test.skip(!DESKTOP.includes(test.info().project.name), 'Teclado no desktop')
   await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('contato', 0.05))
   await app.keyboard.press('Shift')
@@ -139,6 +262,8 @@ test('o foco do teclado nunca fica atrás da folha do Sobre', async ({ app }) =>
 })
 
 test('fora de cena o canvas some e não cobre as outras cenas', async ({ app }) => {
+  // sem placa de vídeo, fechar a página com o 3D aceso pode passar dos 30s
+  test.slow()
   const canvas = app.locator('.persistent-canvas')
   await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('contato', 1))
   await expect(canvas).toHaveAttribute('data-ativo', 'true')

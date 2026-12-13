@@ -19,9 +19,9 @@ com mecânica própria, e nenhuma transição parece reload. Este documento
 | 5 | Case Index · O acervo | Lista completa com filtros | Em revisão (ver nota) |
 | 6 | Case Study · O close-up | Página dedicada de cada projeto | Roteirizada |
 | 7 | Sobre · O making-of | A história como prova viva da tese | Construída com placeholders |
-| 8 | Contato · A próxima cena é a sua | O cartaz do megafone, com o convite | Em revisão |
+| 8 | Contato | As provas caem do varal e o papel fica verde aos poucos até o cartaz | Em revisão |
 | 9 | 404 · Fora do roteiro | Erro tratado como cena | Roteirizada |
-| + | Footer · Obrigado. | A faixa preta do mesmo cartaz | Em revisão |
+| + | Footer · Obrigado. | A faixa preta da mesma tela | Em revisão |
 
 ## Cena 1 · Hero · A primeira tomada · ENTREGUE
 
@@ -30,6 +30,10 @@ brutalista P&B com papel amassado e muro limpo, e o
 mascote vivo em vídeo com alpha, rodando em loop. A headline DESENVOLVA
 SEUS SONHOS vive como fantasma no céu, com varredura de luz ocasional e
 revelação que segue o cursor.
+
+No repouso, uma faixa irregular de verde chapado contorna o topo dos
+prédios; a foto segue em preto e branco. O contorno some do meio pras
+pontas enquanto a frase cai.
 
 No scroll, a frase cai em duas partes. Quando assenta, a mão escreve o
 pixo verde por cima de DESENVOLVA, e a última
@@ -195,7 +199,8 @@ arredondados e duas fitas cruzadas na borda (o negativo e a fita do
 set) correndo com a rolagem. Dentro: a folha de contato com três tiras
 que se revelam do papel ao halftone e a mão que circula o take; a tese
 com o sublinhado verde; o elenco como provas no varal, com a física da
-folha solta; e os créditos, que passam a vez ao contato. Fotos, retrato,
+folha solta, que no fim despencam do varal e passam a vez ao contato.
+Fotos, retrato,
 letra escaneada e elenco ainda são placeholders declarados. O texto
 abaixo fica como registro do roteiro original.
 
@@ -211,17 +216,20 @@ um estúdio de verdade, não um one-man show. Formato provável: making-of
 do fundador + cards de elenco com função e assinatura à mão. Nomes,
 fotos e funções entram no briefing da cena.
 
-## Cena 8 · Contato · A próxima cena é a sua · EM REVISÃO
+## Cena 8 · Contato · EM REVISÃO
 
-Atualização de 2026-12-12: Contato e Footer viraram uma tela só, o cartaz
-do megafone, a partir de uma arte de referência enviada pelo PO. A folha
-do Sobre continua subindo depois de "A próxima cena é a sua." e revela o
-cartaz verde, parado atrás dela. "CONTA SEU SONHO." chama, a barra dupla
-é o botão que abre o e-mail, e os stickers da marca entram no megafone e
-no grito. O megafone é um objeto 3D (modelado no Blender por script, em
-`scripts/blender/megafone.py`) com sombra em halftone e contorno de
-tinta: mira o cursor, gira na mão e grita no clique. O texto abaixo fica
-como registro do roteiro original.
+Atualização de 2026-12-12: Contato e Footer dividem uma tela só, a partir
+de uma arte de referência enviada pelo PO. No fim do Sobre,
+as polaroids caem do varal com a folha parada; depois a página volta a
+rolar por um vão de board liso, o papel fica verde aos poucos, na medida
+do scroll, e o convite, o megafone e a faixa sobem com a rolagem. Na
+chegada ao quadro final o megafone grita e solta as figurinhas. Textos diretos ("Fale com a Leovox.", "Iniciar um
+projeto"), sem selo nem número de cena na tela. O megafone é um objeto 3D
+(modelado no Blender por script, em `scripts/blender/megafone.py`) com
+sombra em halftone e contorno de tinta: mira o cursor, gira na mão e
+grita no clique e na chegada, com os stickers da marca. O convite e o botão Contato
+da navbar abrem o WhatsApp. O texto abaixo fica como
+registro do roteiro original.
 
 
 O clímax comercial. "Desenvolva seus sonhos" deixa de ser headline e
@@ -238,10 +246,10 @@ fora do set, uma linha de humor na voz da marca, e um caminho único e
 
 ## Footer · Obrigado. · EM REVISÃO
 
-Atualização de 2026-12-12: o Footer é a faixa preta na base do cartaz do
-Contato, com a marca, o agradecimento, o endereço e a volta ao início. O
-braço que segura o megafone sai de trás dela. O easter egg é o grito. O
-texto abaixo fica como registro do roteiro original.
+Atualização de 2026-12-12: o Footer é a faixa preta na base do Contato,
+com a marca, o e-mail, a cidade, os direitos reservados e a volta ao
+topo. O braço que segura o megafone sai de trás dela. O texto abaixo fica
+como registro do roteiro original.
 
 
 Despedida monumental: a palavra Obrigado. em escala de cena, e o
