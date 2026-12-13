@@ -145,7 +145,9 @@ export function Manifesto() {
             aria-label={`Ir para o ato ${index + 1}: ${label}`}
             aria-current={index === 0 ? 'step' : undefined}
             style={{ '--act-i': index } as CSSProperties}
-          />
+          >
+            <span className="mf-act-nav-track" aria-hidden="true" />
+          </button>
         ))}
       </nav>
 

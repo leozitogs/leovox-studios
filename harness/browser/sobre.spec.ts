@@ -93,6 +93,51 @@ test('a folha de contato é uma lista em ordem e só declara placeholders', asyn
   await expect(app.locator('.sv-varal .sv-prova')).toHaveCount(3)
 })
 
+test('o salto direto ao fim resolve as anotações e mantém o varal ativo', async ({ app }) => {
+  test.skip(ESTATICO(test.info().project.name), 'Sem pin, a cena já nasce resolvida')
+  await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('sobre', 1))
+
+  await expect(app.locator('.sv-tira.is-circulada')).toHaveCount(3)
+  await expect(app.locator('.sv-tese')).toHaveClass(/is-assinada/)
+  await expect(app.locator('.sv-varal')).toBeInViewport()
+  expect(await app.evaluate(() => window.__LEOVOX_HARNESS__!.getSceneState('sobre').active)).toBe(
+    true,
+  )
+
+  await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('sobre', 0.02))
+  await expect(app.locator('.sv-tira.is-circulada')).toHaveCount(0)
+  await expect(app.locator('.sv-tese')).not.toHaveClass(/is-assinada/)
+})
+
+test('uma prova se solta quando o navegador retira a captura do ponteiro', async ({ app }) => {
+  test.skip(ESTATICO(test.info().project.name), 'Sem interação com as provas')
+  const prova = app.locator('.sv-prova').first()
+  await prova.scrollIntoViewIfNeeded()
+  const box = (await prova.boundingBox())!
+  await prova.evaluate((el) => {
+    el.addEventListener(
+      'gotpointercapture',
+      (event) => {
+        if (event instanceof PointerEvent) el.dataset.testPointerId = String(event.pointerId)
+      },
+      { once: true },
+    )
+  })
+  await app.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5)
+  await app.mouse.down()
+  try {
+    await expect(prova).toHaveClass(/is-pega/)
+    await app.mouse.move(box.x + box.width * 0.5 + 10, box.y + box.height * 0.5)
+    const pointerId = await prova.getAttribute('data-test-pointer-id')
+    expect(pointerId).not.toBeNull()
+    await prova.evaluate((el, id) => el.releasePointerCapture(Number(id)), pointerId)
+    await app.mouse.move(box.x + box.width * 0.5 + 20, box.y + box.height * 0.5)
+    await expect(prova).not.toHaveClass(/is-pega/)
+  } finally {
+    await app.mouse.up()
+  }
+})
+
 test('sem pin, a cena já vem revelada, circulada e assinada', async ({ app }) => {
   test.skip(!ESTATICO(test.info().project.name), 'Só reduced motion e telas estreitas')
   await expect(app.locator('.sobre')).toHaveClass(/is-estatica/)

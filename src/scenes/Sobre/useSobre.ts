@@ -138,6 +138,25 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
     let sentido = 1
     let ultimo = performance.now()
 
+    const atualizarLeitura = () => {
+      const vh = window.innerHeight
+      for (const t of tiras) {
+        const r = t.getBoundingClientRect()
+        const d = (r.top + r.height / 2 - vh * 0.5) / vh
+        t.style.setProperty('--revela', revelacao(d).toFixed(3))
+        const circulada = t.classList.contains('is-circulada')
+        if (!circulada && d < CIRCULA) t.classList.add('is-circulada')
+        else if (circulada && d > DESCIRCULA) t.classList.remove('is-circulada')
+      }
+      if (tese) {
+        const r = tese.getBoundingClientRect()
+        const d = (r.top + r.height / 2 - vh * 0.5) / vh
+        const assinada = tese.classList.contains('is-assinada')
+        if (!assinada && d < ASSINA) tese.classList.add('is-assinada')
+        else if (assinada && d > DESASSINA) tese.classList.remove('is-assinada')
+      }
+    }
+
     const tique = () => {
       if (!ativa && !pega) return
       const agora = performance.now()
@@ -155,23 +174,6 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
         if (f.x <= -f.w) f.x += f.w
         if (f.x > 0) f.x -= f.w
         f.trilho.style.transform = `translate3d(${f.x.toFixed(2)}px, 0, 0)`
-      }
-
-      // tiras: revelação (câmera) e círculo (gesto com histerese)
-      for (const t of tiras) {
-        const r = t.getBoundingClientRect()
-        const d = (r.top + r.height / 2 - vh * 0.5) / vh
-        t.style.setProperty('--revela', revelacao(d).toFixed(3))
-        const circulada = t.classList.contains('is-circulada')
-        if (!circulada && d < CIRCULA) t.classList.add('is-circulada')
-        else if (circulada && d > DESCIRCULA) t.classList.remove('is-circulada')
-      }
-      if (tese) {
-        const r = tese.getBoundingClientRect()
-        const d = (r.top + r.height / 2 - vh * 0.5) / vh
-        const assinada = tese.classList.contains('is-assinada')
-        if (!assinada && d < ASSINA) tese.classList.add('is-assinada')
-        else if (assinada && d > DESASSINA) tese.classList.remove('is-assinada')
       }
 
       // varal: o fio cede, as provas balançam
@@ -234,13 +236,15 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
     const st = ScrollTrigger.create({
       trigger: section,
       start: 'top bottom',
-      end: 'bottom bottom',
+      // O rodapé da cena ainda está visível no limite de rolagem da página.
+      end: 'bottom top',
       onToggle: (self) => {
         ativa = self.isActive
         ultimo = performance.now()
       },
       onUpdate: (self) => {
         cobrir(clamp((self.scroll() - self.start) / window.innerHeight))
+        atualizarLeitura()
         const v = self.getVelocity()
         aceleracao += ((v - velAnterior) * 60 - aceleracao) * 0.25
         velAnterior = v
@@ -249,6 +253,7 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
       onRefresh: (self) => {
         medirFitas()
         cobrir(clamp((self.scroll() - self.start) / window.innerHeight))
+        atualizarLeitura()
       },
       onLeave: () => cobrir(1),
       onLeaveBack: () => cobrir(0),
@@ -262,7 +267,7 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
       py = ev.clientY
     }
     const onDown = (ev: PointerEvent) => {
-      if (!cursorFino || ev.button !== 0 || ev.pointerType === 'touch') return
+      if (pega || !cursorFino || ev.button !== 0 || ev.pointerType === 'touch') return
       const prova = provas.find((p) => p.el === ev.currentTarget)
       if (!prova) return
       ev.preventDefault()
@@ -274,16 +279,24 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
       px = ev.clientX
       py = ev.clientY
     }
-    const onUp = (ev: PointerEvent) => {
-      if (!pega || ev.pointerId !== pega.pointerId) return
-      pega.prova.el.classList.remove('is-pega')
-      pega.prova.el.releasePointerCapture?.(ev.pointerId)
+    const soltarProva = () => {
+      if (!pega) return
+      const { prova, pointerId } = pega
       pega = null
+      prova.el.classList.remove('is-pega')
+      if (prova.el.hasPointerCapture(pointerId)) prova.el.releasePointerCapture(pointerId)
+    }
+    const onUp = (ev: PointerEvent) => {
+      if (ev.pointerId === pega?.pointerId) soltarProva()
     }
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onUp)
-    provas.forEach((p) => p.el.addEventListener('pointerdown', onDown))
+    window.addEventListener('blur', soltarProva)
+    provas.forEach((p) => {
+      p.el.addEventListener('pointerdown', onDown)
+      p.el.addEventListener('lostpointercapture', onUp)
+    })
 
     return () => {
       gsap.ticker.remove(tique)
@@ -292,9 +305,11 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
+      window.removeEventListener('blur', soltarProva)
+      soltarProva()
       provas.forEach((p) => {
         p.el.removeEventListener('pointerdown', onDown)
-        p.el.classList.remove('is-pega')
+        p.el.removeEventListener('lostpointercapture', onUp)
       })
       if (pilares) {
         pilares.style.translate = ''

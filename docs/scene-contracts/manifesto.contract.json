@@ -7,8 +7,9 @@
   "states": ["ato-1", "ato-2", "ato-3", "ato-4"],
   "acceptance": [
     "Os quatro atos seguem a ordem semântica do DOM",
-    "O índice lateral contém quatro marcadores e acompanha o ato corrente",
-    "O índice permanece oculto até o Hero alcançar o enquadramento final de card",
+    "O índice lateral tem quatro retângulos verticais e engrossa o ato corrente como na régua de Projetos",
+    "O verde preenche cada retângulo de cima para baixo a partir do centro da janela e recua no scroll reverso",
+    "O índice permanece oculto até o Hero alcançar o enquadramento final da foto colada",
     "Cada marcador do índice navega para o ato correspondente",
     "Cada ato revela ao entrar e volta ao estado inicial no reverse",
     "A transição para Pilares preserva a textura compartilhada",

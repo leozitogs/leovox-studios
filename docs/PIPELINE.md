@@ -26,18 +26,20 @@ com mecânica própria, e nenhuma transição parece reload. Este documento
 ## Cena 1 · Hero · A primeira tomada · ENTREGUE
 
 O site não abre com loading, abre com uma cena já em movimento. Prédio
-brutalista P&B com papel amassado, grafite autêntico da assinatura, e o
+brutalista P&B com papel amassado e muro limpo, e o
 mascote vivo em vídeo com alpha, rodando em loop. A headline DESENVOLVA
 SEUS SONHOS vive como fantasma no céu, com varredura de luz ocasional e
 revelação que segue o cursor.
 
-No scroll, a frase cai em duas partes e a assinatura (o pixo verde) se
-desfaz no mesmo ritmo, como a mão voltando pelo traço; quando a frase
-assenta, a mão reescreve a assinatura por cima de DESENVOLVA e a última
+No scroll, a frase cai em duas partes. Quando assenta, a mão escreve o
+pixo verde por cima de DESENVOLVA, e a última
 palavra passa a trocar no lugar (SONHOS., PROJETOS., PLANOS.), com a
 varredura de glifos, sempre em branco e na Extenda. Os prédios da frente
-passam por cima da frase e do pixo, que ficam pintados no muro. No último ato a cena encolhe pra um card sobre palco
-off-white, e o header nasce de uma bola com a isologo que desce e se
+passam por cima da frase e do pixo, que ficam pintados no muro. A assinatura
+some pelo mesmo traço na volta. No último ato, a cena recua como um recorte
+de foto com margem amassada e irregular. Duas fitas verdes enrugadas
+assentam em bordas opostas, prendendo a foto ao papel off-white. O header
+nasce de uma bola com a isologo que desce e se
 expande em nav pill, com barra de progresso interna e comportamento
 inteligente por direção de scroll.
 
