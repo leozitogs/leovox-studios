@@ -1,0 +1,17 @@
+{
+  "$schema": "../../harness/schemas/scene-contract.schema.json",
+  "id": "hero",
+  "title": "Hero · A primeira tomada",
+  "route": "/",
+  "viewports": ["desktop", "mobile", "reduced-motion"],
+  "states": ["muro-limpo", "disparo", "foto-colada"],
+  "acceptance": [
+    "A assinatura fica oculta no repouso e enquanto a frase cai",
+    "O traço surge por cima de DESENVOLVA depois que a palavra assenta e se desfaz na volta",
+    "A cena recua inclinada e deixa o papel aparente ao redor, com margem amassada de corte irregular",
+    "Duas fitas verdes desgastadas e enrugadas cruzam bordas opostas da foto",
+    "As duas fitas assentam em sequência no scroll e retornam ao estado inicial na volta",
+    "Reduced motion mantém a frase assinada e a foto colada em fluxo sem pin"
+  ],
+  "forbidden": ["travessao", "assinatura antes do disparo", "moldura de cantos arredondados"]
+}

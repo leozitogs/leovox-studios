@@ -73,7 +73,12 @@ test('índice do Manifesto acompanha e navega entre os quatro atos', async ({ ap
 
   const nav = app.locator('.mf-act-nav')
   const buttons = nav.locator('.mf-act-nav-btn')
+  const progress = () =>
+    buttons.evaluateAll((elements) =>
+      elements.map((button) => Number(getComputedStyle(button).getPropertyValue('--act-progress'))),
+    )
   await expect(buttons).toHaveCount(4)
+  await expect(nav.locator('.mf-act-nav-track')).toHaveCount(4)
 
   await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('hero', 0.1))
   await expect(nav).not.toHaveClass(/is-visible/)
@@ -84,13 +89,28 @@ test('índice do Manifesto acompanha e navega entre os quatro atos', async ({ ap
   await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('hero', 0.94))
   await expect(nav).toHaveClass(/is-visible/)
   await expect(buttons.first()).toHaveAttribute('aria-current', 'step')
+  expect(await progress()).toEqual([0, 0, 0, 0])
 
   await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('manifesto', 0.5))
   await expect(nav).toHaveClass(/is-visible/)
   await expect(buttons.nth(2)).toHaveAttribute('aria-current', 'step')
+  const [first, second, current, last] = await progress()
+  expect([first, second, last]).toEqual([1, 1, 0])
+  expect(current).toBeGreaterThan(0)
+  expect(current).toBeLessThan(1)
+  const track = buttons.nth(2).locator('.mf-act-nav-track')
+  const pastTrack = buttons.first().locator('.mf-act-nav-track')
+  await expect(track).toHaveCSS('width', '10px')
+  await expect(pastTrack).toHaveCSS('width', '4px')
+  const fill = (el: Element) => new DOMMatrix(getComputedStyle(el, '::before').transform).d
+  expect(await pastTrack.evaluate(fill)).toBe(1)
+  expect(await track.evaluate(fill)).toBeCloseTo(current)
 
-  await buttons.first().evaluate((button) => (button as HTMLButtonElement).click())
+  await buttons.first().click()
   await expect(buttons.first()).toHaveAttribute('aria-current', 'step', { timeout: 4000 })
+  await expect(track).toHaveCSS('width', '4px')
+  expect(await track.evaluate(fill)).toBe(0)
+  expect((await progress()).slice(1)).toEqual([0, 0, 0])
 
   await app.evaluate(() => window.__LEOVOX_HARNESS__!.enterScene('pilares'))
   await expect(nav).not.toHaveClass(/is-visible/)
