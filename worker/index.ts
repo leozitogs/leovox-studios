@@ -1,8 +1,8 @@
-// O Worker do site enquanto ele roda fechado (decisão do PO de
-// 2026-11-13, até as licenças de fonte). Roda antes de qualquer arquivo
-// (run_worker_first): sem usuário e senha certos, nada do dist/ sai.
-// Abrir ao público depois: apagar este Worker do wrangler.jsonc (main e
-// run_worker_first) e a Cloudflare volta a servir o dist/ direto.
+// O Worker de senha do site fechado (decisão do PO de 2026-11-13). Está
+// desligado desde 2026-12-14, quando o site abriu: o wrangler.jsonc não
+// aponta mais pra ele. Fica aqui pra fechar de novo se for preciso (ver o
+// comentário no wrangler.jsonc). Com ele ligado, roda antes de qualquer
+// arquivo (run_worker_first): sem usuário e senha certos, nada do dist/ sai.
 
 import { autorizado } from './acesso'
 

@@ -109,6 +109,10 @@
 .pl-mark {
   position: absolute;
   opacity: 0;
+  /* a caixa segue o width/height declarado no img, que não tem a mesma
+     proporção da arte: o SVG original centralizava sem esticar
+     (preserveAspectRatio xMidYMid meet), e o WebP faz o mesmo com contain */
+  object-fit: contain;
 }
 .pl-mark-star-verde {
   width: 65%;
