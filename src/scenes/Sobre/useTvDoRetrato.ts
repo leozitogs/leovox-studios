@@ -17,9 +17,9 @@ export function useTvDoRetrato(sectionRef: RefObject<HTMLElement | null>): void 
     const chega = new IntersectionObserver(([e]) => e?.isIntersecting && mudarTv({ perto: true }), {
       rootMargin: '200% 0px',
     })
-    const mostra = new IntersectionObserver(([e]) => e && mudarTv({ ativo: e.isIntersecting }), {
-      rootMargin: '10% 0px',
-    })
+    // desenha enquanto qualquer pedaço da TV estiver na tela: o canvas
+    // apagado some, e não há imagem parada por baixo do 3D
+    const mostra = new IntersectionObserver(([e]) => e && mudarTv({ ativo: e.isIntersecting }))
     chega.observe(ancora)
     mostra.observe(ancora)
 

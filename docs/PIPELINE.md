@@ -97,6 +97,42 @@ serpentina de 2026-07-27) saiu de cena por direção do PO, junto com a
 matemática dele. A página segue como caderno longo de scroll natural,
 com as entradas por ato intactas.
 
+Atualização de 2026-12-13: a página virou caderno de verdade, com a
+estética de muro pichado de uma referência do PO trazida pra paleta da
+Leovox (o azul vira o verde da marca, o preto vira a segunda lata). A
+folha é uma só com o palco do Hero: a foto do fim do Hero fica colada
+numa folha pautada (a pauta comum mora em src/components/Pauta) e a
+mesma pauta, o mesmo papel e o mesmo grão continuam no Manifesto sem
+emenda; a textura do topo do Manifesto é a do palco espelhada, então a
+linha de baixo de um é a de cima do outro. A pauta é tinta preta de
+opacidade baixa, sem margem nem espiral (pedido do PO), e cede ao
+cursor. O texto sai do centro e se alinha à esquerda, com um cabeçalho
+de página por ato (ATO 01 · RECUSA), e cada linha de título nasce de uma
+máscara, direto na pauta, com respiro entre as linhas. "recusa." e
+"feio." ficam em Lost in South verde, carimbados, com um contorno de
+tinta preta de borda irregular por trás (a mesma palavra deslocada por
+um filtro, como tinta que vazou da tela), sem spray por cima. "recusa."
+sobe um pouco sobre a linha de cima; "feio." fica na caixa de ERROU, na
+mesma altura de versal e na mesma linha de base (1,3em, medido no
+canvas). O pixo como letra das palavras foi testado e descartado pelo
+PO. O Ato 3 fecha com o 081 de Recife em retícula, no canto alto ao
+lado da tese: o número escrito a mão em Schoolbell reconstruído só com
+pontos verdes de serigrafia numa grade hexagonal (canvas,
+Reticula081.tsx), mais cheio embaixo, com "Recife, PE" anotado a mão
+por baixo; na entrada do ato um carimbo varre a grade e cada
+ponto estoura no lugar, e com o ato em cena os pontos perto do cursor
+incham até fechar em chapado. O spray em pixo (verde, depois pixo reto e
+tipografia de cartaz) foi testado e reprovado pelo PO, e o motor de
+spray saiu do projeto. Ao lado do wordmark, um bilhete a lápis (ei,
+psiu! / encosta nas letras aí) se escreve e a seta faz uma volta até
+DESENVOLVA; no respiro embaixo dele, ao lado de SONHOS., o selo ISSO É
+LEOVOX. em Lost in South, virado, com LEOVOX. em verde. A assinatura
+pichada saiu do Manifesto (pedido do PO). Os chips viraram marca-texto. Stickers
+sem fita: claquete ao lado da frase do Ato 1, La Ursa e um estouro
+pequeno nas recusas, rec e a exclamação do tamanho da frase no Ato 2;
+o Ato 3 fica sem sticker. Reduced motion mostra a folha, o 081 impresso
+(sem lente) e o selo.
+
 ## Cena 3 · Pilares · As 3 frentes · EM PRODUÇÃO
 
 Prova que a Leovox entrega o ecossistema inteiro, não serviços soltos.
@@ -208,8 +244,19 @@ do fundador em retícula preta sobre branco; o toque solta uma onda de
 dentro do vidro que deixa a foto em cor, e o toque seguinte a devolve. A tese virou cartaz: a frase maior, as provas anotadas à
 mão em Schoolbell, fora de ordem, e a TV grande com a sombra impressa em
 retícula.
-Fotos,
-letra escaneada e elenco ainda são placeholders declarados. O texto
+O varal tem o elenco: Eduardo Vinícius (com foto), Kauan e Cauã (silhueta
+em retícula até as fotos chegarem). No varal, cada um é a miniatura do seu
+porta-card, em preto e branco, pendurada no fio pela sua corda (sem
+pregador); a cor só aparece no card aberto. Cada prova clicada abre o porta-card de acrílico em
+3D (Sobre/card3d): chapa com espessura e furo, arte impressa nas duas faces
+(pintada em canvas com as fontes da marca), reflexo de luz de borda dura
+que corre com o giro e a cordinha simulada em Verlet, que não estica, passa
+pelo furo e colide com a chapa. O verso é a ficha técnica com retícula,
+fechada pela faixa Leovox Studios; o card não leva número nem selo. Cada um tem o seu recorte
+(chanfrado, redondo, ingresso), a sua chapa (preta, verde, papel) e a sua
+corda (bolinhas, cordão, trançado). As fichas estão declaradas em produção.
+Fotos da folha de contato, letra escaneada e o
+resto do elenco ainda são placeholders declarados. O texto
 abaixo fica como registro do roteiro original.
 
 
@@ -228,7 +275,7 @@ fotos e funções entram no briefing da cena.
 
 Atualização de 2026-12-12: Contato e Footer dividem uma tela só, a partir
 de uma arte de referência enviada pelo PO. No fim do Sobre,
-as polaroids caem do varal com a folha parada; depois a página volta a
+as provas caem do varal com a folha parada; depois a página volta a
 rolar por um vão de board liso, o papel fica verde aos poucos, na medida
 do scroll, e o convite, o megafone e a faixa sobem com a rolagem. Na
 chegada ao quadro final o megafone grita e solta as figurinhas. Textos diretos ("Fale com a Leovox.", "Iniciar um

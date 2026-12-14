@@ -3,8 +3,17 @@
   "id": "sobre",
   "title": "Sobre · O making-of",
   "route": "/",
-  "viewports": ["desktop", "mobile", "reduced-motion"],
-  "states": ["subida", "folha", "tese", "elenco"],
+  "viewports": [
+    "desktop",
+    "mobile",
+    "reduced-motion"
+  ],
+  "states": [
+    "subida",
+    "folha",
+    "tese",
+    "elenco"
+  ],
   "acceptance": [
     "A folha off-white sobe por cima do fecho verde dos Pilares, que fica parado atrás enquanto é coberto",
     "A folha tem os cantos de cima arredondados e duas fitas cruzadas na borda: o negativo e a fita verde do set",
@@ -18,19 +27,24 @@
     "O toque na tela (ou Enter) solta uma onda de dentro do vidro, do ponto tocado pra fora, e o que ela cobre fica em cor; o toque seguinte devolve a retícula; com reduced motion a troca é na hora",
     "A TV se volta pro cursor e gira na mão, por mola; tocar o gabinete ou as setas do teclado também giram; com reduced motion só a mão move",
     "Fotos ainda não fornecidas são placeholders declarados por data-placeholder",
-    "O elenco são provas no varal com a física da folha solta, nunca crachás de cordão",
+    "O elenco são provas no varal com a física da folha solta: cada uma é a miniatura do seu porta-card, em preto e branco, pendurada no fio pela própria corda; a cor só aparece no card aberto",
     "O menu Sobre leva a esta cena e a marca como corrente",
-    "Reduced motion e telas abaixo de 900px trazem a cena em fluxo, já revelada, circulada e assinada"
+    "Reduced motion e telas abaixo de 900px trazem a cena em fluxo, já revelada, circulada e assinada",
+    "O varal tem o elenco (Eduardo, Kauan e Cauã); a prova clicada (ou Enter) abre o porta-card de acrílico em 3D, cada um com recorte, chapa impressa e cordinha próprios; a cordinha é simulada, não estica, passa pelo furo sem atravessar a chapa e assenta em poucos balanços; o acrílico tem reflexo de luz de borda dura, com a borda em retícula; o card balança, é arrastado pela mão e vira ao clique ou pelo botão Virar o card; Esc, Fechar ou um clique fora do card recolhem o card e devolvem o foco à prova; sem WebGL entra o card plano"
   ],
   "forbidden": [
     "glow",
     "neon",
     "cursiva tipográfica nas notas da folha de contato",
-    "crachá pendurado em cordão",
+    "cor na miniatura do varal (a cor é só do card aberto)",
     "foto colorida fora da onda de cor da TV",
     "filter animado",
     "número sem prova",
     "antena na TV",
-    "brilho ou scanline na tela da TV"
+    "brilho ou scanline na tela da TV",
+    "ficha do elenco com dado inventado: o que não foi confirmado se declara em produção",
+    "corda atravessando o acrílico fora do furo",
+    "reflexo do acrílico com halo, degradê de brilho ou bloom",
+    "número da prova ou selo impresso no porta-card"
   ]
 }

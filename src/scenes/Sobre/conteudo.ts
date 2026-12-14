@@ -67,17 +67,114 @@ export const TIRAS: readonly Tira[] = [
 /** As anotações da mão em volta do retrato, na ordem em que entram. */
 export const SETAS_DO_RETRATO = ['Desenha desde 2020', 'Programa desde 2023', 'Engenharia de IA']
 
+/** O verso do card do elenco: quem é, o que faz no set, de onde vem. */
+export type Ficha = {
+  readonly nome: string
+  /** o letreiro da frente: uma palavra, em caixa alta */
+  readonly letreiro: string
+  readonly funcao: string
+  readonly base?: string
+  readonly linhas: readonly string[]
+  /** a frase da mão, no pé do verso */
+  readonly frase: string
+  /** ficha ainda sem os dados reais: o card se declara em produção */
+  readonly pendente?: boolean
+}
+
+/** Cada porta-card é um objeto diferente: chapa, recorte e cordinha. */
+export type Tema = {
+  /** a cor da chapa impressa na frente e a do verso */
+  readonly frente: 'preto' | 'verde' | 'papel'
+  readonly verso: 'preto' | 'verde' | 'pastel'
+  /** o recorte do acrílico */
+  readonly recorte: 'chanfrado' | 'redondo' | 'ingresso'
+  /** o que passa pelo furo */
+  readonly corda: 'bolinhas' | 'cordao' | 'trancado'
+  /** os stickers colados na frente, do arquivo de stickers da marca */
+  readonly stickers: readonly [string, string, string]
+  /** as duas etiquetas da frente */
+  readonly etiquetas: readonly [string, string]
+}
+
 export type Prova = {
   readonly rotulo: string
   readonly numero: string
-  /** a última prova do varal é um convite, não uma pessoa */
-  readonly convite?: boolean
+  /** a foto da pessoa; sem ela, a prova é placeholder declarado */
+  readonly foto?: string
+  /** a imagem que a janela do card mostra */
+  readonly janela: string
+  readonly ficha: Ficha
+  readonly tema: Tema
 }
 
+/** A silhueta de quem ainda não mandou foto: placeholder declarado. */
+export const SILHUETA = '/commons/elenco/silhueta.svg'
+
 export const ELENCO: readonly Prova[] = [
-  { rotulo: 'Fundador', numero: '01' },
-  { rotulo: 'Elenco', numero: '02' },
-  { rotulo: 'Você?', numero: '03', convite: true },
+  {
+    rotulo: 'Eduardo Vinícius',
+    numero: '01',
+    foto: '/commons/elenco/eduardo-vinicius.webp',
+    janela: '/commons/elenco/eduardo-vinicius.webp',
+    ficha: {
+      nome: 'Eduardo Vinícius',
+      letreiro: 'Eduardo',
+      funcao: 'Elenco Leovox',
+      linhas: ['Ficha em produção'],
+      frase: 'Primeiro do elenco.',
+      pendente: true,
+    },
+    tema: {
+      frente: 'preto',
+      verso: 'verde',
+      recorte: 'chanfrado',
+      corda: 'bolinhas',
+      stickers: ['estouro', 'fogo', 'hang'],
+      etiquetas: ['Quem', 'Faz o set'],
+    },
+  },
+  {
+    rotulo: 'Kauan',
+    numero: '02',
+    janela: SILHUETA,
+    ficha: {
+      nome: 'Kauan',
+      letreiro: 'Kauan',
+      funcao: 'Elenco Leovox',
+      linhas: ['Ficha em produção'],
+      frase: 'Foto e ficha a caminho.',
+      pendente: true,
+    },
+    tema: {
+      frente: 'verde',
+      verso: 'preto',
+      recorte: 'redondo',
+      corda: 'cordao',
+      stickers: ['raio', 'exclamacao', 'play'],
+      etiquetas: ['No ar', 'Elenco'],
+    },
+  },
+  {
+    rotulo: 'Cauã',
+    numero: '03',
+    janela: SILHUETA,
+    ficha: {
+      nome: 'Cauã',
+      letreiro: 'Cauã',
+      funcao: 'Elenco Leovox',
+      linhas: ['Ficha em produção'],
+      frase: 'Foto e ficha a caminho.',
+      pendente: true,
+    },
+    tema: {
+      frente: 'papel',
+      verso: 'pastel',
+      recorte: 'ingresso',
+      corda: 'trancado',
+      stickers: ['rec', 'claquete', 'sonhos'],
+      etiquetas: ['Tomada', 'Sem corte'],
+    },
+  },
 ]
 
 /** O que corre nas fitas da borda: o filme e o set, não cargos. */

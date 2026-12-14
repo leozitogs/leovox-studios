@@ -144,7 +144,7 @@ html {
   content: '';
   position: absolute;
   inset: 0;
-  background: url('/textures/texture-paper-two.png') center / cover;
+  background: url('/textures/texture-paper-two.webp') center / cover;
   filter: brightness(0.45);
   opacity: var(--paper-texture, 0);
 }

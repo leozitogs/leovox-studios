@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 600">
+  <!-- placeholder declarado: a silhueta de quem ainda não mandou foto -->
+  <defs>
+    <pattern id="r" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <circle cx="4.5" cy="4.5" r="3.1" fill="#222222"/>
+    </pattern>
+  </defs>
+  <rect width="500" height="600" fill="#FBFBFB"/>
+  <circle cx="250" cy="215" r="92" fill="url(#r)"/>
+  <path d="M60 600 C64 430 150 352 250 352 C350 352 436 430 440 600 Z" fill="url(#r)"/>
+</svg>

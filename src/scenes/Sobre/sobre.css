@@ -35,7 +35,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: url('/textures/texture-paper.png') center / cover;
+  background: url('/textures/texture-paper.jpg') center / cover;
   mix-blend-mode: multiply;
   opacity: 0.2;
   /* no fim a textura some: a folha vira papel liso, da cor do fundo do
@@ -649,9 +649,10 @@
 }
 
 /* ---------- O varal do elenco ----------
-   As provas são folhas soltas penduradas por pregador: a física da tira
-   (folhaFisica, material próprio) balança com a inércia da rolagem, o
-   cursor as sopra e a mão pode pegar e soltar. O fio cede no meio. */
+   As provas são miniaturas dos porta-cards, cada uma pendurada no fio pela
+   sua corda: a física da tira (folhaFisica, material próprio) balança com
+   a inércia da rolagem, o cursor as sopra e a mão pode pegar e soltar. O
+   fio cede no meio. Em preto e branco; a cor é do card aberto. */
 
 .sv-varal {
   height: 64vh;
@@ -683,17 +684,20 @@
 }
 
 .sv-prova {
+  --w: clamp(150px, 12.5vw, 196px);
   position: absolute;
   top: calc(9vh + 14px);
-  left: calc(14% + var(--i) * 28%);
-  width: clamp(170px, 14vw, 220px);
-  padding: 10px 10px 34px;
-  background: var(--color-white);
-  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.2);
-  transform-origin: 50% -12px;
+  left: calc(14% + var(--i) * 28% + (clamp(170px, 14vw, 220px) - var(--w)) / 2);
+  width: var(--w);
+  /* o fio passa 10px acima do topo da prova (onde ela gira) e o furo do
+     card fica sempre 68px abaixo do topo (onde a corda chega) */
+  padding-top: calc(68px - var(--w) * 0.1);
+  transform-origin: 50% -10px;
   transform: translateY(var(--sag, 0px))
     rotate(calc(var(--giro, 0) * 1deg + var(--f-ang, 0) * 1deg))
     rotateX(calc(var(--f-rx, 0) * 1deg)) rotateY(calc(var(--f-ry, 0) * 1deg));
+  /* no varal tudo é preto e branco: a cor só aparece no card aberto */
+  filter: grayscale(1) drop-shadow(0 14px 18px rgba(0, 0, 0, 0.18));
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
@@ -715,41 +719,124 @@
   cursor: grabbing;
 }
 
-.sv-pregador {
+/* a miniatura do porta-card, pintada pela mesma arte do card aberto */
+.sv-mini {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+}
+
+/* a corda em duas camadas, uma atrás e outra na frente do card. No SVG o
+   fio fica em y = 30 e o furo em y = 108 (10px acima e 68px abaixo do
+   topo da prova) */
+.sv-corda {
   position: absolute;
-  left: 50%;
-  top: -22px;
-  width: 18px;
-  height: 40px;
-  margin-left: -9px;
-  background: #b9b6ac;
-  border-radius: 3px;
-  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.08);
+  top: -40px;
+  left: calc(50% - 40px);
+  width: 80px;
+  height: 120px;
+  overflow: visible;
+  pointer-events: none;
 }
 
-.sv-prova-foto {
-  aspect-ratio: 5 / 6;
-  background: url('/branding/mascot/mascot-full-body/mascot-hero-fallback.png') 50% 8% / 150% auto
-    no-repeat #e8e8e8;
-  filter: grayscale(1) contrast(1.1);
+.sv-corda--fundo {
+  z-index: 0;
 }
 
-.sv-prova.is-convite .sv-prova-foto {
-  background: url('/background/bg-predios.webp') 60% 70% / 520% auto no-repeat;
+.sv-corda--frente {
+  z-index: 2;
 }
 
-.sv-prova-rot {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 9px;
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-numeric);
-  font-size: 0.95rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--sv-cinza);
+/* o pedaço do fio entre as duas camadas: gira ao contrário da prova pra
+   ficar em cima do fio de verdade; some quando a prova cai */
+.sv-corda-fio {
+  /* o mesmo cinza do fio do varal (.sv-fio-linha) */
+  stroke: #6b6b66;
+  stroke-width: 2;
+  transform-box: view-box;
+  transform-origin: 40px 30px;
+  transform: rotate(calc((var(--fio-ang, 0) - var(--giro, 0) - var(--f-ang, 0)) * 1deg));
+  opacity: max(0, 1 - var(--queda, 0) * 40);
+}
+
+.sv-corda-sombra {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.3);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.sv-contas > g > circle:first-child {
+  fill: var(--color-green);
+  stroke: var(--color-black);
+  stroke-width: 0.8;
+}
+
+.sv-contas--fundo > g > circle:first-child {
+  /* a perna de trás é a mesma cor da frente, no escuro atrás do card */
+  fill: color-mix(in oklch, var(--color-green), var(--color-black) 60%);
+}
+
+.sv-conta-luz {
+  fill: rgba(255, 255, 255, 0.8);
+}
+
+.sv-contas--fundo .sv-conta-luz {
+  fill: rgba(255, 255, 255, 0.25);
+}
+
+.sv-cordel path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.sv-cordel-traco {
+  stroke: var(--color-black);
+  stroke-width: 5.8;
+}
+
+.sv-cordel-miolo {
+  stroke-width: 4;
+}
+
+.sv-cordel--cordao .sv-cordel-miolo {
+  stroke: var(--color-offwhite);
+}
+
+.sv-cordel--cordao.sv-cordel--fundo .sv-cordel-miolo {
+  stroke: color-mix(in oklch, var(--color-offwhite), var(--color-black) 40%);
+}
+
+/* o brilho do cordão: um fio de luz de borda dura, só na perna da frente */
+.sv-cordel-brilho {
+  stroke: var(--color-white);
+  stroke-width: 1;
+  transform: translate(-0.8px, 0);
+}
+
+.sv-cordel--trancado .sv-cordel-miolo {
+  stroke: var(--color-green-pastel);
+}
+
+.sv-cordel--trancado.sv-cordel--fundo .sv-cordel-miolo {
+  stroke: color-mix(in oklch, var(--color-green-pastel), var(--color-black) 45%);
+}
+
+/* a trança: dois fios pretos tracejados, um de cada lado, com o passo
+   desencontrado: lê como corda torcida */
+.sv-cordel .sv-cordel-trama {
+  stroke: var(--color-black);
+  stroke-width: 1.5;
+  stroke-dasharray: 1.6 1.6;
+  stroke-linecap: butt;
+}
+
+.sv-cordel .sv-cordel-trama + .sv-cordel-trama {
+  stroke-dashoffset: 1.6;
 }
 
 /* ---------- Sem pin (reduced motion e telas estreitas) ----------
@@ -794,8 +881,8 @@
   }
 
   .sv-prova {
-    left: calc(4% + var(--i) * 32%);
-    width: 28vw;
+    --w: 26vw;
+    left: calc(4% + var(--i) * 32% + 1vw);
   }
 }
 
@@ -823,4 +910,290 @@
   --queda: max(0, min(1, var(--passagem-queda, 0) * 1.8 - var(--i) * 0.35));
   translate: 0 calc(var(--queda) * var(--queda) * 110vh);
   rotate: calc(var(--queda) * (var(--i) - 1) * 28deg);
+}
+
+/* ---------- O card do elenco ----------
+   A prova clicada vira um porta-card de acrílico (2 por 3, cantos
+   cortados, furo no topo e corrente de bolinhas verdes). Frente: a foto
+   numa janela rasgada com borda verde, stickers da marca, as etiquetas e o
+   letreiro. Verso: o verde chapado com uma mancha de spray preta e a ficha.
+   O GSAP do CardElenco cuida do voo, da inclinação e do giro. */
+
+.sv-prova-abrir {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: inherit;
+}
+
+.sv-prova-abrir:focus-visible {
+  outline: 2px solid var(--color-black);
+  outline-offset: 4px;
+  /* uma faixa de papel por baixo do anel: onde a corda cruza, o anel preto
+     continua inteiro (chapado, sem desfoque) */
+  box-shadow: 0 0 0 4px var(--color-offwhite);
+}
+
+.ce {
+  --cw: min(360px, 74vw, 42vh);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden;
+  color: var(--color-offwhite);
+}
+
+.ce[open] {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: calc(var(--cw) * 0.12);
+}
+
+.ce::backdrop {
+  background: none;
+}
+
+/* o fundo: preto com retícula, a mesa escura onde o card aparece */
+.ce-fundo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, var(--color-gray-dark) 1px, transparent 1.4px) 0 0 / 6px 6px,
+    rgb(0 0 0 / 0.9);
+}
+
+.ce-palco {
+  position: relative;
+  width: var(--cw);
+  perspective: 1100px;
+}
+
+/* o palco 3D: o canvas ocupa a tela, os botões ficam por cima, no pé */
+.ce3 {
+  position: absolute;
+  inset: 0;
+}
+
+.ce3-canvas {
+  touch-action: none;
+  cursor: grab;
+}
+
+.ce.is-3d .ce-controles {
+  position: absolute;
+  left: 50%;
+  bottom: 5vh;
+  translate: -50% 0;
+}
+
+.ce-st--1 {
+  left: 66%;
+  top: 1%;
+  width: 34%;
+  rotate: 12deg;
+}
+
+.ce-st--2 {
+  left: -7%;
+  top: 46%;
+  width: 26%;
+  rotate: -12deg;
+}
+
+.ce-card {
+  position: relative;
+  width: var(--cw);
+  aspect-ratio: 2 / 3;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.ce-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.ce-verso {
+  transform: rotateY(180deg);
+}
+
+.ce-arte {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* o brilho do acrílico: uma faixa de borda dura que corre com a mão */
+.ce-janela-fundo {
+  fill: var(--color-offwhite);
+}
+
+.ce-foto {
+  filter: grayscale(1) contrast(1.1);
+}
+
+.ce-borda {
+  fill: none;
+  stroke: var(--color-green);
+  stroke-width: 4.5px;
+}
+
+.ce-letreiro text {
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+
+.ce-letreiro-fora,
+.ce-letreiro-dentro {
+  font-family: var(--font-display);
+  font-size: 46px;
+  letter-spacing: 1px;
+}
+
+.ce-letreiro-fora {
+  fill: var(--color-black);
+  stroke: var(--color-black);
+  stroke-width: 13px;
+  stroke-linejoin: round;
+}
+
+.ce-letreiro-dentro {
+  fill: var(--color-offwhite);
+  stroke: var(--color-green);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+
+.ce-letreiro-assina {
+  font-family: var(--font-numeric);
+  font-size: 10px;
+  letter-spacing: 2.6px;
+  fill: var(--color-offwhite);
+}
+
+.ce-st {
+  position: absolute;
+  pointer-events: none;
+}
+
+.ce-tag {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: calc(var(--cw) * 0.085);
+  line-height: 0.95;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.ce-tag--quem {
+  left: 5%;
+  top: 10%;
+  padding: 0.12em 0.3em 0.06em;
+  background: var(--color-green);
+  color: var(--color-black);
+  border: 2px solid var(--color-black);
+  rotate: -9deg;
+}
+
+/* o verso */
+.ce-ficha {
+  position: absolute;
+  inset: 13% 16% 11%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--cw) * 0.022);
+}
+
+.ce-ficha-kicker {
+  margin: 0;
+  font-family: var(--font-numeric);
+  font-size: calc(var(--cw) * 0.045);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-green);
+}
+
+.ce-ficha-nome {
+  margin: 0;
+  max-width: 84%;
+  font-family: var(--font-display);
+  font-size: calc(var(--cw) * 0.12);
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--color-offwhite);
+}
+
+.ce-ficha-funcao {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: calc(var(--cw) * 0.04);
+  font-weight: 600;
+  color: var(--color-green-pastel);
+}
+
+.ce-ficha-linhas {
+  margin: calc(var(--cw) * 0.02) 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-numeric);
+  font-size: calc(var(--cw) * 0.052);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ce-ficha-linhas li::before {
+  content: '+ ';
+  color: var(--color-green);
+}
+
+.ce-ficha-frase {
+  max-width: 58%;
+  margin: auto 0 0;
+  font-family: var(--font-hand);
+  font-size: calc(var(--cw) * 0.062);
+  line-height: 1.1;
+  color: var(--color-green);
+  rotate: -3deg;
+}
+
+.ce-controles {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.ce-botao {
+  padding: 0.7em 1.3em;
+  border: 2px solid var(--color-offwhite);
+  background: var(--color-offwhite);
+  color: var(--color-black);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ce-botao--fechar {
+  background: var(--color-black);
+  color: var(--color-offwhite);
+}
+
+.ce-botao:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 3px;
 }

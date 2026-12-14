@@ -1,5 +1,5 @@
 // O pixo verde do hero é a assinatura feita à mão da Leovox. Pra ele poder
-// ser escrito e desfeito pelo scroll, a arte raster (leovox-grafism.png,
+// ser escrito e desfeito pelo scroll, a arte raster (leovox-grafism.webp,
 // 1674x1184) é revelada por uma máscara de traços grossos que seguem o
 // esqueleto da assinatura, na ordem em que a mão escreve. Os pontos foram
 // traçados sobre o esqueleto da imagem; com 112 de espessura, a máscara

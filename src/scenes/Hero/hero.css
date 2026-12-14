@@ -28,7 +28,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: url('/textures/texture-paper.png') center / cover no-repeat;
+  background: url('/textures/texture-paper.jpg') center / cover no-repeat;
   mix-blend-mode: multiply;
   opacity: 0.26;
   pointer-events: none;
@@ -50,7 +50,7 @@
   inset: calc(0px - var(--photo-edge));
   background:
     linear-gradient(151deg, rgb(255 255 255 / 54%), transparent 35%, rgb(39 36 22 / 14%)),
-    url('/textures/texture-paper.png') center / 100% 100% no-repeat,
+    url('/textures/texture-paper.jpg') center / 100% 100% no-repeat,
     #e7e3d6;
   background-blend-mode: normal, multiply, normal;
   clip-path: polygon(
@@ -159,7 +159,7 @@
     linear-gradient(106deg, transparent 29%, rgb(27 66 15 / 26%) 33%, transparent 36%),
     linear-gradient(74deg, transparent 66%, rgb(25 61 15 / 29%) 68%, transparent 73%),
     linear-gradient(169deg, transparent 49%, rgb(20 52 10 / 19%) 52%, transparent 59%),
-    url('/textures/texture-paper.png') 49% 48% / 152% 222% no-repeat,
+    url('/textures/texture-paper.jpg') 49% 48% / 152% 222% no-repeat,
     color-mix(in srgb, var(--color-green) 73%, var(--color-green-pastel));
   background-blend-mode: normal, normal, normal, multiply, normal;
   clip-path: polygon(
@@ -387,7 +387,10 @@
 .hero-paper {
   position: absolute;
   inset: 0;
-  background: url('/textures/texture-paper.png') center / cover no-repeat;
+  /* o papel é opaco sobre branco: multiplicar dá o mesmo que a sujeira
+     escura translúcida em cima da cena */
+  background: url('/textures/texture-paper.jpg') center / cover no-repeat;
+  mix-blend-mode: multiply;
   pointer-events: none;
 }
 

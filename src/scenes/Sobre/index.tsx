@@ -7,7 +7,9 @@
 // e o elenco secando no varal, que passa a vez ao contato. O retrato do
 // fundador é uma TV de tubo 3D (src/canvas/Tv.tsx) com a foto dele na tela.
 
-import { type CSSProperties, useRef } from 'react'
+import { type CSSProperties, useRef, useState } from 'react'
+import { CardElenco } from './CardElenco'
+import { MiniCard } from './MiniCard'
 import { ELENCO, FITA_NEGATIVO, FITA_SET, SETAS_DO_RETRATO, TIRAS, type Tira } from './conteudo'
 import { useTvDoRetrato } from './useTvDoRetrato'
 import { useSobre } from './useSobre'
@@ -115,6 +117,8 @@ export function Sobre() {
   useSobre(sectionRef)
   useTvDoRetrato(sectionRef)
   const { plano, pronto, colorido } = useTv()
+  // a prova aberta como card, e a polaroid de onde ela saiu
+  const [card, setCard] = useState<{ i: number; origem: HTMLElement } | null>(null)
 
   return (
     <section
@@ -230,30 +234,45 @@ export function Sobre() {
       </div>
 
       <div className="sv-varal">
-        <p className="sv-rot">
+        <p className="sv-rot" id="sv-elenco-rot">
           <b>Elenco</b> · as provas secando
         </p>
         <svg className="sv-fio" preserveAspectRatio="none" viewBox="0 0 100 20" aria-hidden="true">
           <path className="sv-fio-linha" d="M0 2 Q 50 12 100 2" />
         </svg>
-        <ul className="sv-provas">
+        <ul className="sv-provas" aria-labelledby="sv-elenco-rot">
           {ELENCO.map((p, i) => (
             <li
               key={p.numero}
-              className={`sv-prova${p.convite ? ' is-convite' : ''}`}
-              data-placeholder="true"
+              className="sv-prova"
+              data-placeholder={p.foto ? undefined : 'true'}
               style={{ '--i': i } as CSSProperties}
+              onClick={(ev) => {
+                const li = ev.currentTarget
+                // arrastar a prova no varal não abre o card
+                if (li.dataset.arrastou === 'true') return
+                setCard({ i, origem: li })
+              }}
             >
-              <i className="sv-pregador" aria-hidden="true" />
-              <div className="sv-prova-foto" role="img" aria-label={`Placeholder: ${p.rotulo}`} />
-              <span className="sv-prova-rot">
-                <span>{p.rotulo}</span>
-                <span>{p.numero}</span>
-              </span>
+              <button
+                type="button"
+                className="sv-prova-abrir"
+                aria-label={`Abrir o card de ${p.ficha.nome}`}
+                aria-haspopup="dialog"
+              />
+              <MiniCard prova={p} />
             </li>
           ))}
         </ul>
       </div>
+      {card ? (
+        <CardElenco
+          key={card.i}
+          prova={ELENCO[card.i]!}
+          origem={card.origem}
+          aoFechar={() => setCard(null)}
+        />
+      ) : null}
     </section>
   )
 }

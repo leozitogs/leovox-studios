@@ -12,7 +12,7 @@ export function Cartaz() {
         <div className="pl-marks" aria-hidden="true">
           <img
             className="pl-mark pl-mark-star-verde"
-            src="/commons/star-half-style-1-green.svg"
+            src="/commons/star-half-style-1-green.webp"
             alt=""
             width={1440}
             height={810}
@@ -20,7 +20,7 @@ export function Cartaz() {
           />
           <img
             className="pl-mark pl-mark-star-branca"
-            src="/commons/star-half-style-2-white.svg"
+            src="/commons/star-half-style-2-white.webp"
             alt=""
             width={810}
             height={1013}
@@ -28,7 +28,7 @@ export function Cartaz() {
           />
           <img
             className="pl-mark pl-mark-seta"
-            src="/commons/seta-half-style.svg"
+            src="/commons/seta-half-style.webp"
             alt=""
             width={1440}
             height={810}
@@ -36,7 +36,7 @@ export function Cartaz() {
           />
           <img
             className="pl-mark pl-mark-pixacao"
-            src="/commons/pixacao-half-style.svg"
+            src="/commons/pixacao-half-style.webp"
             alt=""
             width={810}
             height={1013}

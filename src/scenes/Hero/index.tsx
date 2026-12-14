@@ -6,7 +6,7 @@
 
 import { useEffect, useRef } from 'react'
 import { onReveal } from '../../lib/reveal'
-import { ContourField } from '../../components/ContourField'
+import { PautaPalco } from '../../components/Pauta'
 import { GlobeHub } from './GlobeHub'
 import { HeadlineGhost } from './HeadlineGhost'
 import { PIXO_ALTURA, PIXO_CAMINHOS, PIXO_LARGURA, PIXO_TRACO } from './pixo'
@@ -103,9 +103,10 @@ export function Hero() {
       data-harness-scene="hero"
       aria-label="Leovox Studios. Desenvolva seus sonhos."
     >
-      {/* Palco de papel revelado pelo recuo da foto */}
+      {/* Palco de papel revelado pelo recuo da foto: a primeira folha do
+          caderno, com a mesma pauta que continua no Manifesto */}
       <div className="hero-stage" role="presentation">
-        <ContourField />
+        <PautaPalco />
       </div>
 
       <div ref={photoRef} className="hero-photo">
@@ -144,14 +145,14 @@ export function Hero() {
               </mask>
             </defs>
             <image
-              href="/branding/typography/leovox-grafism.png"
+              href="/branding/typography/leovox-grafism.webp"
               width={PIXO_LARGURA}
               height={PIXO_ALTURA}
               mask="url(#hero-pixo-mao)"
             />
             <image
               className="pixo-cheio"
-              href="/branding/typography/leovox-grafism.png"
+              href="/branding/typography/leovox-grafism.webp"
               width={PIXO_LARGURA}
               height={PIXO_ALTURA}
             />
@@ -166,7 +167,7 @@ export function Hero() {
             ref={videoRef}
             className="hero-mascote"
             src="/animation/mascote-hero.webm"
-            poster="/branding/mascot/mascot-full-body/mascot-hero-fallback.png"
+            poster="/branding/mascot/mascot-full-body/mascot-hero-fallback.webp"
             preload="auto"
             muted
             loop
@@ -175,7 +176,7 @@ export function Hero() {
           <img
             ref={mascoteStaticRef}
             className="hero-mascote hero-mascote-static"
-            src="/branding/mascot/mascot-full-body/mascot-hero-fallback.png"
+            src="/branding/mascot/mascot-full-body/mascot-hero-fallback.webp"
             alt=""
             draggable={false}
           />

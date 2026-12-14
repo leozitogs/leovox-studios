@@ -12,9 +12,9 @@ type Props = { readonly frente: FrenteInfo; readonly semente: number }
 
 // Um grafismo por frente, todos já carregados pelo cartaz da abertura.
 const GRAFISMO: Record<FrenteInfo['id'], string> = {
-  identidade: '/commons/star-half-style-1-green.svg',
-  digital: '/commons/star-half-style-2-white.svg',
-  tecnologia: '/commons/pixacao-half-style.svg',
+  identidade: '/commons/star-half-style-1-green.webp',
+  digital: '/commons/star-half-style-2-white.webp',
+  tecnologia: '/commons/pixacao-half-style.webp',
 }
 
 export function Capa({ frente, semente }: Props) {

@@ -81,16 +81,21 @@ test('a folha de contato é uma lista em ordem e só declara placeholders', asyn
   const anos = await app.locator('.sv-tira').evaluateAll((els) => els.map((e) => e.dataset.ano))
   expect(anos).toEqual(['2020', '2023', '2025'])
   await expect(app.locator('.sv-take.is-escolhido')).toHaveCount(3)
-  // sem foto real, todo take e toda prova se declaram placeholder
+  // sem foto real, todo take e toda prova se declaram placeholder; quem já
+  // tem foto deixa de ser placeholder
   const semDeclarar = await app.evaluate(
     () =>
       document.querySelectorAll(
-        '.sv-take:not([data-placeholder]), .sv-prova:not([data-placeholder])',
+        '.sv-take:not([data-placeholder]), .sv-prova:not([data-placeholder]):not(:has(.is-real))',
       ).length,
   )
   expect(semDeclarar).toBe(0)
-  // o elenco são provas no varal, não crachás
+  // o elenco são miniaturas dos porta-cards, cada uma na sua corda; o
+  // primeiro do elenco já tem foto
   await expect(app.locator('.sv-varal .sv-prova')).toHaveCount(3)
+  await expect(app.getByRole('button', { name: /Eduardo Vinícius/ })).toHaveCount(1)
+  await expect(app.locator('.sv-varal .sv-prova .sv-corda--frente')).toHaveCount(3)
+  await expect(app.locator('.sv-varal .sv-pregador')).toHaveCount(0)
 })
 
 test('o salto direto ao fim resolve as anotações e mantém o varal ativo', async ({ app }) => {
@@ -172,4 +177,25 @@ test('sem pin, a cena já vem revelada, circulada e assinada', async ({ app }) =
   await expect(app.locator('.sobre')).toHaveClass(/is-estatica/)
   await expect(app.locator('.sv-tira.is-circulada')).toHaveCount(3)
   await expect(app.locator('.sv-tese')).toHaveClass(/is-assinada/)
+})
+
+test('a prova clicada vira o porta-card do elenco, que gira, fecha e devolve o foco', async ({
+  app,
+}) => {
+  test.slow()
+  const abrir = app.getByRole('button', { name: 'Abrir o card de Eduardo Vinícius' })
+  await abrir.scrollIntoViewIfNeeded()
+  await abrir.focus()
+  await app.keyboard.press('Enter')
+  const card = app.getByRole('dialog', { name: 'Eduardo Vinícius' })
+  await expect(card).toBeVisible()
+  const virar = card.getByRole('button', { name: 'Virar o card' })
+  await expect(virar).toHaveAttribute('aria-pressed', 'false')
+  await virar.click()
+  await expect(virar).toHaveAttribute('aria-pressed', 'true')
+  // com WebGL o card é o porta-card de acrílico em 3D, num canvas só dele
+  await expect(card.locator('.ce3 canvas')).toHaveCount(1)
+  await app.keyboard.press('Escape')
+  await expect(card).toHaveCount(0)
+  await expect(abrir).toBeFocused()
 })
