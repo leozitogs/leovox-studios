@@ -1,7 +1,9 @@
 # Cabeçalhos da Cloudflare para os assets estáticos.
 # A CSP fica de fora até o inventário de origens fechar: GSAP escreve
 # estilo inline e o Three pode usar workers por blob.
+# O X-Robots-Tag deixa o site fora dos buscadores até o PO liberar.
 /*
+  X-Robots-Tag: noindex, nofollow
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

@@ -26,11 +26,19 @@ arquivo (o build tem cerca de 100 arquivos e o maior passa pouco de 6 MB).
 A CSP fica de fora até o inventário de origens fechar: GSAP escreve estilo inline
 e o Three pode usar workers por blob.
 
-**Bloqueio de publicação:** produção aberta só depois de resolver as licenças de
-fonte. Lost in South é demo para uso pessoal; a família Extenda está sob CC BY-NC e
-dois cortes são trial.
+**Licenças de fonte:** o bloqueio de publicação (Lost in South demo, Extenda sob
+CC BY-NC com dois cortes trial, Brush Up sem licença registrada) foi dado como
+resolvido pelo PO em 2026-12-14, e o site abriu.
 
-### Domínio fechado (2026-11-13)
+### Domínio aberto (2026-12-14)
+
+Decisão do PO: com as licenças resolvidas, a senha sai. O `wrangler.jsonc` não
+aponta mais para o Worker de senha, e a Cloudflare serve o `dist/` direto. O
+site continua fora dos buscadores: o `public/_headers` manda
+`X-Robots-Tag: noindex, nofollow` em tudo até o PO liberar a indexação (tirar
+essa linha). O segredo `PREVIEW_PASSWORD` ficou cadastrado no Worker sem uso.
+
+### Domínio fechado (2026-11-13 a 2026-12-14)
 
 Decisão do PO: até as licenças, o site roda no domínio, mas fechado por senha. O
 Cloudflare Access foi descartado porque o Zero Trust Free exige cartão cadastrado.
@@ -46,9 +54,9 @@ Cloudflare Access foi descartado porque o Zero Trust Free exige cartão cadastra
   de preview seriam portas abertas ao redor da senha.
 - `compatibility_date` acompanha o runtime da versão fixada do Wrangler (o
   `wrangler dev` recusa data mais nova que o binário).
-- Abrir ao público, depois das licenças: tirar `main`, `vars`, `binding` e
-  `run_worker_first` do `wrangler.jsonc`; a Cloudflare volta a servir o `dist/`
-  direto.
+- Fechar de novo: voltar `main`, `vars`, `binding` e `run_worker_first` ao
+  `wrangler.jsonc` (o código continua em `worker/`) e conferir que o segredo
+  ainda existe.
 
 ## CI/CD
 
@@ -59,7 +67,7 @@ uma URL de preview.
 
 ## Pendências de lançamento
 
-Licença comercial da Extenda (CC BY-NC e cortes trial) e da Lost in South (demo), conversão de fontes para woff2 e de
-imagens 4K para WebP ou AVIF.
+Conversão de fontes para woff2, das imagens 4K que faltam para WebP ou AVIF, e a
+liberação dos buscadores (tirar o `X-Robots-Tag` do `public/_headers`).
 
 Relacionado: [02-monitoramento](02-monitoramento.md), [../06-testes/01-estrategia-testes](../06-testes/01-estrategia-testes.md).

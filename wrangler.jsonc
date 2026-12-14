@@ -1,27 +1,22 @@
 // Hospedagem: Cloudflare Workers com assets estáticos (plano free).
-// O dist/ é servido pelo binding ASSETS, atrás do Worker de senha
-// (worker/index.ts) enquanto o site está fechado.
-// Cabeçalhos em public/_headers; o que não sobe, em public/.assetsignore.
+// O site está aberto (decisão do PO de 2026-12-14, licenças de fonte
+// resolvidas): a Cloudflare serve o dist/ direto, sem Worker na frente.
+// Cabeçalhos em public/_headers (inclusive o noindex, enquanto o PO não
+// libera os buscadores); o que não sobe, em public/.assetsignore.
 {
   "name": "leovox-studios",
   "compatibility_date": "2026-10-28",
   // Sem telemetria do Wrangler.
   "send_metrics": false,
-  // Site fechado até as licenças de fonte (SDD 07-operacional/01-deploy):
-  // o Worker pede usuário e senha antes de qualquer arquivo e falha
-  // fechado sem a senha. A senha é segredo (wrangler secret put
-  // PREVIEW_PASSWORD), nunca vai pro repositório.
-  "main": "worker/index.ts",
-  "vars": { "PREVIEW_USER": "leovox" },
+  // Fechar de novo com senha: voltar "main": "worker/index.ts", "vars"
+  // com PREVIEW_USER, "binding": "ASSETS" e "run_worker_first": true
+  // (SDD 07-operacional/01-deploy).
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS",
-    "run_worker_first": true,
     // URL que não existe recebe a cena 404 (dist/404.html) com status 404.
     "not_found_handling": "404-page",
   },
-  // O site só existe no domínio. Sem isso, o *.workers.dev e as URLs de
-  // preview seriam portas abertas ao redor da senha.
+  // O site só existe no domínio: sem *.workers.dev nem URLs de preview.
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
