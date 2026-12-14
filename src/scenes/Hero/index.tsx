@@ -4,7 +4,7 @@
 // frase cai com o muro limpo. Quando ela assenta, a mão escreve o pixo por
 // cima de DESENVOLVA. No fechamento, a cena vira uma foto presa ao papel.
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import { onReveal } from '../../lib/reveal'
 import { PautaPalco } from '../../components/Pauta'
 import { GlobeHub } from './GlobeHub'
@@ -13,13 +13,16 @@ import { PIXO_ALTURA, PIXO_CAMINHOS, PIXO_LARGURA, PIXO_TRACO } from './pixo'
 import { useHeroScroll } from './useHeroScroll'
 import './hero.css'
 
-export function Hero() {
+interface HeroProps {
+  videoRef: RefObject<HTMLVideoElement | null>
+}
+
+export function Hero({ videoRef }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null)
   const photoRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const headlineRef = useRef<HTMLDivElement>(null)
   const grafismRef = useRef<SVGSVGElement>(null)
-  const videoRef = useRef<HTMLVideoElement>(null)
   const mascoteStaticRef = useRef<HTMLImageElement>(null)
 
   // O React não aplica o atributo muted no primeiro render (bug conhecido),
@@ -52,7 +55,7 @@ export function Hero() {
       off()
       video.removeEventListener('canplay', tryPlay)
     }
-  }, [])
+  }, [videoRef])
 
   // Entrada da cena, em dois modos (decisão do PO): na primeira carga
   // o hero entra FORMADO dentro da folha do loader (is-instant pula os

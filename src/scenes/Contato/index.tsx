@@ -75,6 +75,8 @@ export function Contato({ children }: { children?: ReactNode }) {
           {plano ? <img src="/commons/megafone.webp" alt="" draggable={false} /> : null}
         </button>
 
+        <audio className="ct-audio" src="/audio/megafone-walkie.mp3" preload="auto" />
+
         <div className="ct-chuva" aria-hidden="true">
           {STICKERS.map((nome) => (
             <img
