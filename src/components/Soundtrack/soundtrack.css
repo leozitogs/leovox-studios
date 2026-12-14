@@ -1,0 +1,57 @@
+.soundtrack {
+  position: fixed;
+  z-index: var(--z-header);
+  left: max(var(--space-3), env(safe-area-inset-left));
+  bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+html.is-loading .soundtrack {
+  visibility: hidden;
+}
+
+.soundtrack-toggle {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-offwhite);
+  border-radius: 100px;
+  background: var(--color-gray-dark);
+  color: var(--color-offwhite);
+  font: 600 var(--text-xs) var(--font-body);
+}
+
+.soundtrack-toggle[aria-pressed='true'] {
+  border-color: var(--color-black);
+  background: var(--color-green);
+  color: var(--color-black);
+}
+
+.soundtrack-toggle:focus-visible {
+  outline: 2px solid var(--color-black);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--color-offwhite);
+}
+
+.soundtrack-indicator {
+  width: 8px;
+  height: 8px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.soundtrack-toggle[aria-pressed='true'] .soundtrack-indicator {
+  background: currentColor;
+}
+
+.soundtrack-status {
+  border-radius: 4px;
+  background: var(--color-gray-dark);
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-offwhite);
+  font: 500 var(--text-xs) var(--font-body);
+}

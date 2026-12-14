@@ -145,8 +145,8 @@ export function Tv() {
     reduzido: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     euler: new Euler(),
     q: new Quaternion(),
-    // a onda: quanto já andou (s) e pra que estado a tela vai; null parada
-    onda: null as { t: number; alvo: 0 | 1 } | null,
+    // a onda: o instante de início (ms) e o estado final; null parada
+    onda: null as { inicio: number; alvo: 0 | 1 } | null,
     base: 0 as 0 | 1,
     raio: new Raycaster(),
     ndc: new Vector2(),
@@ -168,7 +168,7 @@ export function Tv() {
       u.uRaio.value = 0
       return
     }
-    vivo.onda = { t: 0, alvo }
+    vivo.onda = { inicio: performance.now(), alvo }
     u.uBase.value = vivo.base
     u.uOrigem.value.set(x, y)
   }
@@ -212,8 +212,8 @@ export function Tv() {
       }
     }
     if (vivo.onda) {
-      vivo.onda.t += dt
-      const k = Math.min(vivo.onda.t / ONDA_S, 1)
+      const decorrido = (performance.now() - vivo.onda.inicio) / 1000
+      const k = Math.min(decorrido / ONDA_S, 1)
       const u = onda
       u.uRaio.value = Math.max(0.001, sai(k) * ONDA_MAX)
       u.uForca.value = 1 - k

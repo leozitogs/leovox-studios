@@ -43,6 +43,8 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
     const onda = section?.querySelector<HTMLElement>('.ct-onda-grito')
     if (!section || !botao || !sentinela || !onda) return
 
+    const audio = section.querySelector<HTMLAudioElement>('.ct-audio')
+
     // a preferência pode mudar com a página aberta: vale a de agora
     const calma = window.matchMedia('(prefers-reduced-motion: reduce)')
     let reduzido = calma.matches
@@ -268,6 +270,10 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
         return
       }
       gritar()
+      if (audio) {
+        audio.currentTime = 0
+        void audio.play().catch(() => {})
+      }
     }
 
     // as setas fazem o que o arrasto faz: segurou, gira; soltou, volta
@@ -312,6 +318,7 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
       botao.removeEventListener('pointercancel', onUp)
       botao.removeEventListener('lostpointercapture', onUp)
       botao.removeEventListener('click', onClick)
+      audio?.pause()
       soltar()
       chuva.forEach((tl) => tl.kill())
       gsap.killTweensOf(onda)

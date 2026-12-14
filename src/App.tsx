@@ -3,6 +3,7 @@ import { PersistentCanvas } from './canvas/PersistentCanvas'
 import { Header } from './components/Header'
 import { ErrorHud } from './components/ErrorHud'
 import { Loader } from './components/Loader'
+import { Soundtrack } from './components/Soundtrack'
 import { destroyLenis, initLenis, stopLenis } from './lib/lenis'
 import { Contato } from './scenes/Contato'
 import { Footer } from './scenes/Footer'
@@ -15,6 +16,7 @@ export default function App() {
   // O site inteiro vive na .site: e ela que sobe como folha na
   // abertura. O Lenis nasce travado; o loader destrava no reveal.
   const siteRef = useRef<HTMLDivElement>(null)
+  const mascotRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
     initLenis()
@@ -30,8 +32,9 @@ export default function App() {
         <PersistentCanvas />
         {/* o header vem antes do conteúdo: é o primeiro destino do Tab */}
         <Header />
+        <Soundtrack mascotRef={mascotRef} />
         <main>
-          <Hero />
+          <Hero videoRef={mascotRef} />
           <div className="story-paper">
             <div className="story-paper-bg" aria-hidden="true" />
             <Manifesto />
