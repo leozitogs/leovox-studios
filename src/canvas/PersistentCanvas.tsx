@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useMegafone, mudarMegafone } from '../lib/megafone'
+import { mudarTv, useTv } from '../lib/tv'
 import { hasWebGL } from '../lib/webgl'
 
 const Cena3D = lazy(() => import('./Cena3D'))
@@ -12,10 +13,17 @@ const Cena3D = lazy(() => import('./Cena3D'))
 // Sem WebGL, o canvas simplesmente não nasce e a cena mostra a imagem.
 export function PersistentCanvas() {
   const [webgl] = useState(hasWebGL)
-  const { perto, ativo } = useMegafone()
+  const megafone = useMegafone()
+  const tv = useTv()
+  // um canvas só pros dois objetos: nasce quando o primeiro se aproxima e
+  // desenha enquanto qualquer um estiver à mostra
+  const perto = megafone.perto || tv.perto
+  const ativo = megafone.ativo || tv.ativo
 
   useEffect(() => {
-    if (!webgl) mudarMegafone({ plano: true })
+    if (webgl) return
+    mudarMegafone({ plano: true })
+    mudarTv({ plano: true })
   }, [webgl])
 
   return (

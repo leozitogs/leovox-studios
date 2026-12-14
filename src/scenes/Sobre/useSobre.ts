@@ -129,6 +129,9 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
     let vx = 0
     let vy = 0
     let pega: { prova: (typeof provas)[number]; offset: number; pointerId: number } | null = null
+    // onde a mão pegou: se ela andou, foi arrasto, e o clique não abre o card
+    let pegouX = 0
+    let pegouY = 0
 
     // ---------- o laço da cena ----------
     let ativa = false
@@ -195,7 +198,11 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
             const box = p.el.getBoundingClientRect()
             const pivoX = box.left + box.width / 2
             const t = clamp((pivoX - fr.left) / Math.max(1, fr.width))
-            p.el.style.setProperty('--sag', `${(4 * t * (1 - t) * flecha).toFixed(1)}px`)
+            const sag = `${(4 * t * (1 - t) * flecha).toFixed(1)}px`
+            p.el.style.setProperty('--sag', sag)
+            // a inclinação do fio ali: o pedaço de fio da corda acompanha
+            const inclina = Math.atan((4 * (1 - 2 * t) * flecha) / Math.max(1, fr.width))
+            p.el.style.setProperty('--fio-ang', ((inclina * 180) / Math.PI).toFixed(3))
             const perto = cursorFino ? proximidade(box, px, py) : 0
             const alvoMao =
               pega?.prova === p ? anguloDaMao(pivoX, box.top, px, py) - pega.offset : null
@@ -265,12 +272,16 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
     const onMove = (ev: PointerEvent) => {
       px = ev.clientX
       py = ev.clientY
+      if (pega && Math.hypot(px - pegouX, py - pegouY) > 6) pega.prova.el.dataset.arrastou = 'true'
     }
     const onDown = (ev: PointerEvent) => {
       if (pega || !cursorFino || ev.button !== 0 || ev.pointerType === 'touch') return
       const prova = provas.find((p) => p.el === ev.currentTarget)
       if (!prova) return
       ev.preventDefault()
+      delete prova.el.dataset.arrastou
+      pegouX = ev.clientX
+      pegouY = ev.clientY
       const box = prova.el.getBoundingClientRect()
       const mao = anguloDaMao(box.left + box.width / 2, box.top, ev.clientX, ev.clientY)
       pega = { prova, offset: mao - prova.estado.ang, pointerId: ev.pointerId }

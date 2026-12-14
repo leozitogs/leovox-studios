@@ -1,4 +1,4 @@
-// A tinta do megafone: cor chapada, sombra em retícula de pontos e uma
+// A tinta dos objetos 3D (o megafone, a TV): cor chapada, sombra em retícula de pontos e uma
 // segunda passada que engorda a malha e vira o contorno. Nada de luz
 // difusa nem degradê: cada pixel é papel ou tinta, como na serigrafia.
 
@@ -13,13 +13,20 @@ const srgb = (hex: string) => {
   return new Vector3(c.r, c.g, c.b)
 }
 
-/** Uniformes comuns, atualizados uma vez por quadro. */
-export const comuns = {
-  uCelula: { value: 10 },
-  uAncora: { value: new Vector2() },
-  uTela: { value: new Vector2(1, 1) },
-  uTraco: { value: 6 },
+/** Os uniformes de um objeto, atualizados por ele uma vez por quadro: cada
+ *  um tem a sua grade de retícula, presa a ele. */
+export function criarComuns() {
+  return {
+    uCelula: { value: 10 },
+    uAncora: { value: new Vector2() },
+    uTela: { value: new Vector2(1, 1) },
+    uTraco: { value: 6 },
+  }
 }
+export type Comuns = ReturnType<typeof criarComuns>
+
+/** Os do megafone. */
+export const comuns = criarComuns()
 
 const vertex = /* glsl */ `
   varying vec3 vNormal;
@@ -40,7 +47,7 @@ const fragment = /* glsl */ `
   varying vec3 vNormal;
 
   float reticula(float raio) {
-    // a grade anda com o megafone, então os pontos não escorrem no giro
+    // a grade anda com o objeto, então os pontos não escorrem no giro
     vec2 p = (gl_FragCoord.xy - uAncora) / uCelula;
     const float a = 0.5236;
     p = mat2(cos(a), sin(a), -sin(a), cos(a)) * p;
@@ -60,7 +67,11 @@ const fragment = /* glsl */ `
   }
 `
 
-export function papelMaterial(sombra: [number, number], luz: [number, number, number]) {
+export function papelMaterial(
+  sombra: [number, number],
+  luz: [number, number, number],
+  c: Comuns = comuns,
+) {
   return new ShaderMaterial({
     vertexShader: vertex,
     fragmentShader: fragment,
@@ -70,20 +81,20 @@ export function papelMaterial(sombra: [number, number], luz: [number, number, nu
       uTinta: { value: srgb(TINTA) },
       uLuz: { value: new Vector3(...luz) },
       uSombra: { value: new Vector2(...sombra) },
-      uCelula: comuns.uCelula,
-      uAncora: comuns.uAncora,
+      uCelula: c.uCelula,
+      uAncora: c.uAncora,
     },
   })
 }
 
 /** O contorno: casca virada do avesso, engordada em pixels de tela. */
-export function contornoMaterial() {
+export function contornoMaterial(c: Comuns = comuns) {
   return new ShaderMaterial({
     side: BackSide,
     uniforms: {
       uTinta: { value: srgb(TINTA) },
-      uTela: comuns.uTela,
-      uTraco: comuns.uTraco,
+      uTela: c.uTela,
+      uTraco: c.uTraco,
     },
     vertexShader: /* glsl */ `
       uniform vec2 uTela;

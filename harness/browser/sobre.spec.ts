@@ -81,16 +81,21 @@ test('a folha de contato é uma lista em ordem e só declara placeholders', asyn
   const anos = await app.locator('.sv-tira').evaluateAll((els) => els.map((e) => e.dataset.ano))
   expect(anos).toEqual(['2020', '2023', '2025'])
   await expect(app.locator('.sv-take.is-escolhido')).toHaveCount(3)
-  // sem foto real, todo take e toda prova se declaram placeholder
+  // sem foto real, todo take e toda prova se declaram placeholder; quem já
+  // tem foto deixa de ser placeholder
   const semDeclarar = await app.evaluate(
     () =>
       document.querySelectorAll(
-        '.sv-take:not([data-placeholder]), .sv-prova:not([data-placeholder])',
+        '.sv-take:not([data-placeholder]), .sv-prova:not([data-placeholder]):not(:has(.is-real))',
       ).length,
   )
   expect(semDeclarar).toBe(0)
-  // o elenco são provas no varal, não crachás
+  // o elenco são miniaturas dos porta-cards, cada uma na sua corda; o
+  // primeiro do elenco já tem foto
   await expect(app.locator('.sv-varal .sv-prova')).toHaveCount(3)
+  await expect(app.getByRole('button', { name: /Eduardo Vinícius/ })).toHaveCount(1)
+  await expect(app.locator('.sv-varal .sv-prova .sv-corda--frente')).toHaveCount(3)
+  await expect(app.locator('.sv-varal .sv-pregador')).toHaveCount(0)
 })
 
 test('o salto direto ao fim resolve as anotações e mantém o varal ativo', async ({ app }) => {
@@ -143,9 +148,54 @@ test('uma prova se solta quando o navegador retira a captura do ponteiro', async
   }
 })
 
+test('o retrato do fundador é a TV de tubo 3D, desenhada quando chega à tela', async ({ app }) => {
+  test.slow() // o teardown com o 3D aceso demora no swiftshader
+  // girar é enfeite, mas tem caminho fora do arrasto: é um botão
+  const tv = app.getByRole('button', { name: /TV de tubo/ })
+  await expect(tv).toHaveCount(1)
+  const canvas = app.locator('.persistent-canvas')
+  await tv.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await expect(canvas).toHaveAttribute('data-ativo', 'true')
+  await expect(canvas.locator('canvas')).toHaveCount(1)
+  // com WebGL, a TV é 3D: nada de imagem parada por cima do canvas
+  await expect(app.locator('.sv-tv img')).toHaveCount(0)
+  // o toque na tela solta a onda de cor e o seguinte a desfaz; Enter também
+  await expect(tv).toHaveAttribute('aria-pressed', 'false')
+  await tv.click()
+  await expect(tv).toHaveAttribute('aria-pressed', 'true')
+  // com a onda correndo o toque espera: ela leva 1,8 s
+  await app.waitForTimeout(2000)
+  await tv.focus()
+  await app.keyboard.press('Enter')
+  await expect(tv).toHaveAttribute('aria-pressed', 'false')
+  // a sombra é desenho, não conteúdo
+  await expect(app.locator('.sv-sombra')).toHaveAttribute('aria-hidden', 'true')
+})
+
 test('sem pin, a cena já vem revelada, circulada e assinada', async ({ app }) => {
   test.skip(!ESTATICO(test.info().project.name), 'Só reduced motion e telas estreitas')
   await expect(app.locator('.sobre')).toHaveClass(/is-estatica/)
   await expect(app.locator('.sv-tira.is-circulada')).toHaveCount(3)
   await expect(app.locator('.sv-tese')).toHaveClass(/is-assinada/)
+})
+
+test('a prova clicada vira o porta-card do elenco, que gira, fecha e devolve o foco', async ({
+  app,
+}) => {
+  test.slow()
+  const abrir = app.getByRole('button', { name: 'Abrir o card de Eduardo Vinícius' })
+  await abrir.scrollIntoViewIfNeeded()
+  await abrir.focus()
+  await app.keyboard.press('Enter')
+  const card = app.getByRole('dialog', { name: 'Eduardo Vinícius' })
+  await expect(card).toBeVisible()
+  const virar = card.getByRole('button', { name: 'Virar o card' })
+  await expect(virar).toHaveAttribute('aria-pressed', 'false')
+  await virar.click()
+  await expect(virar).toHaveAttribute('aria-pressed', 'true')
+  // com WebGL o card é o porta-card de acrílico em 3D, num canvas só dele
+  await expect(card.locator('.ce3 canvas')).toHaveCount(1)
+  await app.keyboard.press('Escape')
+  await expect(card).toHaveCount(0)
+  await expect(abrir).toBeFocused()
 })

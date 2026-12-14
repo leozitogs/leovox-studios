@@ -3,8 +3,17 @@
   "id": "sobre",
   "title": "Sobre · O making-of",
   "route": "/",
-  "viewports": ["desktop", "mobile", "reduced-motion"],
-  "states": ["subida", "folha", "tese", "elenco"],
+  "viewports": [
+    "desktop",
+    "mobile",
+    "reduced-motion"
+  ],
+  "states": [
+    "subida",
+    "folha",
+    "tese",
+    "elenco"
+  ],
   "acceptance": [
     "A folha off-white sobe por cima do fecho verde dos Pilares, que fica parado atrás enquanto é coberto",
     "A folha tem os cantos de cima arredondados e duas fitas cruzadas na borda: o negativo e a fita verde do set",
@@ -13,18 +22,29 @@
     "Cada tira se revela do papel branco ao halftone como função pura da distância ao centro",
     "A mão circula o take escolhido de cada tira quando ela assenta, e desfaz na volta (gesto com histerese)",
     "O verde aparece só no que a mão faz: círculo, seta, anotação, sublinhado, setas do retrato e a fita do set",
+    "As provas do retrato são anotações à mão (Schoolbell, pedido do PO), fora de ordem e de prumo, cada uma com a sua seta verde",
+    "O retrato do fundador é uma TV de tubo 3D do canvas persistente, com tinta, retícula e stickers da Leovox; na tela, a foto do fundador em retícula preta sobre branco; sem WebGL entra a mesma TV parada",
+    "O toque na tela (ou Enter) solta uma onda de dentro do vidro, do ponto tocado pra fora, e o que ela cobre fica em cor; o toque seguinte devolve a retícula; com reduced motion a troca é na hora",
+    "A TV se volta pro cursor e gira na mão, por mola; tocar o gabinete ou as setas do teclado também giram; com reduced motion só a mão move",
     "Fotos ainda não fornecidas são placeholders declarados por data-placeholder",
-    "O elenco são provas no varal com a física da folha solta, nunca crachás de cordão",
+    "O elenco são provas no varal com a física da folha solta: cada uma é a miniatura do seu porta-card, em preto e branco, pendurada no fio pela própria corda; a cor só aparece no card aberto",
     "O menu Sobre leva a esta cena e a marca como corrente",
-    "Reduced motion e telas abaixo de 900px trazem a cena em fluxo, já revelada, circulada e assinada"
+    "Reduced motion e telas abaixo de 900px trazem a cena em fluxo, já revelada, circulada e assinada",
+    "O varal tem o elenco (Eduardo, Kauan e Cauã); a prova clicada (ou Enter) abre o porta-card de acrílico em 3D, cada um com recorte, chapa impressa e cordinha próprios; a cordinha é simulada, não estica, passa pelo furo sem atravessar a chapa e assenta em poucos balanços; o acrílico tem reflexo de luz de borda dura, com a borda em retícula; o card balança, é arrastado pela mão e vira ao clique ou pelo botão Virar o card; Esc, Fechar ou um clique fora do card recolhem o card e devolvem o foco à prova; sem WebGL entra o card plano"
   ],
   "forbidden": [
     "glow",
     "neon",
-    "cursiva tipográfica nas anotações",
-    "crachá pendurado em cordão",
-    "foto colorida",
+    "cursiva tipográfica nas notas da folha de contato",
+    "cor na miniatura do varal (a cor é só do card aberto)",
+    "foto colorida fora da onda de cor da TV",
     "filter animado",
-    "número sem prova"
+    "número sem prova",
+    "antena na TV",
+    "brilho ou scanline na tela da TV",
+    "ficha do elenco com dado inventado: o que não foi confirmado se declara em produção",
+    "corda atravessando o acrílico fora do furo",
+    "reflexo do acrílico com halo, degradê de brilho ou bloom",
+    "número da prova ou selo impresso no porta-card"
   ]
 }

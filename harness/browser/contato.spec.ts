@@ -103,8 +103,11 @@ test('o megafone começa a ser desenhado antes do quadro final entrar', async ({
   // tela, o canvas já desenha, pra ela subir da borda e não surgir no meio
   await irBase(app, 1.2)
   await expect(app.locator('.persistent-canvas')).toHaveAttribute('data-ativo', 'true')
+  await expect(app.locator('.contato')).toHaveClass(/\bis-ativa\b/)
+  // com a folha parada no varal o megafone ainda não desenha (o canvas pode
+  // seguir aceso pela TV do retrato, que encosta na borda de cima)
   await irBase(app, 1 + VAO + TRAVA)
-  await expect(app.locator('.persistent-canvas')).toHaveAttribute('data-ativo', 'false')
+  await expect(app.locator('.contato')).not.toHaveClass(/\bis-ativa\b/)
 })
 
 test('na chegada ao quadro final o megafone solta as figurinhas', async ({ app }) => {

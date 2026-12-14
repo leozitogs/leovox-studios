@@ -13,7 +13,12 @@
     "Cada marcador do índice navega para o ato correspondente",
     "Cada ato revela ao entrar e volta ao estado inicial no reverse",
     "A transição para Pilares preserva a textura compartilhada",
-    "Reduced motion mantém os quatro atos legíveis"
+    "O fundo é a mesma folha pautada do palco do Hero (linhas pretas de opacidade baixa que cedem ao cursor, sem margem nem espiral): a pauta e o papel continuam da foto colada do Hero pro Manifesto sem emenda e rolam junto com o texto, sem deslizar",
+    "Nada de faixa branca atrás das linhas de título: o texto fica direto na pauta",
+    "Não há spray nem grafite desenhado na cena; o 081 do Ato 3 é Schoolbell em retícula verde chapada de serigrafia, sem blur nem brilho",
+    "recusa. e feio. ficam em Lost in South verde com contorno de tinta preta irregular, e o contorno fica fora da árvore de acesso",
+    "O 081 do Ato 3 entra em tempo real na entrada do ato, a lente do cursor só existe com o ato em cena e fora de reduced motion, e ISSO É LEOVOX. fica virado no respiro embaixo do bilhete, com LEOVOX. em verde",
+    "Reduced motion mantém os quatro atos legíveis, com a folha, o 081 impresso sem lente e o selo"
   ],
   "forbidden": ["travessao", "fade branco entre cenas", "conteudo focavel fora do estado ativo"]
 }

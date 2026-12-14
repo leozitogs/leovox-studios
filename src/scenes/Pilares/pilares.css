@@ -32,7 +32,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: url('/textures/texture-paper-two.png') center / cover;
+  background: url('/textures/texture-paper-two.webp') center / cover;
   filter: brightness(0.45);
   opacity: 0;
   pointer-events: none;
@@ -97,7 +97,7 @@
   position: absolute;
   inset: 0;
   z-index: 3;
-  background: url('/textures/texture-paper-two.png') center / 100% 100%;
+  background: url('/textures/texture-paper-two.webp') center / 100% 100%;
   opacity: 0.32;
   pointer-events: none;
 }
@@ -264,7 +264,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--color-offwhite) url('/textures/texture-paper.png') var(--papel-pos, 30% 60%) /
+  background: var(--color-offwhite) url('/textures/texture-paper.jpg') var(--papel-pos, 30% 60%) /
     260% auto;
   background-blend-mode: multiply;
   color: var(--color-black);
@@ -483,7 +483,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--color-offwhite) url('/textures/texture-paper.png') var(--papel-pos, 50% 50%) /
+  background: var(--color-offwhite) url('/textures/texture-paper.jpg') var(--papel-pos, 50% 50%) /
     240% auto;
   background-blend-mode: multiply;
 }
@@ -571,7 +571,7 @@
   min-width: 15rem;
   max-width: calc(100% - 0.6rem);
   padding: 2rem 1.6rem 1.15rem;
-  background: var(--color-offwhite) url('/textures/texture-paper.png') var(--papel-pos, 50% 50%) /
+  background: var(--color-offwhite) url('/textures/texture-paper.jpg') var(--papel-pos, 50% 50%) /
     420% auto;
   background-blend-mode: multiply;
   color: var(--color-black);

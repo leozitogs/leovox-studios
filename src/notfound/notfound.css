@@ -4,7 +4,7 @@
    Ordem de camadas (z-index crescente):
    1-2  nf-bg: ERRO watermarks em #2c2c2c, Brush Up
    3    nf-echo-bg: eco contorno verde Lost in South
-   4    nf-texture: texture-paper-two.png (overlay)
+   4    nf-texture: texture-paper-two.webp (overlay)
    5+   conteudo: mascote, badge, ERRO, paragrafo/seta/botao
    ============================================================ */
 
@@ -71,7 +71,7 @@
   position: absolute;
   inset: 0;
   z-index: 3;
-  background: url('/textures/texture-paper-two.png') center / cover;
+  background: url('/textures/texture-paper-two.webp') center / cover;
   opacity: 1;
   mix-blend-mode: normal;
   pointer-events: none;

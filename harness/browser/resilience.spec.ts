@@ -31,5 +31,7 @@ test('abre sem erro quando o navegador não oferece WebGL', async ({ page }) => 
   expect(scenes).toEqual(['hero', 'manifesto', 'pilares', 'sobre', 'contato'])
   // no lugar do megafone 3D, o mesmo desenho parado
   await expect(page.locator('.ct-megafone img')).toHaveCount(1)
+  // e no lugar da TV de tubo do retrato, a TV parada
+  await expect(page.locator('.sv-tv img')).toHaveCount(1)
   expect(errors, errors.join('\n')).toEqual([])
 })
