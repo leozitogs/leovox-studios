@@ -76,20 +76,23 @@ test('cada tira se revela e a mão circula o take, e desfaz na volta', async ({ 
   await expect(primeira).not.toHaveClass(/is-circulada/, { timeout: 4000 })
 })
 
-test('a folha de contato é uma lista em ordem e só declara placeholders', async ({ app }) => {
+test('a folha de contato mantém a ordem, as artes e os placeholders declarados', async ({
+  app,
+}) => {
   await expect(app.locator('ol.sv-tiras > li')).toHaveCount(3)
   const anos = await app.locator('.sv-tira').evaluateAll((els) => els.map((e) => e.dataset.ano))
   expect(anos).toEqual(['2020', '2023', '2025'])
   await expect(app.locator('.sv-take.is-escolhido')).toHaveCount(3)
-  // sem foto real, todo take e toda prova se declaram placeholder; quem já
-  // tem foto deixa de ser placeholder
-  const semDeclarar = await app.evaluate(
-    () =>
-      document.querySelectorAll(
-        '.sv-take:not([data-placeholder]), .sv-prova:not([data-placeholder]):not(:has(.is-real))',
-      ).length,
-  )
-  expect(semDeclarar).toBe(0)
+  await expect(app.locator('.sv-take[data-placeholder] .sv-foto')).toHaveCount(3)
+  await expect(app.locator('.sv-take:not([data-placeholder]) img')).toHaveCount(6)
+  await expect(app.locator('.sv-prova:not([data-placeholder]):not(:has(.is-real))')).toHaveCount(0)
+
+  const banner = app.locator('[data-ano="2023"]').getByRole('img', { name: /^Banner do Saikai/ })
+  await banner.scrollIntoViewIfNeeded()
+  await expect(banner).toBeInViewport()
+  await expect(banner).toHaveCSS('object-fit', 'contain')
+  await expect.poll(() => banner.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1200)
+  expect(await banner.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(500)
   // o elenco são miniaturas dos porta-cards, cada uma na sua corda; o
   // primeiro do elenco já tem foto
   await expect(app.locator('.sv-varal .sv-prova')).toHaveCount(3)

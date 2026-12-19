@@ -63,17 +63,29 @@ function TiraDeContato({ tira }: { tira: Tira }) {
           const escolhido = i === tira.escolhido
           return (
             <figure
-              key={f.recorte}
+              key={'src' in f ? f.src : f.recorte}
               className={`sv-take${escolhido ? ' is-escolhido' : ''}`}
-              data-placeholder="true"
+              data-placeholder={'recorte' in f ? true : undefined}
             >
               <div className="sv-quadro">
-                <div
-                  className="sv-foto"
-                  role="img"
-                  aria-label={f.alt}
-                  style={{ backgroundPosition: f.recorte }}
-                />
+                {'src' in f ? (
+                  <img
+                    className="sv-arte"
+                    src={f.src}
+                    alt={f.alt}
+                    width={f.width}
+                    height={f.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <div
+                    className="sv-foto"
+                    role="img"
+                    aria-label={f.alt}
+                    style={{ backgroundPosition: f.recorte }}
+                  />
+                )}
                 <div className="sv-papel-foto" aria-hidden="true" />
                 <span className="sv-quadro-num" aria-hidden="true">
                   {String(primeiro + i).padStart(2, '0')}
@@ -162,7 +174,7 @@ export function Sobre() {
             <TiraDeContato key={t.ano} tira={t} />
           ))}
         </ol>
-        <p className="sv-ph-legenda">Placeholder · as fotos reais entram aqui</p>
+        <p className="sv-ph-legenda">Alguns fotogramas ainda são provisórios</p>
       </div>
 
       <div className="sv-tese">
