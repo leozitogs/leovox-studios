@@ -1,15 +1,12 @@
 // Cena 7 · Sobre · o conteúdo da folha de contato, da tese e do elenco.
-// Fotos ainda são placeholders declarados (como na tira dos Pilares): um
-// recorte do fundo do hero, já em halftone, até as fotos reais chegarem.
+// Os fotogramas usam artes do portfólio ou recortes provisórios do fundo do hero.
 // Regra do briefing: só entra fato que prova "criativo e técnico ao mesmo
 // tempo" e que o PO liberou como público; nada de número sem prova.
 
-export type Fotograma = {
-  /** recorte do placeholder (background-position do fundo do hero) */
-  readonly recorte: string
-  /** descrição pro leitor de tela, mesmo no placeholder */
-  readonly alt: string
-}
+export type Fotograma = { readonly alt: string } & (
+  | { readonly recorte: string }
+  | { readonly src: string; readonly width: number; readonly height: number }
+)
 
 export type Tira = {
   readonly ano: string
@@ -25,6 +22,13 @@ export type Tira = {
 
 const ph = (recorte: string, alt: string): Fotograma => ({ recorte, alt })
 
+const arteQuadrada = (arquivo: string, alt: string): Fotograma => ({
+  src: '/works/folha/' + arquivo,
+  alt,
+  width: 720,
+  height: 720,
+})
+
 export const TIRAS: readonly Tira[] = [
   {
     ano: '2020',
@@ -34,8 +38,14 @@ export const TIRAS: readonly Tira[] = [
     prova: 'Primeiras camisas e identidades, feitas como freelancer.',
     fotogramas: [
       ph('8% 62%', 'Placeholder de fotograma de 2020'),
-      ph('30% 58%', 'Placeholder de fotograma de 2020, o take escolhido'),
-      ph('52% 66%', 'Placeholder de fotograma de 2020'),
+      arteQuadrada(
+        '2020-cachorros-do-mangue.webp',
+        'Frente e costas da camisa Cachorros do Mangue',
+      ),
+      arteQuadrada(
+        '2020-metal-carvalho.webp',
+        'Logo da Metalúrgica Metal Carvalho com um soldador',
+      ),
     ],
   },
   {
@@ -45,8 +55,13 @@ export const TIRAS: readonly Tira[] = [
     nota: 'Aprendi sozinho',
     prova: 'O primeiro código escrito sozinho e as primeiras automações.',
     fotogramas: [
-      ph('70% 60%', 'Placeholder de fotograma de 2023'),
-      ph('88% 64%', 'Placeholder de fotograma de 2023'),
+      {
+        src: '/works/folha/2023-saikai-banner.webp',
+        alt: 'Banner do Saikai Sushi com o logotipo, nuvens brancas e vermelhas e peixes à direita',
+        width: 1200,
+        height: 500,
+      },
+      arteQuadrada('2023-saikai-post.webp', 'Post do Saikai Sushi anunciando hot roll'),
       ph('96% 52%', 'Placeholder de fotograma de 2023, o take escolhido'),
     ],
   },
@@ -57,9 +72,12 @@ export const TIRAS: readonly Tira[] = [
     nota: 'Aqui virou estúdio',
     prova: 'A entrada na universidade e o nascimento da identidade Leovox.',
     fotogramas: [
-      ph('18% 80%', 'Placeholder de fotograma de 2025, o take escolhido'),
+      arteQuadrada('2025-leovox-banner.webp', 'Banner da Leovox com o mascote e o letreiro verde'),
       ph('42% 84%', 'Placeholder de fotograma de 2025'),
-      ph('64% 78%', 'Placeholder de fotograma de 2025'),
+      arteQuadrada(
+        '2025-prompts.webp',
+        'Post da Leovox sobre prompts para imagens cinematográficas',
+      ),
     ],
   },
 ]
