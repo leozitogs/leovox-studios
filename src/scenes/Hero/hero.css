@@ -11,6 +11,7 @@
   position: relative;
   z-index: var(--z-content);
   height: 100vh;
+  overflow: clip;
   background: var(--color-black);
 }
 
