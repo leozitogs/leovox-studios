@@ -78,10 +78,11 @@ html {
   pointer-events: none;
 }
 
-/* com o megafone em cena, o 3D sobe junto com o cartaz do Contato, por
-   cima da folha do Sobre e da retícula da passagem */
+/* com o megafone em cena, o 3D fica por cima de tudo do Contato: da folha
+   do Sobre, do cartaz e da faixa do Footer (pedido do PO, 2026-12-14). O
+   canvas não recebe clique, então os links por baixo seguem clicáveis */
 .persistent-canvas[data-ativo='true'] {
-  z-index: calc(var(--z-content) + 3);
+  z-index: calc(var(--z-content) + 4);
 }
 
 /* fora de cena o canvas para de renderizar e o último quadro não pode

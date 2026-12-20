@@ -90,15 +90,6 @@
   .contato {
     --resto: 0;
   }
-
-  /* a seta do botão não anda; só a cor muda */
-  .ct-cta-seta svg {
-    transition: none;
-  }
-
-  .ct-cta:hover svg {
-    translate: none;
-  }
 }
 
 /* ---------- As ondas do fundo ----------
@@ -183,60 +174,249 @@
 }
 
 .ct-cta {
-  display: inline-flex;
-  align-items: stretch;
-  gap: calc(2 * var(--u));
-  height: calc(32 * var(--u));
-  min-height: 44px;
+  /* a placa do grito (direção D, 2026-12-14): o balão torto e chanfrado,
+     sem canto redondo (a Leovox arredonda só a pill, o 3D e o mascote).
+     A placa estica com o texto; o traço não, que é non-scaling-stroke */
+  --sombra: calc(4.6 * var(--u));
+  --traco: max(3px, calc(2.4 * var(--u)));
+  position: relative;
+  display: inline-block;
   margin-top: calc(15 * var(--u));
+  /* o rodapé alto dá lugar ao rabo do balão; a direita, à seta */
+  padding: calc(10 * var(--u)) calc(34 * var(--u)) calc(23 * var(--u)) calc(19 * var(--u));
   color: var(--color-offwhite);
+  text-decoration: none;
+  isolation: isolate;
+  transition:
+    top 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    left 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.ct-cta-texto,
-.ct-cta-seta {
-  display: grid;
-  place-items: center;
-  background: var(--color-black);
-  border-radius: calc(3 * var(--u));
-  transition:
-    background-color var(--duration-micro) cubic-bezier(0.2, 1, 0.3, 1),
-    color var(--duration-micro) cubic-bezier(0.2, 1, 0.3, 1);
+.ct-cta-sombra,
+.ct-cta-placa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: -1;
+}
+
+.ct-cta-sombra {
+  fill: var(--color-black);
+  translate: var(--sombra) var(--sombra);
+  transition: translate 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ct-cta-placa {
+  fill: var(--color-black);
+  stroke: var(--color-offwhite);
+  stroke-width: var(--traco);
+  stroke-linejoin: miter;
+  /* o rabo é um ângulo agudo: a ponta não vira bisel */
+  stroke-miterlimit: 12;
 }
 
 .ct-cta-texto {
-  padding: 0 calc(18 * var(--u));
-  font-family: var(--font-body);
-  font-size: max(14px, calc(9.5 * var(--u)));
-  font-weight: 700;
+  position: relative;
+  display: block;
+  font-family: var(--font-display);
+  font-size: max(18px, calc(15 * var(--u)));
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
   white-space: nowrap;
+  rotate: -1.6deg;
 }
 
+/* a seta sai pela borda direita da placa, chapada em verde */
 .ct-cta-seta {
-  aspect-ratio: 1;
+  position: absolute;
+  right: calc(-10 * var(--u));
+  top: calc(13 * var(--u));
+  width: calc(28 * var(--u));
+  min-width: 30px;
+  overflow: visible;
+  fill: var(--color-green);
+  stroke: var(--color-black);
+  stroke-width: 5;
+  stroke-linejoin: miter;
+  transition: translate var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.ct-cta-seta svg {
-  width: 46%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  transition: translate var(--duration-micro) cubic-bezier(0.2, 1, 0.3, 1);
+/* os três riscos de som só aparecem quando o cursor chega */
+.ct-cta-som {
+  /* no canto de cima à direita, saindo em leque: longe do texto de cima */
+  position: absolute;
+  right: calc(-3 * var(--u));
+  bottom: calc(100% - 4 * var(--u));
+  width: calc(28 * var(--u));
+  rotate: 28deg;
+  overflow: visible;
+  fill: var(--color-black);
+  opacity: 0;
+  scale: 1 0.4;
+  transform-origin: 50% 100%;
+  transition:
+    opacity var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1),
+    scale var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.ct-cta:hover > span,
-.ct-cta:focus-visible > span {
-  background: var(--color-offwhite);
-  color: var(--color-black);
+/* o cursor levanta a placa da folha (a sombra cresce) e os riscos de som
+   aparecem; a placa não gira, pro texto manter o respiro e a leitura */
+.ct-cta:hover,
+.ct-cta:focus-visible {
+  top: calc(-0.4 * var(--sombra));
+  left: calc(-0.4 * var(--sombra));
 }
 
-.ct-cta:hover svg {
-  translate: 12% 0;
+.ct-cta:hover .ct-cta-sombra,
+.ct-cta:focus-visible .ct-cta-sombra {
+  translate: calc(1.4 * var(--sombra)) calc(1.4 * var(--sombra));
+}
+
+.ct-cta:hover .ct-cta-som,
+.ct-cta:focus-visible .ct-cta-som {
+  opacity: 1;
+  scale: 1;
+}
+
+.ct-cta:hover .ct-cta-seta,
+.ct-cta:focus-visible .ct-cta-seta {
+  translate: calc(4 * var(--u)) 0;
+}
+
+/* segurando, a placa encosta na folha */
+.ct-cta:active {
+  top: var(--sombra);
+  left: var(--sombra);
+}
+
+.ct-cta:active .ct-cta-sombra {
+  translate: 0 0;
+}
+
+/* o clique é um grito: a placa bate na folha, repica pra cima e assenta;
+   os riscos de som estouram no repique (is-grito, index.tsx) */
+.ct-cta.is-grito {
+  animation: ct-cta-grito 0.46s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.ct-cta.is-grito .ct-cta-sombra {
+  animation: ct-cta-grito-sombra 0.46s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.ct-cta.is-grito .ct-cta-som {
+  animation: ct-cta-grito-som 0.46s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes ct-cta-grito {
+  0% {
+    top: calc(-0.4 * var(--sombra));
+    left: calc(-0.4 * var(--sombra));
+  }
+
+  22% {
+    top: var(--sombra);
+    left: var(--sombra);
+  }
+
+  58% {
+    top: calc(-0.55 * var(--sombra));
+    left: calc(-0.55 * var(--sombra));
+  }
+
+  100% {
+    top: calc(-0.4 * var(--sombra));
+    left: calc(-0.4 * var(--sombra));
+  }
+}
+
+@keyframes ct-cta-grito-sombra {
+  0% {
+    translate: calc(1.4 * var(--sombra)) calc(1.4 * var(--sombra));
+  }
+
+  22% {
+    translate: 0 0;
+  }
+
+  58% {
+    translate: calc(1.55 * var(--sombra)) calc(1.55 * var(--sombra));
+  }
+
+  100% {
+    translate: calc(1.4 * var(--sombra)) calc(1.4 * var(--sombra));
+  }
+}
+
+@keyframes ct-cta-grito-som {
+  0%,
+  22% {
+    opacity: 0;
+    scale: 1 0.3;
+  }
+
+  58% {
+    opacity: 1;
+    scale: 1.25 1.35;
+  }
+
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
 }
 
 .ct-cta:focus-visible {
   outline: 3px solid var(--color-black);
-  outline-offset: 4px;
-  border-radius: calc(3 * var(--u));
+  /* além do alcance da sombra levantada (1,4 x 4,6u): o anel não se
+     funde com ela embaixo e à direita */
+  outline-offset: calc(10 * var(--u));
+}
+
+/* sem movimento: a placa não entorta e a seta não anda; os riscos de som
+   aparecem direto. Fica depois das regras do botão, pra vencer a cascata */
+@media (prefers-reduced-motion: reduce) {
+  .ct-cta,
+  .ct-cta-seta,
+  .ct-cta-som,
+  .ct-cta-sombra {
+    transition: none;
+  }
+
+  /* a placa não sobe nem repica: o hover só mostra os riscos de som e o
+     clique só encosta a placa na folha enquanto segura */
+  .ct-cta:hover,
+  .ct-cta:focus-visible {
+    top: 0;
+    left: 0;
+  }
+
+  .ct-cta:hover .ct-cta-sombra,
+  .ct-cta:focus-visible .ct-cta-sombra {
+    translate: var(--sombra) var(--sombra);
+  }
+
+  .ct-cta:active {
+    top: var(--sombra);
+    left: var(--sombra);
+  }
+
+  .ct-cta:active .ct-cta-sombra {
+    translate: 0 0;
+  }
+
+  .ct-cta.is-grito,
+  .ct-cta.is-grito .ct-cta-sombra,
+  .ct-cta.is-grito .ct-cta-som {
+    animation: none;
+  }
+
+  .ct-cta:hover .ct-cta-seta,
+  .ct-cta:focus-visible .ct-cta-seta {
+    translate: none;
+  }
 }
 
 /* ---------- A área da mão: o disco da boca do megafone ---------- */
@@ -276,10 +456,16 @@
 
 /* ---------- A chuva de stickers do grito ---------- */
 
+/* a chuva é irmã da frente, com a mesma caixa (a tela final), mas acima
+   do canvas do megafone (global.css): as figurinhas saem da boca e passam
+   na frente dele */
 .ct-chuva {
   position: absolute;
-  inset: 0;
+  inset: auto 0 0;
+  z-index: calc(var(--z-content) + 5);
+  height: 100vh;
   overflow: hidden;
+  pointer-events: none;
 }
 
 .ct-chuva img {

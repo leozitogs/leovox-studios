@@ -118,6 +118,13 @@ const RAIOS: ReadonlyArray<{ ponta: Ponto; tinta: Ponto[]; papel: Ponto[] }> = [
   },
 ]
 const BOCA: Ponto = [522, 138]
+// O ângulo da boca na tela na pose da arte: os raios foram desenhados pra ela.
+const ANGULO_DA_ARTE = Math.atan2(EIXO.y, EIXO.x)
+/** O quanto a boca olha pra câmera: de lado ou de costas, o grito fica dentro. */
+function abertura(z: number): number {
+  const t = Math.min(1, Math.max(0, (z - 0.12) / 0.34))
+  return t * t * (3 - 2 * t)
+}
 
 function forma(pontos: Ponto[], [ox, oy]: Ponto): ShapeGeometry {
   const s = new Shape()
@@ -213,6 +220,7 @@ export function Megafone() {
     reduzido: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     euler: new Euler(),
     boca: new Vector3(),
+    eixo: new Vector3(),
   })
 
   // compila os shaders antes da cena aparecer: o primeiro quadro não engasga
@@ -269,16 +277,30 @@ export function Megafone() {
 
     // a boca, depois do giro: os raios saem dela e a retícula anda com ela
     vivo.boca.copy(PIVO).negate().applyMatrix4(giro.matrixWorld)
+    // os raios moram dentro da corneta: saem na direção em que a boca aponta
+    // na tela e encolhem pra dentro dela quando o megafone vira de lado ou de
+    // costas (QA do PO, 2026-12-14: o grito vazava do objeto girado)
+    vivo.eixo.set(0, 0, 1).applyQuaternion(giro.quaternion)
+    const aberto = abertura(vivo.eixo.z)
+    const noPlano = Math.hypot(vivo.eixo.x, vivo.eixo.y)
+    let virada = Math.atan2(vivo.eixo.y, vivo.eixo.x) - ANGULO_DA_ARTE
+    virada = Math.atan2(Math.sin(virada), Math.cos(virada)) * Math.min(1, noPlano / 0.3)
+    const cos = Math.cos(virada)
+    const sin = Math.sin(virada)
     const fervura = vida === 0 ? 1 : Math.floor(agora / 170) % 3
     raios.forEach((raio, i) => {
       const [px, py] = RAIOS[i]!.ponta
+      const dx = (px - BOCA[0]) * u
+      const dy = -(py - BOCA[1]) * u
       raio.position.set(
-        vivo.boca.x + (px - BOCA[0]) * u,
-        vivo.boca.y - (py - BOCA[1]) * u,
+        vivo.boca.x + dx * cos - dy * sin,
+        vivo.boca.y + dx * sin + dy * cos,
         20 * escala,
       )
-      raio.scale.setScalar(u * golpe(t - i * 0.05) * (1 + (vida > 0 && fervura === i ? 0.012 : 0)))
-      raio.rotation.z = (fervura - 1) * (i === 0 ? 0.006 : -0.008)
+      const forca = golpe(t - i * 0.05) * aberto
+      raio.visible = forca > 0.001
+      raio.scale.setScalar(u * forca * (1 + (vida > 0 && fervura === i ? 0.012 : 0)))
+      raio.rotation.z = virada + (fervura - 1) * (i === 0 ? 0.006 : -0.008)
     })
 
     const ppp = render.getPixelRatio()
