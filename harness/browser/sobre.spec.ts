@@ -76,7 +76,9 @@ test('cada tira se revela e a mão circula o take, e desfaz na volta', async ({ 
   await expect(primeira).not.toHaveClass(/is-circulada/, { timeout: 4000 })
 })
 
-test('a folha de contato é uma lista em ordem, com as nove artes reais', async ({ app }) => {
+test('a folha de contato é uma lista em ordem, com seis artes e três fotogramas provisórios', async ({
+  app,
+}) => {
   await expect(app.locator('ol.sv-tiras > li')).toHaveCount(3)
   const anos = await app.locator('.sv-tira').evaluateAll((els) => els.map((e) => e.dataset.ano))
   expect(anos).toEqual(['2020', '2023', '2025'])
