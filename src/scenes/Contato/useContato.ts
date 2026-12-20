@@ -13,6 +13,7 @@ import { gsap, ScrollTrigger } from '../../lib/gsap'
 import { ANCORA, mao, mudarMegafone, quandoPronto } from '../../lib/megafone'
 import { irPara, pedirQuadroLivre, registrarDestino } from '../../lib/navegar'
 import { INICIO, passagem } from './passagem'
+import { criarSomDoGrito } from './somDoGrito'
 
 export const STICKERS = [
   'paz',
@@ -43,7 +44,8 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
     const onda = section?.querySelector<HTMLElement>('.ct-onda-grito')
     if (!section || !botao || !sentinela || !onda) return
 
-    const audio = section.querySelector<HTMLAudioElement>('.ct-audio')
+    const som = criarSomDoGrito()
+    let gritos = 0
 
     // a preferência pode mudar com a página aberta: vale a de agora
     const calma = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -270,9 +272,11 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
         return
       }
       gritar()
-      if (audio) {
-        audio.currentTime = 0
-        void audio.play().catch(() => {})
+      // o contador e a duração ficam no botão pro harness conferir o som
+      if (som.tocar()) {
+        gritos += 1
+        botao.dataset.gritos = String(gritos)
+        botao.dataset.somS = (som.duracao() ?? 0).toFixed(2)
       }
     }
 
@@ -318,7 +322,7 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
       botao.removeEventListener('pointercancel', onUp)
       botao.removeEventListener('lostpointercapture', onUp)
       botao.removeEventListener('click', onClick)
-      audio?.pause()
+      som.desligar()
       soltar()
       chuva.forEach((tl) => tl.kill())
       gsap.killTweensOf(onda)

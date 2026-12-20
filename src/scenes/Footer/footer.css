@@ -16,7 +16,7 @@
 
 .rodape a {
   position: relative;
-  transition: color var(--duration-micro) ease;
+  transition: color var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .rodape a:hover {
@@ -64,23 +64,103 @@
   color: rgb(251 251 251 / 72%);
 }
 
+/* a placa de volta ao topo: brutalista como a placa do grito (decisão 115),
+   chapa verde, texto preto em Anton e sombra dura de papel */
 .rodape .rd-topo {
+  --sombra: calc(3.6 * var(--u));
   position: absolute;
   left: calc(440 * var(--u));
   top: 50%;
+  isolation: isolate;
   display: flex;
   align-items: center;
-  gap: 0.5em;
-  font-weight: 600;
+  gap: calc(6 * var(--u));
+  padding: calc(7 * var(--u)) calc(14 * var(--u)) calc(7 * var(--u)) calc(12 * var(--u));
+  color: var(--color-black);
+  font-family: var(--font-display);
+  font-size: max(15px, calc(10 * var(--u)));
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
   white-space: nowrap;
   translate: 0 -50%;
+  transition:
+    top 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    left 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.rd-topo svg {
-  width: 1.3em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
+/* a placa não muda de cor no hover: quem fala é o movimento */
+.rodape .rd-topo:hover {
+  color: var(--color-black);
+}
+
+.rd-topo-sombra,
+.rd-topo-placa {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rd-topo-sombra {
+  fill: var(--color-offwhite);
+  translate: var(--sombra) var(--sombra);
+  transition: translate 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rd-topo-placa {
+  fill: var(--color-green);
+  stroke: var(--color-black);
+  stroke-width: 2px;
+  stroke-linejoin: miter;
+}
+
+.rd-topo-seta {
+  width: calc(9 * var(--u));
+  min-width: 12px;
+  fill: var(--color-black);
+  transition: translate 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* o cursor levanta a placa da faixa e a seta aponta mais pra cima */
+.rodape .rd-topo:hover,
+.rodape .rd-topo:focus-visible {
+  top: calc(50% - 0.4 * var(--sombra));
+  left: calc(440 * var(--u) - 0.4 * var(--sombra));
+}
+
+.rd-topo:hover .rd-topo-sombra,
+.rd-topo:focus-visible .rd-topo-sombra {
+  translate: calc(1.4 * var(--sombra)) calc(1.4 * var(--sombra));
+}
+
+.rd-topo:hover .rd-topo-seta,
+.rd-topo:focus-visible .rd-topo-seta {
+  translate: 0 calc(-2 * var(--u));
+}
+
+/* segurando, a placa encosta na sombra */
+.rodape .rd-topo:active {
+  top: calc(50% + var(--sombra));
+  left: calc(440 * var(--u) + var(--sombra));
+}
+
+.rd-topo:active .rd-topo-sombra {
+  translate: 0 0;
+}
+
+.rodape .rd-topo:focus-visible {
+  outline: 3px solid var(--color-offwhite);
+  /* além do alcance da sombra levantada (1,4 x 3,6u) */
+  outline-offset: calc(8 * var(--u));
+}
+
+/* sem a área de toque extra: a placa já é o alvo */
+.rodape .rd-topo::after {
+  content: none;
 }
 
 @media (max-aspect-ratio: 1/1) {
@@ -106,8 +186,45 @@
     gap: 0.2em;
   }
 
-  .rodape .rd-topo {
+  .rodape .rd-topo,
+  .rodape .rd-topo:hover,
+  .rodape .rd-topo:focus-visible {
     left: calc(130 * var(--u));
     top: calc(34 * var(--u));
+  }
+}
+
+/* sem movimento: a placa não sobe nem afunda e a seta fica parada */
+@media (prefers-reduced-motion: reduce) {
+  .rodape .rd-topo,
+  .rd-topo-sombra,
+  .rd-topo-seta {
+    transition: none;
+  }
+
+  .rodape .rd-topo:hover,
+  .rodape .rd-topo:focus-visible {
+    top: 50%;
+    left: calc(440 * var(--u));
+  }
+
+  /* o clique ainda encosta a placa na sombra, sem deslizar */
+  .rodape .rd-topo:active {
+    top: calc(50% + var(--sombra));
+    left: calc(440 * var(--u) + var(--sombra));
+  }
+
+  .rd-topo:active .rd-topo-sombra {
+    translate: 0 0;
+  }
+
+  .rd-topo:hover .rd-topo-sombra,
+  .rd-topo:focus-visible .rd-topo-sombra {
+    translate: var(--sombra) var(--sombra);
+  }
+
+  .rd-topo:hover .rd-topo-seta,
+  .rd-topo:focus-visible .rd-topo-seta {
+    translate: none;
   }
 }

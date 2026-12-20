@@ -50,27 +50,33 @@ function Fita({ tipo, termos }: { tipo: 'negativo' | 'set'; termos: readonly str
 function TiraDeContato({ tira }: { tira: Tira }) {
   const lado = tira.escolhido === 2 ? 'esq' : 'dir'
   const primeiro = Number(/(\d+)A/.exec(tira.codigo)?.[1] ?? 0)
+  // a impressão da borda do filme: a marca da película e o ano
+  const borda = tira.codigo.split(' · ').slice(0, 2).join(' · ')
   return (
     <li className="sv-tira" data-ano={tira.ano}>
-      <span className="sv-tira-cod" aria-hidden="true">
-        {tira.codigo}
+      <span className="sv-tira-ano" aria-hidden="true">
+        {tira.ano}
       </span>
       <p className="sv-prova-texto">
         <strong>{tira.ano}.</strong> {tira.prova}
       </p>
       <div className="sv-negativo">
+        <span className="sv-borda" aria-hidden="true">
+          <span>{borda}</span>
+          <span>{borda}</span>
+        </span>
         {tira.fotogramas.map((f, i) => {
           const escolhido = i === tira.escolhido
           return (
             <figure
               key={'src' in f ? f.src : f.recorte}
-              className={`sv-take${escolhido ? ' is-escolhido' : ''}`}
               data-placeholder={'recorte' in f ? true : undefined}
+              className={`sv-take sv-take--${i}${escolhido ? ' is-escolhido' : ''}`}
             >
               <div className="sv-quadro">
                 {'src' in f ? (
                   <img
-                    className="sv-arte"
+                    className="sv-foto"
                     src={f.src}
                     alt={f.alt}
                     width={f.width}
@@ -87,11 +93,13 @@ function TiraDeContato({ tira }: { tira: Tira }) {
                   />
                 )}
                 <div className="sv-papel-foto" aria-hidden="true" />
-                <span className="sv-quadro-num" aria-hidden="true">
-                  {String(primeiro + i).padStart(2, '0')}
-                  {i === 0 ? 'A' : ''}
-                </span>
               </div>
+              {/* o número do quadro fica na borda de baixo do filme */}
+              <span className="sv-quadro-num" aria-hidden="true">
+                {String(primeiro + i).padStart(2, '0')}
+                {i === 0 ? 'A' : ''}
+                {i < 2 ? ' ▸' : ''}
+              </span>
               {escolhido ? (
                 <>
                   <svg
@@ -117,9 +125,6 @@ function TiraDeContato({ tira }: { tira: Tira }) {
           )
         })}
       </div>
-      <span className="sv-tira-ano" aria-hidden="true">
-        {tira.ano}
-      </span>
     </li>
   )
 }
@@ -155,30 +160,30 @@ export function Sobre() {
             foi feita.
           </h2>
         </div>
+        {/* o texto da abertura diz o que aconteceu, em ordem, e aponta a folha
+            (PO, 2026-12-14: o texto anterior soava genérico) */}
         <p className="sv-abre-texto">
-          A trajetória como prova, não como biografia. Cada take que entra precisa provar o mesmo:
-          criativo e técnico ao mesmo tempo. A mão que assina o começo do filme circula o take que
-          vale.
+          Em 2020 eram camisas e identidades feitas como freelancer. Em 2023 veio o código,
+          aprendido sozinho. Em 2025 tudo isso virou estúdio. A folha abaixo guarda um take de cada
+          fase.
         </p>
       </header>
 
       <div className="sv-folha">
         <div className="sv-folha-cab" aria-hidden="true">
-          <span>Folha de contato · Leovox 400</span>
-          <span>
-            {TIRAS.length} tiras · {TIRAS.length * 3} takes
-          </span>
+          Folha de contato · Leovox 400
         </div>
-        <ol className="sv-tiras">
+        <ol className="sv-tiras" role="list">
           {TIRAS.map((t) => (
             <TiraDeContato key={t.ano} tira={t} />
           ))}
         </ol>
-        <p className="sv-ph-legenda">Alguns fotogramas ainda são provisórios</p>
       </div>
 
       <div className="sv-tese">
         <div className="sv-tese-texto">
+          {/* o kicker na letra dos atos do Manifesto (PO, 2026-12-14) */}
+          <p className="sv-tese-kicker">Fundador da Leovox</p>
           <h3 className="sv-tese-frase">
             Designer que
             <br />
@@ -238,16 +243,21 @@ export function Sobre() {
           <span id="sv-tv-uso" className="sv-so-leitor">
             Enter ou espaço troca entre retícula e cor. As setas giram a TV.
           </span>
-          <figcaption className="sv-ficha">
-            <span>Fundador · file 01/02</span>
-            <span>Recife, BR</span>
-          </figcaption>
         </figure>
       </div>
 
       <div className="sv-varal">
         <p className="sv-rot" id="sv-elenco-rot">
           <b>Elenco</b> · as provas secando
+        </p>
+        {/* o convite pro clique, à mão, na voz do set (PO, 2026-12-14) */}
+        <p className="sv-convite">
+          clica num card,
+          <br />
+          ele vira. ninguém morde
+          <svg className="sv-convite-seta" viewBox="0 0 90 70" aria-hidden="true">
+            <path d="M84 10 C 52 4, 22 14, 14 58 M 5 46 L 14 59 L 24 47" />
+          </svg>
         </p>
         <svg className="sv-fio" preserveAspectRatio="none" viewBox="0 0 100 20" aria-hidden="true">
           <path className="sv-fio-linha" d="M0 2 Q 50 12 100 2" />

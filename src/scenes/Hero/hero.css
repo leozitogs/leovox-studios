@@ -11,6 +11,7 @@
   position: relative;
   z-index: var(--z-content);
   height: 100vh;
+  overflow: clip;
   background: var(--color-black);
 }
 
@@ -34,9 +35,14 @@
   pointer-events: none;
 }
 
-/* A margem impressa e a fita ficam fora do recorte da imagem. */
+/* A margem impressa e a fita ficam fora do recorte da imagem. A margem
+   tem largura fixa: animar a variável a cada quadro refazia o recorte, a
+   borda de papel e a sombra da tela inteira, e o encolhimento travava
+   (2,2 s de GPU contra 0,06 s com ela fixa, medido em 2026-12-14). No
+   começo a foto fica um pouco maior que a tela (useHeroScroll), e a borda
+   rasgada fica fora do quadro até a foto recuar. */
 .hero-photo {
-  --photo-edge: 0px;
+  --photo-edge: 13px;
   --photo-cut: calc(var(--photo-edge) * 0.55);
   position: absolute;
   inset: 0;
@@ -214,6 +220,15 @@
   position: absolute;
   inset: 0;
   background: url('/background/bg-predios.webp') center / cover no-repeat;
+}
+
+/* os três fundos sobem e crescem juntos na queda da frase (useHeroScroll):
+   em camada própria o navegador só move a imagem, sem redesenhar as fotos
+   de 2560px e o multiplicar dos prédios a cada quadro */
+.hero-bg,
+.hero-contorno,
+.hero-predios {
+  will-change: transform;
 }
 
 /* o contorno irregular dos prédios: só a faixa é verde, a foto continua
@@ -396,45 +411,57 @@
 
 /* ---------- Globo hub ---------- */
 
+/* a porta pros projetos: o globo em retícula com a palavra em arco por
+   cima (GlobeHub.tsx). A palavra fica sempre à vista: é ela que diz que o
+   globo leva a algum lugar */
 .globe-hub {
   position: absolute;
   right: 3vw;
-  bottom: 6vh;
-  width: clamp(72px, 6.5vw, 110px);
-  padding: 0;
+  bottom: 5vh;
+  display: block;
+  width: clamp(88px, 7.6vw, 136px);
+  color: var(--color-offwhite);
+  text-decoration: none;
 }
 
-.globe-hub img {
+.globe-svg {
+  display: block;
   width: 100%;
-  transition: transform var(--duration-micro) ease;
+  height: auto;
+  overflow: visible;
+}
+
+.globe-img {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .globe-label {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 0.5rem);
-  transform: translate(-50%, 8px);
-  font-family: var(--font-numeric);
-  font-size: var(--text-lg);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-offwhite);
-  opacity: 0;
-  transition:
-    opacity var(--duration-micro) ease,
-    transform var(--duration-micro) ease;
-  pointer-events: none;
+  fill: currentColor;
+  font-family: var(--font-hand);
+  font-size: 250px;
+  letter-spacing: 0.04em;
+  /* o arco sobe junto com o globo no hover, sem desgrudar dele */
+  transform-box: view-box;
+  transform-origin: 50% 60%;
+  transition: transform var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.globe-hub:hover .globe-img,
+.globe-hub:focus-visible .globe-img {
+  transform: scale(1.06);
 }
 
 .globe-hub:hover .globe-label,
 .globe-hub:focus-visible .globe-label {
-  opacity: 1;
-  transform: translate(-50%, 0);
+  transform: scale(1.06);
 }
 
-.globe-hub:hover img,
-.globe-hub:focus-visible img {
-  transform: scale(1.06);
+.globe-hub:focus-visible {
+  outline: 2px solid var(--color-offwhite);
+  outline-offset: 6px;
+  border-radius: 8px;
 }
 
 /* ---------- Mascote estático (entra no crossfade do beat 3) ---------- */
@@ -580,8 +607,20 @@
     animation: none;
   }
 
+  /* o globo não cresce no hover: o foco e o cursor já dizem que é link */
+  .globe-img,
+  .globe-label {
+    transition: none;
+  }
+
+  .globe-hub:hover .globe-img,
+  .globe-hub:focus-visible .globe-img,
+  .globe-hub:hover .globe-label,
+  .globe-hub:focus-visible .globe-label {
+    transform: none;
+  }
+
   .hero-photo {
-    --photo-edge: 13px;
     transform: rotate(-1.1deg) scale(0.81);
   }
 

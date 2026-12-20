@@ -179,42 +179,70 @@
 }
 
 .sv-abre-texto {
+  max-width: 34ch;
   padding-bottom: 1.4vh;
   font-family: var(--font-body);
-  font-size: 1.05rem;
+  font-size: 1.15rem;
+  font-weight: 500;
   line-height: 1.55;
-  color: #333;
+  color: var(--color-black);
 }
 
-/* ---------- A folha de contato ---------- */
+/* ---------- A folha de contato ----------
+   Uma folha de contato de verdade: o papel, e em cada linha o ano à
+   esquerda e a tira de negativo com a impressão da borda em cima, as
+   perfurações e os números dos quadros embaixo. Acima de cada tira fica
+   o espaço da mão: a anotação em Schoolbell preto e a seta verde, que
+   nunca batem no cabeçalho nem na tira de cima. */
 
 .sv-folha {
-  width: min(1000px, 76vw);
+  width: min(1180px, 82vw);
   margin: 16vh auto 0;
-  padding: 34px 26px 26px;
+  padding: 40px 44px 44px;
   background: var(--sv-papel);
+  /* largada torta na mesa: a sombra curta assenta o papel, a longa o
+     descola do fundo claro (PO, 2026-12-15) */
+  rotate: -1.6deg;
+  isolation: isolate;
   box-shadow:
-    0 1px 0 #d8d5cc,
-    0 26px 60px rgba(0, 0, 0, 0.14);
+    0 2px 5px rgba(0, 0, 0, 0.28),
+    0 18px 34px rgba(0, 0, 0, 0.24),
+    0 54px 100px rgba(0, 0, 0, 0.36);
 }
 
-.sv-folha-cab,
-.sv-ph-legenda {
-  display: flex;
-  justify-content: space-between;
+/* a retícula suave do papel: entra por duas quinas opostas e some antes
+   do cabeçalho; fica atrás de tudo que está na folha */
+.sv-folha::before,
+.sv-folha::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: min(640px, 62%);
+  aspect-ratio: 1;
+  background: url('/textures/reticula-canto.svg') 0 0 / 100% no-repeat;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.sv-folha::before {
+  top: 0;
+  right: 0;
+}
+
+.sv-folha::after {
+  bottom: 0;
+  left: 0;
+  rotate: 180deg;
+}
+
+.sv-folha-cab {
+  padding-bottom: 14px;
+  border-bottom: 1px solid #cfccc3;
   font-family: var(--font-numeric);
   font-size: 0.9rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--sv-cinza);
-}
-
-.sv-folha-cab {
-  margin-bottom: 30px;
-}
-
-.sv-ph-legenda {
-  margin-top: 26px;
 }
 
 .sv-tiras {
@@ -223,34 +251,25 @@
   margin: 0;
 }
 
+/* cada linha: o ano numa coluna, a tira na outra; o respiro de cima é
+   da anotação à mão */
 .sv-tira {
   --revela: 1;
   position: relative;
-  margin-bottom: 78px;
-}
-
-.sv-tira:last-child {
-  margin-bottom: 0;
-}
-
-.sv-tira-cod {
-  position: absolute;
-  top: -21px;
-  left: 0;
-  font-family: var(--font-numeric);
-  font-size: 0.9rem;
-  letter-spacing: 0.18em;
-  color: var(--sv-cinza);
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  column-gap: 22px;
+  align-items: start;
+  padding-top: 92px;
 }
 
 .sv-tira-ano {
-  position: absolute;
-  right: -78px;
-  top: 50%;
+  padding-top: 40px;
   font-family: var(--font-numeric);
-  font-size: 1.9rem;
-  letter-spacing: 0.2em;
-  transform: translateY(-50%) rotate(90deg);
+  font-size: 2.6rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--color-black);
 }
 
 /* o texto da prova é do leitor de tela: na tela, a prova é a foto */
@@ -265,13 +284,15 @@
 
 .sv-negativo {
   position: relative;
+  grid-column: 2;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  padding: 26px 12px;
+  padding: 44px 12px 46px;
   background: var(--color-gray-dark);
 }
 
+/* as perfurações, em cima e embaixo dos quadros */
 .sv-negativo::before,
 .sv-negativo::after {
   content: '';
@@ -289,11 +310,26 @@
 }
 
 .sv-negativo::before {
-  top: 8px;
+  top: 26px;
 }
 
 .sv-negativo::after {
-  bottom: 8px;
+  bottom: 28px;
+}
+
+/* a impressão da borda do filme, acima das perfurações */
+.sv-borda {
+  position: absolute;
+  inset: 7px 14px auto;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-numeric);
+  font-size: 0.78rem;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(251 251 251 / 62%);
+  pointer-events: none;
 }
 
 .sv-take {
@@ -303,26 +339,43 @@
 
 .sv-quadro {
   position: relative;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 1;
   overflow: hidden;
   background: var(--sv-papel);
 }
 
-/* placeholder: um recorte do fundo do hero, que já é halftone */
+/* as artes ficam em preto e branco, como a TV e os cards do varal; a cor
+   chega no take que a mão circula, e nos outros com o cursor em cima */
 .sv-foto {
-  position: absolute;
-  inset: 0;
-  background: url('/background/bg-predios.webp') 0 0 / 420% auto no-repeat;
-  filter: grayscale(1) contrast(1.05);
-}
-
-.sv-arte {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: var(--color-gray-dark);
+  background-color: var(--color-gray-dark);
+  filter: grayscale(1) contrast(1.05);
+  transition: filter 0.35s ease-out;
+}
+
+.sv-take[data-placeholder] .sv-foto {
+  background-image: url('/background/bg-predios.webp');
+  background-size: 420% auto;
+  background-repeat: no-repeat;
+}
+
+.sv-foto[src$='2023-saikai-banner.webp'] {
+  filter: none;
+}
+
+.sv-tira.is-circulada .is-escolhido .sv-foto {
+  filter: none;
+  transition: filter 0.6s ease-out 0.5s;
+}
+
+@media (hover: hover) {
+  .sv-quadro:hover .sv-foto {
+    filter: none;
+  }
 }
 
 /* a revelação: o papel fotográfico branco some e a foto aparece,
@@ -336,22 +389,28 @@
 
 .sv-quadro-num {
   position: absolute;
-  left: 6px;
-  bottom: 4px;
+  left: 2px;
+  top: calc(100% + 26px);
   font-family: var(--font-numeric);
   font-size: 0.78rem;
+  line-height: 1;
   letter-spacing: 0.14em;
-  color: #f4f2ec;
-  mix-blend-mode: difference;
+  color: rgb(251 251 251 / 62%);
+}
+
+/* o take escolhido fica por cima dos vizinhos: o círculo passa sobre os
+   quadros do lado, como a cera na folha */
+.sv-take.is-escolhido {
+  z-index: 2;
 }
 
 /* a mão: o círculo e a seta são traços de pathLength 1 que se escrevem
    quando a tira assenta (gesto em tempo real, com histerese) */
 .sv-circulo {
   position: absolute;
-  inset: -16% -14%;
-  width: 128%;
-  height: 132%;
+  inset: -9% -11%;
+  width: 122%;
+  height: 118%;
   overflow: visible;
   pointer-events: none;
 }
@@ -382,25 +441,24 @@
 
 .sv-nota {
   position: absolute;
-  top: -72px;
+  bottom: calc(100% + 30px);
   display: flex;
-  align-items: flex-start;
-  gap: 0.2em;
-  font-family: var(--font-numeric);
-  font-size: 1.4rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  align-items: flex-end;
+  gap: 0.3em;
+  font-family: var(--font-hand);
+  font-size: 1.7rem;
+  line-height: 1;
   white-space: nowrap;
-  color: var(--color-green);
+  color: var(--color-black);
   pointer-events: none;
 }
 
 .sv-nota--dir {
-  left: 88%;
+  left: 72%;
 }
 
 .sv-nota--esq {
-  right: 88%;
+  right: 72%;
   flex-direction: row-reverse;
 }
 
@@ -410,9 +468,9 @@
 
 .sv-seta {
   flex: 0 0 auto;
-  width: 84px;
-  height: 56px;
-  margin-top: 6px;
+  width: 74px;
+  height: 50px;
+  margin-bottom: -26px;
   overflow: visible;
 }
 
@@ -422,11 +480,13 @@
 }
 
 .sv-nota span {
+  padding-bottom: 0.55em;
+  rotate: -3deg;
   opacity: 0;
   transform: translateY(8px);
   transition:
-    opacity 0.2s,
-    transform 0.2s;
+    opacity 0.2s ease-in,
+    transform 0.2s ease-in;
 }
 
 .sv-tira.is-circulada .sv-seta path {
@@ -454,6 +514,15 @@
   gap: 2vw;
   min-height: 92vh;
   margin-top: 22vh;
+}
+
+.sv-tese-kicker {
+  margin-bottom: 1.1rem;
+  font-family: var(--font-numeric);
+  font-size: 1.1rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-gray-dark);
 }
 
 .sv-tese-frase {
@@ -601,9 +670,19 @@
   border: 0;
   background: none;
   aspect-ratio: 1.18;
-  cursor: grab;
+  cursor: default;
   touch-action: pan-y;
   user-select: none;
+}
+
+/* o canvas diz onde o cursor está (Tv.tsx): no vidro o clique troca a cor,
+   no gabinete a mão gira a TV */
+.sv-tv[data-mira='tela'] {
+  cursor: pointer;
+}
+
+.sv-tv[data-mira='gabinete'] {
+  cursor: grab;
 }
 
 .sv-tv.is-pega {
@@ -621,7 +700,12 @@
    provas e as setas no lugar, sem deslizar nem riscar */
 @media (prefers-reduced-motion: reduce) {
   .sv-setas li,
-  .sv-setas path {
+  .sv-setas path,
+  .sv-foto,
+  .sv-circulo path,
+  .sv-seta path,
+  .sv-nota span,
+  .sv-sublinha path {
     transition: none !important;
   }
 }
@@ -644,19 +728,6 @@
   pointer-events: none;
 }
 
-.sv-ficha {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  margin-top: 6px;
-  padding: 0 6% 0 12%;
-  font-family: var(--font-numeric);
-  font-size: 1rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--sv-cinza);
-}
-
 /* ---------- O varal do elenco ----------
    As provas são miniaturas dos porta-cards, cada uma pendurada no fio pela
    sua corda: a física da tira (folhaFisica, material próprio) balança com
@@ -666,6 +737,34 @@
 .sv-varal {
   height: 64vh;
   margin-top: 16vh;
+}
+
+/* o convite pro clique: anotação à mão no canto do varal, torta, com a
+   seta riscada apontando pras provas */
+.sv-convite {
+  position: absolute;
+  right: 1vw;
+  top: -3.2vh;
+  font-family: var(--font-hand);
+  font-size: clamp(1.15rem, 1.5vw, 1.7rem);
+  line-height: 1.15;
+  text-align: right;
+  color: var(--color-black);
+  rotate: 4deg;
+  pointer-events: none;
+}
+
+.sv-convite-seta {
+  /* sai do começo da frase, de lado, e desce pro varal */
+  position: absolute;
+  left: -3.3em;
+  top: 0.25em;
+  width: 3.2em;
+  fill: none;
+  stroke: var(--color-green);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .sv-fio {
@@ -864,9 +963,54 @@
 
   .sv-folha {
     width: 100%;
+    rotate: -1deg;
+  }
+
+  /* no celular o ano sobe pra cima da tira, ao lado da anotação */
+  .sv-tira {
+    grid-template-columns: 1fr;
+    padding-top: 84px;
   }
 
   .sv-tira-ano {
+    position: absolute;
+    left: 0;
+    top: 30px;
+    padding: 0;
+    font-size: 1.6rem;
+  }
+
+  .sv-negativo {
+    grid-column: 1;
+  }
+
+  /* a anotação cabe na largura da tira: no take da ponta ela se apoia na
+     borda, no do meio a seta encurta e cai no próprio quadro */
+  .sv-nota {
+    font-size: 1.3rem;
+  }
+
+  .sv-take--0 .sv-nota {
+    left: 0;
+    right: auto;
+  }
+
+  .sv-take--1 .sv-nota {
+    left: 14%;
+    right: auto;
+  }
+
+  .sv-take--1 .sv-seta {
+    width: 46px;
+    height: 40px;
+  }
+
+  .sv-take--2 .sv-nota {
+    left: auto;
+    right: 0;
+  }
+
+  .sv-borda span + span {
     display: none;
   }
 

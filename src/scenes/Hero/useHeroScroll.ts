@@ -248,6 +248,14 @@ export function useHeroScroll(
       return () => window.removeEventListener('resize', onTamanho)
     }
 
+    // A borda rasgada da foto tem largura fixa (hero.css). Enquanto a foto
+    // ocupa a tela, ela fica um pouco maior que o quadro, o bastante para
+    // os dentes do rasgo (até 7,2px) e a margem de papel ficarem fora da
+    // vista. A folga vai no próprio scale do GSAP: a propriedade scale do
+    // CSS seria absorvida pelo GSAP no primeiro tween (ele a zera).
+    const folgaDaFoto = () => 1 + 18 / Math.min(window.innerWidth, window.innerHeight)
+    gsap.set(photo, { scale: folgaDaFoto() })
+
     let soltarPill = () => {}
 
     const ctx = gsap.context(() => {
@@ -373,9 +381,19 @@ export function useHeroScroll(
       let pillAcc = 0
       let pillLastY = 0
 
-      // o cursor no topo da tela ou o foco dentro da pill seguram ela:
+      // o cursor sobre a faixa da pill ou o foco dentro dela seguram a pill:
       // a inércia do scroll não esconde o menu que está sendo usado
       let cursorNoTopo = false
+      // a pill só volta pelo cursor quando ele PARA sobre o lugar dela: a
+      // faixa do topo na largura da pill, por um instante. Passar pelo topo
+      // a caminho da aba do navegador não chama o menu (QA de 2026-12-14:
+      // qualquer cursor acima de 96px fazia a pill descer)
+      let esperaCursor = 0
+      const naFaixaDaPill = (ev: PointerEvent) => {
+        if (!navPill || ev.clientY > 40) return false
+        const r = navPill.getBoundingClientRect()
+        return ev.clientX >= r.left - 24 && ev.clientX <= r.right + 24
+      }
       const segurando = () => cursorNoTopo || (navPill?.contains(document.activeElement) ?? false)
 
       // O some-e-volta usa yPercent, propriedade só dele: o nascimento
@@ -409,11 +427,28 @@ export function useHeroScroll(
         if (quadroLivre && pastHero) hidePill()
       }
       const onPointer = (ev: PointerEvent) => {
-        cursorNoTopo = ev.clientY <= 96
+        // com a pill à vista, a faixa dela é a área inteira dela; escondida,
+        // só a beira de cima da tela, onde ela mora
+        const r = navPill?.getBoundingClientRect()
+        cursorNoTopo = pillHidden
+          ? naFaixaDaPill(ev)
+          : !!r &&
+            ev.clientY <= r.bottom + 12 &&
+            ev.clientX >= r.left - 24 &&
+            ev.clientX <= r.right + 24
         if (quadroLivre && pastHero && !cursorNoTopo) hidePill()
-        if (!pastHero || !pillHidden || !cursorNoTopo) return
-        pillAcc = 0
-        showPill()
+        if (!pastHero || !pillHidden || !cursorNoTopo) {
+          window.clearTimeout(esperaCursor)
+          esperaCursor = 0
+          return
+        }
+        if (esperaCursor) return
+        esperaCursor = window.setTimeout(() => {
+          esperaCursor = 0
+          if (!cursorNoTopo || !pillHidden) return
+          pillAcc = 0
+          showPill()
+        }, 280)
       }
       const onFoco = () => {
         pillAcc = 0
@@ -441,6 +476,7 @@ export function useHeroScroll(
       window.addEventListener(NAVEGOU_EVENT, onNavegou)
       window.addEventListener(QUADRO_LIVRE_EVENT, onQuadroLivre)
       soltarPill = () => {
+        window.clearTimeout(esperaCursor)
         window.removeEventListener('pointermove', onPointer)
         navPill?.removeEventListener('focusin', onFoco)
         window.removeEventListener(NAVEGOU_EVENT, onNavegou)
@@ -608,11 +644,12 @@ export function useHeroScroll(
       // ---------- Beat 3 (6.6 a 10): a foto recua e as fitas assentam ----------
       tl.fromTo(
         photo,
-        { scale: 1, rotation: 0, '--photo-edge': '0px' },
+        // a folga do começo sai da tela junto com o recuo, até o
+        // enquadramento final de 0.81 (refeita a cada resize)
+        { scale: () => folgaDaFoto(), rotation: 0 },
         {
           scale: 0.81,
           rotation: -1.1,
-          '--photo-edge': '13px',
           duration: 3.4,
           ease: 'power2.inOut',
           immediateRender: false,

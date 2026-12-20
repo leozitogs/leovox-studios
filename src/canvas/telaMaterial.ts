@@ -1,7 +1,9 @@
 // A tela da TV do retrato: a foto do fundador em retícula preta sobre o
 // branco, como serigrafia. Um toque solta uma onda de dentro do vidro, do
 // ponto tocado pra fora, e o que ela cobre vira a foto em cor; o toque
-// seguinte devolve a retícula do mesmo jeito.
+// seguinte devolve a retícula do mesmo jeito. Antes do toque, o cursor
+// sobre o vidro abre uma lente que mostra o outro estado embaixo dele: o
+// convite pro clique (QA de 2026-12-14: o toque não era intuitivo).
 //
 // Tudo em unidades do modelo (a tela mede TELA_W x TELA_H, como em
 // scripts/blender/tv.py), então a onda é redonda e os cantos batem com a
@@ -30,6 +32,8 @@ const fragment = /* glsl */ `
   uniform float uRaio;    // a frente da onda; 0 é sem onda
   uniform float uForca;   // 1 no começo da onda, 0 no fim
   uniform float uBase;    // 0 retícula, 1 cor: o que está fora da onda
+  uniform vec2 uMira;     // o cursor sobre o vidro, em unidades do modelo
+  uniform float uMiraR;   // o raio da lente; 0 é sem lente
   uniform vec3 uPapel;
   uniform vec3 uTinta;
   varying vec2 vUv;
@@ -76,9 +80,18 @@ const fragment = /* glsl */ `
     float ponto = 1.0 - smoothstep(-aa, aa, d);
     vec3 reticula = mix(uPapel, uTinta, ponto);
 
+    // ---------- a lente do cursor ----------
+    float dm = length(p - uMira) - uMiraR;
+    float aam = fwidth(dm);
+    float lente = uMiraR > 0.001 ? 1.0 - smoothstep(-aam, aam, dm) : 0.0;
+
     // ---------- a mistura ----------
-    float cor = mix(uBase, 1.0 - uBase, dentro);
+    float cor = mix(uBase, 1.0 - uBase, max(dentro, lente));
     vec3 c = mix(reticula, texture2D(uFoto, uv).rgb, cor);
+
+    // a lente tem a borda de tinta, como um recorte de papel
+    float aro = 1.0 - smoothstep(0.0, 0.016 + aam, abs(dm));
+    c = mix(c, uTinta, aro * step(0.001, uMiraR));
 
     // a frente da onda é um fio de tinta, que some junto com a força
     float fio = 1.0 - smoothstep(0.0, 0.014 + fwidth(dist), abs(atras));
@@ -98,6 +111,8 @@ export const onda = {
   uRaio: { value: 0 },
   uForca: { value: 0 },
   uBase: { value: 0 },
+  uMira: { value: new Vector2() },
+  uMiraR: { value: 0 },
 }
 
 export function telaMaterial(foto: Texture) {

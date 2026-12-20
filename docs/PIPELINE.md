@@ -19,9 +19,9 @@ com mecânica própria, e nenhuma transição parece reload. Este documento
 | 5 | Case Index · O acervo | Lista completa com filtros | Em revisão (ver nota) |
 | 6 | Case Study · O close-up | Página dedicada de cada projeto | Roteirizada |
 | 7 | Sobre · O making-of | A história como prova viva da tese | Construída com placeholders |
-| 8 | Contato | As provas caem do varal e o papel fica verde aos poucos até o cartaz | Em revisão |
+| 8 | Contato | As provas caem do varal e o papel fica verde aos poucos até o cartaz | Entregue |
 | 9 | 404 · Fora do roteiro | Erro tratado como cena | Roteirizada |
-| + | Footer · Obrigado. | A faixa preta da mesma tela | Em revisão |
+| + | Footer · Obrigado. | A faixa preta da mesma tela | Entregue |
 
 ## Cena 1 · Hero · A primeira tomada · ENTREGUE
 
@@ -46,6 +46,14 @@ assentam em bordas opostas, prendendo a foto ao papel off-white. O header
 nasce de uma bola com a isologo que desce e se
 expande em nav pill, com barra de progresso interna e comportamento
 inteligente por direção de scroll.
+
+Atualização de 2026-12-14: a pill escondida só volta pelo cursor quando ele
+descansa uns 280 ms na faixa dela no alto da tela, e não mais com qualquer
+ida do cursor ao topo. A folga da foto no último ato deixou de animar
+(`--photo-edge` fixo e a folga feita com `scale`), o que tirou cerca de 2 s
+de rasterização da GPU na passagem. O globo do canto virou a porta pros
+projetos: "portfólio" à mão, em arco acompanhando o topo do globo, e o
+clique leva ao primeiro trabalho dos Pilares.
 
 O que essa cena estabeleceu pro resto do filme: vídeo com alpha via
 chroma key no ffmpeg (VP8, regras no README de public/animation),
@@ -115,8 +123,8 @@ um filtro, como tinta que vazou da tela), sem spray por cima. "recusa."
 sobe um pouco sobre a linha de cima; "feio." fica na caixa de ERROU, na
 mesma altura de versal e na mesma linha de base (1,3em, medido no
 canvas). O pixo como letra das palavras foi testado e descartado pelo
-PO. O Ato 3 fecha com o 081 de Recife em retícula, no canto alto ao
-lado da tese: o número escrito a mão em Schoolbell reconstruído só com
+PO. O Ato 3 fecha com o 081 de Recife em retícula, mais baixo e torto,
+ao lado da tese: o número escrito a mão em Schoolbell reconstruído só com
 pontos verdes de serigrafia numa grade hexagonal (canvas,
 Reticula081.tsx), mais cheio embaixo, com "Recife, PE" anotado a mão
 por baixo; na entrada do ato um carimbo varre a grade e cada
@@ -130,8 +138,10 @@ LEOVOX. em Lost in South, virado, com LEOVOX. em verde. A assinatura
 pichada saiu do Manifesto (pedido do PO). Os chips viraram marca-texto. Stickers
 sem fita: claquete ao lado da frase do Ato 1, La Ursa e um estouro
 pequeno nas recusas, rec e a exclamação do tamanho da frase no Ato 2;
-o Ato 3 fica sem sticker. Reduced motion mostra a folha, o 081 impresso
-(sem lente) e o selo.
+o Ato 3 fica sem sticker. O respiro à direita do título do Ato 1 ganhou
+o hang loose e a paz (2026-12-14). Rolando rápido, o ato que entra pula a
+coreografia lenta e aparece em 0,3 s, pra não passar em branco.
+Reduced motion mostra a folha, o 081 impresso (sem lente) e o selo.
 
 ## Cena 3 · Pilares · As 3 frentes · EM PRODUÇÃO
 
@@ -241,13 +251,17 @@ Atualização de 2026-12-13: o retrato do fundador virou uma TV de tubo 3D
 no canvas persistente, na mesma tinta do megafone (creme com retícula e
 contorno preto), com stickers da Leovox, oito deles novos. Na tela, a foto
 do fundador em retícula preta sobre branco; o toque solta uma onda de
-dentro do vidro que deixa a foto em cor, e o toque seguinte a devolve. A tese virou cartaz: a frase maior, as provas anotadas à
+dentro do vidro que deixa a foto em cor, e o toque seguinte a devolve. Desde
+2026-12-14 o cursor sobre o vidro abre uma lente que mostra o outro estado
+por baixo, como convite pro toque, e o cursor vira mão de clique na tela e
+de agarrar no gabinete; a legenda embaixo da TV saiu. A tese virou cartaz, com o kicker "Fundador da Leovox" na letra dos atos do Manifesto: a frase maior, as provas anotadas à
 mão em Schoolbell, fora de ordem, e a TV grande com a sombra impressa em
 retícula.
 O varal tem o elenco: Eduardo Vinícius (com foto), Kauan e Cauã (silhueta
 em retícula até as fotos chegarem). No varal, cada um é a miniatura do seu
 porta-card, em preto e branco, pendurada no fio pela sua corda (sem
-pregador); a cor só aparece no card aberto. Cada prova clicada abre o porta-card de acrílico em
+pregador); a cor só aparece no card aberto. No canto do varal, à mão:
+"clica num card, ele vira. ninguém morde". Cada prova clicada abre o porta-card de acrílico em
 3D (Sobre/card3d): chapa com espessura e furo, arte impressa nas duas faces
 (pintada em canvas com as fontes da marca), reflexo de luz de borda dura
 que corre com o giro e a cordinha simulada em Verlet, que não estica, passa
@@ -255,8 +269,23 @@ pelo furo e colide com a chapa. O verso é a ficha técnica com retícula,
 fechada pela faixa Leovox Studios; o card não leva número nem selo. Cada um tem o seu recorte
 (chanfrado, redondo, ingresso), a sua chapa (preta, verde, papel) e a sua
 corda (bolinhas, cordão, trançado). As fichas estão declaradas em produção.
-Fotos da folha de contato, letra escaneada e o
-resto do elenco ainda são placeholders declarados. O texto
+Atualização de 2026-12-14 (fechamento do Sobre): o texto da abertura diz
+o que aconteceu, em ordem (2020 freelancer, 2023 o código, 2025 o estúdio),
+e aponta a folha. A folha de contato foi redesenhada como folha de verdade:
+em cada linha o ano numa coluna e a tira de negativo com a impressão da
+borda (Leovox 400 e o ano) em cima, as perfurações e os números dos quadros
+embaixo. Acima de cada tira fica o espaço da mão, então a anotação não bate
+no cabeçalho nem na tira de cima: Schoolbell preto (verde sobre o papel não
+tem contraste de texto) com a seta verde. O círculo verde fica por cima dos
+quadros vizinhos.
+
+A folha de contato recebeu seis artes revisadas em public/works/folha. O
+banner do Saikai mantém a proporção original de 12:5 e as cores. As demais
+artes usam quadros quadrados e aparecem em cor no take circulado ou ao
+passar o cursor. Os três fotogramas provisórios continuam declarados. A
+folha fica levemente inclinada, com sombra e uma retícula em duas quinas.
+
+Letra escaneada e o resto do elenco ainda são placeholders declarados. O texto
 abaixo fica como registro do roteiro original.
 
 
@@ -271,7 +300,7 @@ um estúdio de verdade, não um one-man show. Formato provável: making-of
 do fundador + cards de elenco com função e assinatura à mão. Nomes,
 fotos e funções entram no briefing da cena.
 
-## Cena 8 · Contato · EM REVISÃO
+## Cena 8 · Contato · ENTREGUE
 
 Atualização de 2026-12-12: Contato e Footer dividem uma tela só, a partir
 de uma arte de referência enviada pelo PO. No fim do Sobre,
@@ -282,7 +311,15 @@ chegada ao quadro final o megafone grita e solta as figurinhas. Textos diretos (
 projeto"), sem selo nem número de cena na tela. O megafone é um objeto 3D
 (modelado no Blender por script, em `scripts/blender/megafone.py`) com
 sombra em halftone e contorno de tinta: mira o cursor, gira na mão e
-grita no clique e na chegada, com os stickers da marca. O convite e o botão Contato
+grita no clique e na chegada, com os stickers da marca. O grito soa como uma
+batida de 808 de trap afinada no grave da trilha. O botão "Iniciar um
+projeto" é a placa do grito (direção D, escolhida pelo PO entre seis): um
+balão de fala torto e chanfrado, preto com traço de papel, sombra dura
+deslocada, rabo em ponta e a seta verde chapada saindo pela borda. No hover
+a placa sobe da folha (a sombra cresce) e três riscos de som saem do canto,
+sem girar o texto; no clique ela bate na folha, repica e assenta. Sem canto arredondado: fora da pill, do 3D e do mascote, a Leovox
+é brutalista. Os raios do grito saem na direção em que a boca
+do megafone aponta e recolhem pra dentro dela quando ele vira de lado. O convite e o botão Contato
 da navbar abrem o WhatsApp. O texto abaixo fica como
 registro do roteiro original.
 
@@ -299,12 +336,19 @@ Erro tratado como cena, não como página quebrada. O mascote perdido
 fora do set, uma linha de humor na voz da marca, e um caminho único e
 óbvio de volta pra primeira tomada.
 
-## Footer · Obrigado. · EM REVISÃO
+## Footer · Obrigado. · ENTREGUE
 
 Atualização de 2026-12-12: o Footer é a faixa preta na base do Contato,
 com a marca, o e-mail, a cidade, os direitos reservados e a volta ao
-topo. O braço que segura o megafone sai de trás dela. O texto abaixo fica
-como registro do roteiro original.
+topo. O texto abaixo fica como registro do roteiro original.
+
+Atualização de 2026-12-14: o e-mail é studiosleovox@gmail.com e abre o
+Gmail já na tela de escrever, com a Leovox no destinatário (nova aba). O
+megafone e o braço passam por cima da faixa: com ele em cena, o canvas 3D
+fica acima de tudo do Contato e não recebe clique. A volta ao topo virou
+uma placa brutalista: chapa verde de canto cortado, Anton preto, seta
+chapada e sombra dura de papel; sobe no hover, encosta na sombra no clique
+e fica parada com movimento reduzido. Com o PO, o Footer fica concluído.
 
 
 Despedida monumental: a palavra Obrigado. em escala de cena, e o

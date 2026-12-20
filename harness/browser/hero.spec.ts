@@ -22,8 +22,12 @@ const montagem = () => {
   const frame = getComputedStyle(document.querySelector('.hero-frame')!)
   const tape = getComputedStyle(document.querySelector('.hero-tape--top')!)
   const bottomTape = getComputedStyle(document.querySelector('.hero-tape--bottom')!)
+  // a folga do scale esconde a margem amassada de 13px enquanto a foto
+  // cobre a tela (useHeroScroll): 1 + 18px sobre o menor lado da janela
+  const folga = Math.round((1 + 18 / Math.min(innerWidth, innerHeight)) * 1e4) / 1e4
   return {
-    escala: new DOMMatrix(photo.transform).a,
+    escala: Math.round(new DOMMatrix(photo.transform).a * 1e4) / 1e4,
+    folga,
     borda: Number.parseFloat(photo.getPropertyValue('--photo-edge')),
     canto: frame.borderTopLeftRadius,
     recorte: frame.clipPath,
@@ -117,12 +121,10 @@ test('o recorte recua e as duas fitas assentam e descolam com o scroll', async (
     app.evaluate((v) => window.__LEOVOX_HARNESS__!.setProgress('hero', v), p)
 
   await ir(0.65)
-  expect(await app.evaluate(montagem)).toMatchObject({
-    escala: 1,
-    borda: 0,
-    fita: 0,
-    fitaOposta: 0,
-  })
+  const inicio = await app.evaluate(montagem)
+  // a foto cobre a tela com folga: a margem fixa de 13px fica pra fora
+  expect(inicio.folga).toBeGreaterThan(1)
+  expect(inicio).toMatchObject({ escala: inicio.folga, borda: 13, fita: 0, fitaOposta: 0 })
 
   await ir(0.78)
   await expect.poll(async () => (await app.evaluate(montagem)).fita).toBeGreaterThan(0.2)
@@ -150,7 +152,7 @@ test('o recorte recua e as duas fitas assentam e descolam com o scroll', async (
   await ir(0.65)
   await expect
     .poll(() => app.evaluate(montagem))
-    .toMatchObject({ escala: 1, borda: 0, canto: '0px', fita: 0, fitaOposta: 0 })
+    .toMatchObject({ escala: inicio.folga, borda: 13, canto: '0px', fita: 0, fitaOposta: 0 })
 })
 
 test('a palavra troca no lugar, em branco, sem empurrar a frase', async ({ app }) => {

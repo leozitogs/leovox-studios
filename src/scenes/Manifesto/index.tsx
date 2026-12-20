@@ -250,16 +250,23 @@ export function Manifesto() {
         aria-labelledby="manifesto-titulo-1"
       >
         <Kicker n={1} />
-        <h2 id="manifesto-titulo-1" className="mf-title mf-title-1">
-          <Linha i={0}>A LEOVOX</Linha> <Linha i={1}>NASCEU DE</Linha>{' '}
-          <Linha i={2}>
-            UMA{' '}
-            <em className="mf-script mf-stamp-in">
-              <Borda>recusa.</Borda>
-              recusa.
-            </em>
-          </Linha>
-        </h2>
+        {/* o título leva a coluna de stickers do respiro: hang loose, claquete
+            e paz medidos em em do título, no desenho do PO (2026-12-14) */}
+        <div className="mf-titulo-1">
+          <h2 id="manifesto-titulo-1" className="mf-title mf-title-1">
+            <Linha i={0}>A LEOVOX</Linha> <Linha i={1}>NASCEU DE</Linha>{' '}
+            <Linha i={2}>
+              UMA{' '}
+              <em className="mf-script mf-stamp-in">
+                <Borda>recusa.</Borda>
+                recusa.
+              </em>
+            </Linha>
+          </h2>
+          <Sticker nome="hang" className="mf-st-hang" r={-10} />
+          <Sticker nome="claquete" className="mf-st-claquete" r={6} />
+          <Sticker nome="paz" className="mf-st-paz" r={9} />
+        </div>
         <ol className="mf-recusas" role="list">
           <li className="mf-in d3">
             <span className="mf-num" aria-hidden="true">
@@ -284,7 +291,6 @@ export function Manifesto() {
             .
           </li>
         </ol>
-        <Sticker nome="claquete" className="mf-st-claquete" r={6} />
         <Sticker nome="urso" className="mf-st-urso" r={-7} />
         <Sticker nome="estouro" className="mf-st-estouro" r={14} />
       </section>

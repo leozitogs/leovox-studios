@@ -23,7 +23,7 @@ import {
   Vector3,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { elastico, mira, molar, type Mola } from '../lib/megafone'
+import { elastico, mira as mirar, molar, type Mola } from '../lib/megafone'
 import { controle, mudarTv, virarTv } from '../lib/tv'
 import { onda, ONDA_MAX, TELA_H, TELA_W, telaMaterial } from './telaMaterial'
 import { contornoMaterial, criarComuns, papelMaterial, TINTA } from './tintaMaterial'
@@ -115,6 +115,8 @@ function vestir(cena: Group, artes: Texture[]) {
 // a onda atravessa a tela em quase dois segundos: sai rápida do dedo e
 // desacelera até a borda
 const ONDA_S = 1.8
+/** o raio da lente do cursor, em unidades do modelo (a tela mede 3,08) */
+const LENTE_R = 0.46
 const sai = (t: number) => 1 - Math.pow(1 - t, 2)
 
 export function Tv() {
@@ -150,6 +152,8 @@ export function Tv() {
     base: 0 as 0 | 1,
     raio: new Raycaster(),
     ndc: new Vector2(),
+    lente: { x: 0, v: 0 } as Mola,
+    mira: '' as '' | 'tela' | 'gabinete',
   })
 
   /** Solta a onda de um ponto da tela (unidades do modelo). */
@@ -229,12 +233,35 @@ export function Tv() {
     const cx = r.left + r.width / 2
     const cy = r.top + r.height / 2
 
+    // ---------- a lente: o cursor sobre o vidro mostra o outro estado ----------
+    let alvoLente = 0
+    let mira: '' | 'tela' | 'gabinete' = ''
+    if (controle.x !== null && controle.y !== null && !controle.arrastando) {
+      vivo.ndc.set((controle.x / size.width) * 2 - 1, 1 - (controle.y / size.height) * 2)
+      vivo.raio.setFromCamera(vivo.ndc, camera)
+      const acerto = vivo.raio.intersectObject(tela, false)[0]
+      if (acerto?.uv) {
+        mira = 'tela'
+        onda.uMira.value.set((acerto.uv.x - 0.5) * TELA_W, (acerto.uv.y - 0.5) * TELA_H)
+        // com a onda correndo, a lente fecha: a onda já é a resposta
+        alvoLente = vivo.onda ? 0 : LENTE_R
+      } else if (vivo.raio.intersectObject(corpo, true).length) mira = 'gabinete'
+    }
+    vivo.lente = vivo.reduzido ? { x: alvoLente, v: 0 } : molar(vivo.lente, alvoLente, 260, 26, dt)
+    onda.uMiraR.value = Math.max(0, vivo.lente.x)
+    // o cursor diz o que o clique faz: na tela, clicar; no gabinete, agarrar
+    if (mira !== vivo.mira) {
+      vivo.mira = mira
+      if (mira) ancora.dataset.mira = mira
+      else delete ancora.dataset.mira
+    }
+
     // ---------- a mão ----------
     let alvoY = elastico(controle.giroY, 1.1) - controle.passo
     let alvoX = elastico(controle.giroX, 0.5)
     if (!vivo.reduzido && !controle.arrastando && controle.x !== null && controle.y !== null) {
-      alvoY += mira(controle.x - cx, size.width * 0.6, 0.16)
-      alvoX += mira(controle.y - cy, size.height * 0.6, 0.1)
+      alvoY += mirar(controle.x - cx, size.width * 0.6, 0.2)
+      alvoX += mirar(controle.y - cy, size.height * 0.6, 0.12)
     }
     // solta, ela passa do ponto e volta; na mão, acompanha colada
     const [k, c] = controle.arrastando ? [420, 38] : [60, 8.5]
