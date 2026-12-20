@@ -76,23 +76,35 @@ test('cada tira se revela e a mão circula o take, e desfaz na volta', async ({ 
   await expect(primeira).not.toHaveClass(/is-circulada/, { timeout: 4000 })
 })
 
-test('a folha de contato mantém a ordem, as artes e os placeholders declarados', async ({
-  app,
-}) => {
+test('a folha de contato é uma lista em ordem, com as nove artes reais', async ({ app }) => {
   await expect(app.locator('ol.sv-tiras > li')).toHaveCount(3)
   const anos = await app.locator('.sv-tira').evaluateAll((els) => els.map((e) => e.dataset.ano))
   expect(anos).toEqual(['2020', '2023', '2025'])
   await expect(app.locator('.sv-take.is-escolhido')).toHaveCount(3)
-  await expect(app.locator('.sv-take[data-placeholder] .sv-foto')).toHaveCount(3)
-  await expect(app.locator('.sv-take:not([data-placeholder]) img')).toHaveCount(6)
-  await expect(app.locator('.sv-prova:not([data-placeholder]):not(:has(.is-real))')).toHaveCount(0)
-
+  // as artes da folha são reais: cada take tem a sua imagem, que carrega,
+  // e a descrição pro leitor de tela
+  await expect(app.locator('.sv-take[data-placeholder]')).toHaveCount(3)
   const banner = app.locator('[data-ano="2023"]').getByRole('img', { name: /^Banner do Saikai/ })
   await banner.scrollIntoViewIfNeeded()
   await expect(banner).toBeInViewport()
   await expect(banner).toHaveCSS('object-fit', 'contain')
   await expect.poll(() => banner.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1200)
   expect(await banner.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(500)
+
+  const artes = app.locator('.sv-take img.sv-foto')
+  await expect(artes).toHaveCount(6)
+  for (const arte of await artes.all()) {
+    await arte.scrollIntoViewIfNeeded()
+    await expect(arte).toHaveAttribute('alt', /\S/)
+    await expect
+      .poll(() => arte.evaluate((e) => (e as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0)
+  }
+  // no varal, quem ainda não tem foto se declara placeholder
+  const semDeclarar = await app.evaluate(
+    () => document.querySelectorAll('.sv-prova:not([data-placeholder]):not(:has(.is-real))').length,
+  )
+  expect(semDeclarar).toBe(0)
   // o elenco são miniaturas dos porta-cards, cada uma na sua corda; o
   // primeiro do elenco já tem foto
   await expect(app.locator('.sv-varal .sv-prova')).toHaveCount(3)
