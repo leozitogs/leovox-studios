@@ -1,9 +1,19 @@
+/* O som do site: um disco de vinil num adesivo de papel, no canto de cima
+   à direita, na altura do centro da pill do menu. Ali ele fica livre em
+   todas as cenas do desktop: as réguas de Manifesto e Pilares ficam no meio
+   da lateral e no rodapé, e o canto de baixo cruza o rodapé e o contador
+   dos Pilares (estudo de 2026-12-14). No celular a pill ocupa a largura do
+   topo, então o disco desce para o canto de baixo à direita, onde o polegar
+   alcança e o rodapé do Contato tem área vazia (à esquerda ele cobria o
+   texto do rodapé). O papel com contorno de tinta lê igual sobre o papel claro, o
+   preto do Hero e dos Pilares e o verde do Contato. */
 .soundtrack {
   position: fixed;
   z-index: var(--z-header);
-  left: max(var(--space-3), env(safe-area-inset-left));
-  bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  top: 1.75rem;
+  right: clamp(0.75rem, 2vw, 2.5rem);
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
   gap: var(--space-2);
 }
@@ -13,45 +23,168 @@ html.is-loading .soundtrack {
 }
 
 .soundtrack-toggle {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: var(--space-2);
-  padding-inline: var(--space-3);
-  border: 1px solid var(--color-offwhite);
-  border-radius: 100px;
-  background: var(--color-gray-dark);
-  color: var(--color-offwhite);
-  font: 600 var(--text-xs) var(--font-body);
+  position: relative;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--color-black);
+  border-radius: 50%;
+  background: var(--color-offwhite);
+  box-shadow: 3px 3px 0 var(--color-black);
+  cursor: pointer;
+  transition:
+    opacity var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1),
+    translate var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.soundtrack-toggle[aria-pressed='true'] {
-  border-color: var(--color-black);
-  background: var(--color-green);
-  color: var(--color-black);
+/* desligado, o adesivo recua para não disputar atenção com a cena; volta
+   inteiro no hover, no foco e enquanto a trilha toca */
+.soundtrack-toggle[aria-pressed='false'] {
+  opacity: 0.6;
+}
+
+.soundtrack-toggle:hover,
+.soundtrack-toggle:focus-visible {
+  opacity: 1;
+}
+
+/* o adesivo afunda ao ser apertado: a sombra dura some por baixo dele */
+.soundtrack-toggle:active {
+  translate: 3px 3px;
+  box-shadow: 0 0 0 var(--color-black);
 }
 
 .soundtrack-toggle:focus-visible {
-  outline: 2px solid var(--color-black);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 3px var(--color-offwhite);
+  /* três anéis, papel, tinta e papel: o foco lê sobre o papel claro, o
+     preto do Hero e dos Pilares e o verde do Contato */
+  outline: 3px solid var(--color-black);
+  outline-offset: 3px;
+  box-shadow:
+    3px 3px 0 var(--color-black),
+    0 0 0 9px var(--color-offwhite);
 }
 
-.soundtrack-indicator {
-  width: 8px;
-  height: 8px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
+.disco {
+  width: 44px;
+  height: 44px;
+  overflow: visible;
 }
 
-.soundtrack-toggle[aria-pressed='true'] .soundtrack-indicator {
-  background: currentColor;
+.disco-vinil {
+  fill: var(--color-black);
 }
 
-.soundtrack-status {
-  border-radius: 4px;
-  background: var(--color-gray-dark);
+.disco-sulco {
+  fill: none;
+  stroke: var(--color-gray-dark);
+  stroke-width: 0.8;
+}
+
+.disco-faixa {
+  fill: var(--color-offwhite);
+}
+
+.disco-selo {
+  fill: var(--color-offwhite);
+}
+
+.disco-furo {
+  fill: var(--color-black);
+}
+
+/* tocando, o selo vira verde chapado: o único sinal de cor do botão */
+.soundtrack-toggle[aria-pressed='true'] .disco-selo {
+  fill: var(--color-green);
+}
+
+/* o braço é tinta preta com borda de papel, para não sumir sobre o vinil */
+.disco-braco-borda {
+  fill: none;
+  stroke: var(--color-offwhite);
+  stroke-width: 5.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.disco-braco-haste {
+  fill: none;
+  stroke: var(--color-black);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.disco-agulha,
+.disco-pivo {
+  fill: var(--color-black);
+  stroke: var(--color-offwhite);
+  stroke-width: 1.4;
+}
+
+/* a anotação à mão aparece no hover e no foco, do lado de dentro da tela */
+.soundtrack-nota {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 0.75rem);
+  padding: 0.1rem 0.5rem 0.2rem;
+  border: 2px solid var(--color-black);
+  background: var(--color-offwhite);
+  color: var(--color-black);
+  font: 400 1rem/1.1 var(--font-hand);
+  white-space: nowrap;
+  rotate: -3deg;
+  translate: 0.4rem -50%;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1),
+    translate var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.soundtrack-toggle:hover .soundtrack-nota,
+.soundtrack-toggle:focus-visible .soundtrack-nota {
+  opacity: 1;
+  translate: 0 -50%;
+}
+
+.soundtrack-aviso {
+  display: block;
+  border: 2px solid var(--color-black);
+  background: var(--color-offwhite);
   padding: var(--space-1) var(--space-2);
-  color: var(--color-offwhite);
-  font: 500 var(--text-xs) var(--font-body);
+  color: var(--color-black);
+  font: 500 var(--text-sm) var(--font-body);
+}
+
+@media (max-width: 767px) {
+  .soundtrack {
+    top: auto;
+    right: max(var(--space-3), env(safe-area-inset-right));
+    bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  }
+
+  .soundtrack-toggle {
+    width: 52px;
+    height: 52px;
+  }
+
+  .disco {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* sem hover no toque: a nota não abre do lado de fora */
+  .soundtrack-nota {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soundtrack-toggle,
+  .soundtrack-nota {
+    transition: none;
+  }
 }

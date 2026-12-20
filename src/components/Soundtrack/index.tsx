@@ -1,5 +1,24 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { gsap } from '../../lib/gsap'
+import { Disco } from './Disco'
 import './soundtrack.css'
+
+/** o volume sobe junto com o prato pegando velocidade, e desce com ele */
+const SOBE_S = 1.1
+const DESCE_S = 0.9
+
+function useMovimentoCalmo() {
+  const [calmo, setCalmo] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const mudou = () => setCalmo(mq.matches)
+    mq.addEventListener('change', mudou)
+    return () => mq.removeEventListener('change', mudou)
+  }, [])
+  return calmo
+}
 
 interface SoundtrackProps {
   mascotRef: RefObject<HTMLVideoElement | null>
@@ -16,8 +35,11 @@ export function Soundtrack({ mascotRef }: SoundtrackProps) {
   const audioRef = useRef<HTMLAudioElement>(null)
   const startedRef = useRef(false)
   const alignOnStartRef = useRef(false)
-  const [playing, setPlaying] = useState(false)
+  // ligado é a intenção de quem clicou: o disco reage na hora, mesmo
+  // enquanto o volume ainda sobe ou desce
+  const [ligado, setLigado] = useState(false)
   const [failed, setFailed] = useState(false)
+  const calmo = useMovimentoCalmo()
 
   useEffect(() => {
     const mascot = mascotRef.current
@@ -33,10 +55,21 @@ export function Soundtrack({ mascotRef }: SoundtrackProps) {
     if (!audio) return
 
     setFailed(false)
-    if (!audio.paused) {
-      audio.pause()
+    gsap.killTweensOf(audio)
+    if (ligado) {
+      setLigado(false)
+      gsap.to(audio, {
+        volume: 0,
+        duration: DESCE_S,
+        ease: 'power2.out',
+        onComplete: () => audio.pause(),
+      })
       return
     }
+
+    setLigado(true)
+    audio.volume = 0
+    gsap.to(audio, { volume: 1, duration: SOBE_S, ease: 'power2.in' })
 
     if (audio.error) audio.load()
     if (!startedRef.current) {
@@ -47,7 +80,8 @@ export function Soundtrack({ mascotRef }: SoundtrackProps) {
     alignOnStartRef.current = true
     void audio.play().catch((error: unknown) => {
       if (error instanceof DOMException && error.name === 'AbortError') return
-      setPlaying(false)
+      gsap.killTweensOf(audio)
+      setLigado(false)
       setFailed(true)
     })
   }
@@ -59,16 +93,24 @@ export function Soundtrack({ mascotRef }: SoundtrackProps) {
         src="/audio/skill-test-leovox.mp3"
         preload="none"
         loop
-        onPlay={() => setPlaying(true)}
+        // play e pause vindos de fora (fones, controle de mídia do sistema)
+        // também movem o disco; o volume volta se tinha ficado no zero do fade
+        onPlay={(event) => {
+          setLigado(true)
+          const audio = event.currentTarget
+          if (!gsap.isTweening(audio) && audio.volume < 1) {
+            gsap.to(audio, { volume: 1, duration: SOBE_S, ease: 'power2.in' })
+          }
+        }}
+        onPause={() => setLigado(false)}
         onPlaying={(event) => {
           startedRef.current = true
           if (!alignOnStartRef.current) return
           alignOnStartRef.current = false
           alignMascot(mascotRef.current, event.currentTarget)
         }}
-        onPause={() => setPlaying(false)}
         onError={() => {
-          setPlaying(false)
+          setLigado(false)
           setFailed(true)
         }}
       />
@@ -76,17 +118,21 @@ export function Soundtrack({ mascotRef }: SoundtrackProps) {
         type="button"
         className="soundtrack-toggle"
         aria-label="Trilha sonora"
-        aria-pressed={playing}
+        aria-pressed={ligado}
         onClick={toggle}
       >
-        <span aria-hidden="true" className="soundtrack-indicator" />
-        Trilha
-      </button>
-      {failed && (
-        <span className="soundtrack-status" role="status">
-          Trilha indisponível. Tente de novo.
+        <Disco tocando={ligado} calmo={calmo} />
+        <span className="soundtrack-nota" aria-hidden="true">
+          {ligado ? 'desliga o som' : 'liga o som'}
         </span>
-      )}
+      </button>
+      {/* a região viva fica sempre na árvore de acessibilidade (sem hidden),
+          pro leitor anunciar quando o texto entra; a caixa visual é o filho */}
+      <span className="soundtrack-status" role="status">
+        {failed ? (
+          <span className="soundtrack-aviso">Trilha indisponível. Tente de novo.</span>
+        ) : null}
+      </span>
     </div>
   )
 }
