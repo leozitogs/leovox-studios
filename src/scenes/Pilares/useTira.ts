@@ -229,7 +229,9 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
       // no meio de uma navegação deliberada (trilho, teclado, menu) a
       // gravidade espera: senão um temporizador antigo assentava no painel
       // de partida e cancelava o clique (teste do trilho instável)
-      if (navegando()) {
+      // com a rolagem pausada (um salto ainda assentando) o scrollTo do
+      // Lenis é ignorado: espera ela voltar em vez de gastar a tentativa
+      if (navegando() || getLenis()?.isStopped) {
         window.clearTimeout(idle)
         idle = window.setTimeout(settle, 150)
         return

@@ -229,6 +229,15 @@
 
 /* ---------- Entradas (disparadas pela classe is-on) ---------- */
 
+/* o ato atravessado em alta velocidade (is-ja, useManifestoScroll) chega
+   inteiro, sem os atrasos da coreografia */
+.mf-ato.is-ja *,
+.mf-ato.is-ja *::before,
+.mf-ato.is-ja *::after {
+  animation-delay: 0s !important;
+  animation-duration: 0.3s !important;
+}
+
 .mf-in {
   opacity: 0;
 }
@@ -549,10 +558,17 @@
   }
 }
 
+/* a coluna do respiro mora no título: o em é o corpo do título, então a
+   composição do desenho do PO vale em qualquer altura de janela */
+.mf-titulo-1 {
+  position: relative;
+  font-size: clamp(4.5rem, 13vw, 13.5rem);
+}
+
 .mf-st-claquete {
-  right: 6vw;
-  top: 30vh;
-  width: 15vw;
+  left: 5.1em;
+  top: 0.33em;
+  width: 1.37em;
   --sd: 1.3s;
 }
 
@@ -587,6 +603,20 @@
   width: 5.5vw;
   min-width: 40px;
   --sd: 2.15s;
+}
+
+.mf-st-hang {
+  left: 3.81em;
+  top: -0.26em;
+  width: 1.23em;
+  --sd: 1.55s;
+}
+
+.mf-st-paz {
+  left: 5.18em;
+  top: 1.74em;
+  width: 0.93em;
+  --sd: 2.35s;
 }
 
 /* ---------- Ato 2 · o diagnóstico ---------- */
@@ -698,8 +728,10 @@
 .mf-081r {
   position: absolute;
   right: 7vw;
-  top: 19vh;
+  /* desce pra perto da DIVISÃO e entorta, como colado à mão (PO, 2026-12-14) */
+  top: 38vh;
   width: 24vw;
+  rotate: -7deg;
   pointer-events: none;
 }
 
@@ -983,6 +1015,11 @@
   transform: none;
 }
 
+/* o hover dos stickers não desliza */
+.manifesto.is-static .mf-st {
+  transition: none;
+}
+
 /* as linhas de título e o marca-texto já estão no lugar, sem varrer */
 .manifesto.is-static .mf-linha,
 .manifesto.is-static .mf-linha-in,
@@ -1129,7 +1166,13 @@
     margin: 2vh 0 6vh;
   }
 
+  /* no celular a claquete volta a se medir pela seção */
+  .mf-titulo-1 {
+    position: static;
+  }
+
   .mf-st-claquete {
+    left: auto;
     right: 5vw;
     top: 6vh;
     width: 26vw;
@@ -1141,6 +1184,13 @@
 
   .mf-081r-k {
     font-size: 1.2rem;
+  }
+
+  /* o respiro do título não existe no celular: a responsividade revê
+     estes dois na passada de responsividade */
+  .mf-st-hang,
+  .mf-st-paz {
+    display: none;
   }
 
   .mf-fecho {

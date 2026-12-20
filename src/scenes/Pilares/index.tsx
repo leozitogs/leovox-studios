@@ -23,6 +23,7 @@ export function Pilares() {
   return (
     <section
       ref={sectionRef}
+      id="pilares"
       className="pilares"
       aria-label="Pilares da Leovox"
       data-harness-scene="pilares"

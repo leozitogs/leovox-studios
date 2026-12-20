@@ -14,6 +14,9 @@ import { registrarDestino } from '../../lib/navegar'
 
 const MANIFESTO_PREVIEW_EVENT = 'leovox:manifesto-preview'
 
+/** acima disso (px/s) o ato entra sem a coreografia */
+const VOO_PX_S = 2600
+
 export function useManifestoScroll(sectionRef: RefObject<HTMLElement | null>): void {
   useEffect(() => {
     const section = sectionRef.current
@@ -108,8 +111,14 @@ export function useManifestoScroll(sectionRef: RefObject<HTMLElement | null>): v
             // liga quando o texto do ato pisa na tela, não depois: com
             // 'top 62%' o texto já estava em quadro e ainda invisível
             start: 'top 85%',
-            onEnter: () => el.classList.add('is-on'),
-            onLeaveBack: () => el.classList.remove('is-on'),
+            // quem atravessa o ato em alta velocidade não espera a
+            // coreografia (até 3,9s de atraso): o ato chega inteiro de
+            // uma vez, em vez de passar em branco (QA de 2026-12-14)
+            onEnter: (self) => {
+              el.classList.toggle('is-ja', Math.abs(self.getVelocity()) > VOO_PX_S)
+              el.classList.add('is-on')
+            },
+            onLeaveBack: () => el.classList.remove('is-on', 'is-ja'),
           }),
         )
 
