@@ -10,6 +10,7 @@ test('a trilha começa pelo controle e continua do Hero até o Contato', async (
   await expect(audio).toHaveJSProperty('paused', true)
   await expect(audio).toHaveAttribute('preload', 'none')
 
+  await expect(toggle.locator('.disco-vinil')).toHaveCount(1)
   await toggle.press('Enter')
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(time, { timeout: 15_000 }).toBeGreaterThan(5.25)
@@ -19,10 +20,12 @@ test('a trilha começa pelo controle e continua do Hero até o Contato', async (
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
   await expect(audio).toHaveJSProperty('paused', false)
   expect(await time()).toBeGreaterThan(5.25)
+  await expect(audio).toHaveJSProperty('volume', 1)
 
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
   await expect(audio).toHaveJSProperty('paused', true)
+  await expect(audio).toHaveJSProperty('volume', 0)
   const stopped = await time()
   await toggle.click()
   await expect.poll(time).toBeGreaterThan(stopped + 0.05)
