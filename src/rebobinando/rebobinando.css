@@ -1,0 +1,392 @@
+/* Manutenção · Rebobinando. Lambe-lambe em papel preto amassado: a palavra
+   colada, a bobina em 3D e um recado com o ingresso preso embaixo. */
+
+.rb {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-black) url('/textures/papel-amassado-preto.webp') 50% / cover;
+  color: var(--color-offwhite);
+}
+
+.rb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- a palavra ---------- */
+.rb-palavra {
+  --volta: 0;
+  position: absolute;
+  inset: 3.5vh 0 auto;
+  font: 400 min(18.9vw, 46vh) / 1.06 var(--font-display);
+  text-transform: uppercase;
+}
+
+.rb-linha {
+  position: relative;
+  margin: 0;
+  white-space: nowrap;
+  transform: translateX(calc(var(--volta) * 100vw));
+}
+
+.rb-linha span {
+  display: block;
+  width: 100vw;
+  text-align: center;
+  /* papel branco amassado, recortado nas letras */
+  background: var(--color-offwhite) url('/textures/papel-amassado-claro.webp') 50% 30% / cover;
+  background-clip: text;
+  color: transparent;
+}
+
+/* a cópia que entra pela esquerda quando a primeira sai pela direita */
+.rb-linha span + span {
+  position: absolute;
+  top: 0;
+  right: 100%;
+}
+
+/* ---------- o palco do 3D ---------- */
+.rb-palco {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.rb-palco.pode-pegar {
+  cursor: grab;
+}
+
+.rb-palco.is-pegando {
+  cursor: grabbing;
+}
+
+.rb-plana {
+  position: absolute;
+}
+
+/* ---------- o recado e o ingresso: uma folha só, com picote no meio ---------- */
+.rb-lado {
+  --dente: calc(14 * var(--ponto));
+  position: absolute;
+  right: 3.4vw;
+  bottom: max(6vh, 2.25rem);
+  width: clamp(19rem, 24vw, 28rem);
+  color: var(--color-black);
+  rotate: 1.6deg;
+  pointer-events: none;
+}
+
+.rb-recado {
+  position: relative;
+  padding: 1.6rem 1.6rem 1.35rem;
+}
+
+.rb-recado::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-offwhite) url('/textures/papel-amassado-claro.webp') 20% 70% / 60rem;
+  clip-path: polygon(
+    0% 1.8%,
+    2.5% 2.2%,
+    5% 3.7%,
+    7.5% 1.9%,
+    10% 2%,
+    12.5% 2.3%,
+    15% 0.7%,
+    17.5% 2%,
+    20% 2.5%,
+    22.5% 3.2%,
+    25% 0.4%,
+    27.5% 1.2%,
+    30% 0.4%,
+    32.5% 3.2%,
+    35% 2.8%,
+    37.5% 0.2%,
+    40% 3.9%,
+    42.5% 3.9%,
+    45% 2.6%,
+    47.5% 2.5%,
+    50% 0.6%,
+    52.5% 0.1%,
+    55% 2.1%,
+    57.5% 0.2%,
+    60% 0.8%,
+    62.5% 1%,
+    65% 0.1%,
+    67.5% 1.9%,
+    70% 1.8%,
+    72.5% 3.4%,
+    75% 2.1%,
+    77.5% 2.6%,
+    80% 2%,
+    82.5% 2.6%,
+    85% 1.8%,
+    87.5% 1.1%,
+    90% 4%,
+    92.5% 4%,
+    95% 3.4%,
+    97.5% 2.8%,
+    100% 1.3%,
+    99.8% 12.5%,
+    99.8% 25%,
+    99.9% 37.5%,
+    99.4% 50%,
+    99.7% 62.5%,
+    99.3% 75%,
+    99.7% 87.5%,
+    100% 100%,
+    0% 100%,
+    0.8% 87.5%,
+    0.7% 75%,
+    0% 62.5%,
+    0.2% 50%,
+    0.7% 37.5%,
+    0.4% 25%,
+    0.8% 12.5%
+  );
+  /* meia fileira de furos; a outra metade é do ingresso */
+  mask: radial-gradient(
+      circle at 50% 100%,
+      transparent calc(3.5 * var(--ponto)),
+      #000 calc(4 * var(--ponto))
+    )
+    0 100% / var(--dente) 100%;
+}
+
+.rb-titulo {
+  margin: 0;
+  font: 400 clamp(1.7rem, 2.15vw, 2.5rem) / 1.08 var(--font-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.rb-nota {
+  min-height: 3.66em;
+  margin: 0.5rem 0 0;
+  font: 400 clamp(1.2rem, 1.45vw, 1.7rem) / 1.22 var(--font-hand);
+}
+
+.rb-play {
+  --alto: clamp(5.4rem, 7vw, 8rem);
+  position: relative;
+  display: grid;
+  /* a linha não cresce com a seta: senão o nome desce e sai cortado */
+  grid-template: 100% / 1fr 27%;
+  width: 100%;
+  height: var(--alto);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-black);
+  font: 400 calc(var(--alto) * 0.62) / 1 var(--font-display);
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: auto;
+  outline: none;
+  cursor: pointer;
+  /* rasga da esquerda pra direita: a quina direita segura */
+  transform-origin: 100% 0;
+  transition: transform 0.24s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* o papel verde: picote em cima e embaixo e as duas mordidas do
+   canhoto, tudo recortado de verdade */
+.rb-play::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-green) url('/textures/papel-amassado-claro.webp') 65% 40% / 52rem;
+  background-blend-mode: multiply;
+  mask:
+    radial-gradient(
+        circle at 50% 0,
+        transparent calc(3.5 * var(--ponto)),
+        #000 calc(4 * var(--ponto))
+      )
+      0 0 / var(--dente) 100%,
+    radial-gradient(
+        circle at 50% 100%,
+        transparent calc(3.5 * var(--ponto)),
+        #000 calc(4 * var(--ponto))
+      )
+      0 100% / var(--dente) 100%,
+    radial-gradient(
+      circle at 73% 0,
+      transparent calc(11 * var(--ponto)),
+      #000 calc(11.5 * var(--ponto))
+    ),
+    radial-gradient(
+      circle at 73% 100%,
+      transparent calc(11 * var(--ponto)),
+      #000 calc(11.5 * var(--ponto))
+    );
+  mask-composite: intersect;
+}
+
+.rb-nome,
+.rb-canhoto {
+  display: grid;
+  place-items: center;
+}
+
+.rb-canhoto {
+  align-self: center;
+  height: calc(100% - 34 * var(--ponto));
+  border-left: calc(4 * var(--ponto)) dashed var(--color-black);
+}
+
+.rb-canhoto svg {
+  width: min(42%, calc(var(--alto) * 0.5));
+  transition: transform 0.24s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* o cursor chega e o ingresso começa a soltar do papel */
+.rb-play:hover,
+.rb-play:focus-visible {
+  transform: translateY(calc(3 * var(--ponto))) rotate(-3.2deg);
+}
+
+/* a seta vira pra trás: aqui, dar play começa por voltar */
+.rb-play:hover svg,
+.rb-play:focus-visible svg,
+.rb[data-fase='puxando'] .rb-play svg {
+  transform: scaleX(-1);
+}
+
+/* apertou: destacado de vez, até a película escapar */
+.rb-play:active,
+.rb-play[aria-disabled='true'] {
+  transform: translate(calc(-10 * var(--ponto)), calc(17 * var(--ponto))) rotate(-1.5deg);
+}
+
+.rb-play[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.rb-play:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: calc(-10 * var(--ponto));
+  border: calc(4 * var(--ponto)) solid var(--color-offwhite);
+  box-shadow:
+    inset 0 0 0 calc(4 * var(--ponto)) var(--color-black),
+    0 0 0 calc(4 * var(--ponto)) var(--color-black);
+}
+
+/* ---------- em pé ---------- */
+@media (max-aspect-ratio: 1) {
+  .rb-palavra {
+    top: 2vh;
+    font-size: min(29.5vw, 14vh);
+    line-height: 1.04;
+  }
+  .rb-lado {
+    right: 6vw;
+    bottom: 2rem;
+    width: 88vw;
+    rotate: 1deg;
+  }
+  .rb-recado {
+    padding: 1.1rem 1.25rem 0.9rem;
+  }
+  /* os min() são o teto da letra ampliada: a bobina precisa aparecer */
+  .rb-titulo {
+    font-size: min(1.7rem, 8.5vw);
+  }
+  .rb-nota {
+    min-height: 2.44em;
+    margin-top: 0.3rem;
+    font-size: min(1.2rem, 6vw);
+  }
+  .rb-play {
+    --alto: min(5.4rem, 27vw);
+  }
+}
+
+/* tablet em pé: a letra cresce com a folha */
+@media (max-aspect-ratio: 1) and (min-width: 600px) {
+  .rb-recado {
+    padding: 1.7rem 2rem 1.4rem;
+  }
+  .rb-titulo {
+    font-size: min(2.3rem, 6vw);
+  }
+  .rb-nota {
+    font-size: min(1.6rem, 4.2vw);
+  }
+  .rb-play {
+    --alto: min(6.5rem, 16vw);
+  }
+}
+
+/* celular deitado: a palavra em cima, a bobina à esquerda (DEITADO, em
+   pelicula.ts) e o recado à direita */
+@media (min-height: 300px) and (max-height: 499px) and (min-aspect-ratio: 1) {
+  .rb-palavra {
+    top: 2vh;
+    font-size: min(18.9vw, 30vh);
+  }
+  .rb-lado {
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: min(1rem, 5vh);
+    width: min(23rem, 50vw);
+    rotate: 1deg;
+  }
+  .rb-recado {
+    padding: min(0.8rem, 4vh) 1.1rem min(0.7rem, 3.5vh);
+  }
+  .rb-titulo {
+    font-size: min(1.3rem, 6.6vh);
+  }
+  .rb-nota {
+    min-height: 3.66em;
+    margin-top: min(0.2rem, 1vh);
+    font-size: min(1.05rem, 5.3vh);
+  }
+  .rb-play {
+    --alto: min(4.1rem, 21vh);
+  }
+}
+
+/* tela muito baixa (zoom de 400%): sem palco, e o resto rola */
+@media (max-height: 299px) {
+  .rb {
+    overflow: hidden auto;
+    padding: 1.25rem;
+  }
+  .rb-palco {
+    display: none;
+  }
+  .rb-palavra,
+  .rb-lado {
+    position: relative;
+    inset: auto;
+  }
+  .rb-palavra {
+    font-size: 15vw;
+    margin-inline: -1.25rem;
+  }
+  .rb-lado {
+    width: auto;
+    margin: 0.75rem 0 1.25rem;
+  }
+  .rb-nota {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-play,
+  .rb-canhoto svg {
+    transition: none;
+  }
+}

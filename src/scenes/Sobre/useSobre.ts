@@ -9,11 +9,12 @@
 // 3. FÍSICA: as fitas da borda correm com a velocidade e o sentido da
 //    rolagem; as provas do varal balançam (folhaFisica, material próprio)
 //    com a inércia da rolagem e com o cursor, e a mão pode pegar e soltar.
-// Sem pin (reduced motion e telas estreitas), tudo vem pronto e parado.
+// Sem pin (reduced motion), tudo vem pronto e parado.
 
 import { type RefObject, useEffect } from 'react'
 import { gsap, ScrollTrigger } from '../../lib/gsap'
 import { registrarDestino } from '../../lib/navegar'
+import { medidaDoPonto } from '../../lib/ponto'
 import {
   type Folha,
   type Material,
@@ -23,7 +24,9 @@ import {
   passo,
   proximidade,
 } from '../Pilares/folhaFisica'
-import { STATIC_QUERY } from '../Pilares/useTira'
+
+// Com reduced motion a cena não pina: tudo vem pronto e parado.
+const STATIC_QUERY = '(prefers-reduced-motion: reduce)'
 
 /** Prova fotográfica no varal: papel leve, preso por pregador no topo. */
 const PROVA: Material = {
@@ -42,9 +45,11 @@ const DESASSINA = 0.35
 
 const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v))
 
-/** Quanto a tira já se revelou: papel branco longe, foto no centro e depois. */
+/** Quanto a tira já se revelou: papel branco fora da tela, foto inteira
+    assim que ela entra. Mais tarde que isso, o quadro branco parado no pé
+    da janela parece imagem que não carregou. */
 export function revelacao(d: number): number {
-  return d <= 0 ? 1 : clamp(1 - (d - 0.05) * 2.2)
+  return clamp((0.85 - d) / 0.3)
 }
 
 /** O fio cede no meio: a flecha (px) cresce com a rolagem e volta ao repouso. */
@@ -79,13 +84,16 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
     // cima; o translate devolve o que o scroll levou, então o fecho fica
     // parado enquanto esta folha sobe. --cobre (0 a 1) deixa o CSS do fecho
     // crescer e subir um pouco. O translate sai antes de cada refresh do
-    // ScrollTrigger, pra não entrar na medida do pin.
+    // ScrollTrigger, pra não entrar na medida do pin. No toque quem segura
+    // o fecho é o pin dos Pilares, uma tela mais longo (useTira).
+    const noToque = window.matchMedia('(hover: none)').matches
     const pilares = document.querySelector<HTMLElement>('.pilares')
     let cobreAtual = -1
     const cobrir = (p: number) => {
       if (!pilares || Math.abs(p - cobreAtual) < 0.0005) return
       cobreAtual = p
-      pilares.style.translate = p > 0 ? `0 ${(p * window.innerHeight).toFixed(1)}px` : ''
+      if (!noToque)
+        pilares.style.translate = p > 0 ? `0 ${(p * window.innerHeight).toFixed(1)}px` : ''
       pilares.style.setProperty('--cobre', p.toFixed(4))
     }
     const antesDoRefresh = () => {
@@ -111,6 +119,12 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
       }
     }
     medirFitas()
+    let fitasAMostra = false
+    const vigiaFitas = new IntersectionObserver((lista) => {
+      for (const e of lista) fitasAMostra = e.isIntersecting
+    })
+    const primeiraFita = section.querySelector('.sv-fita')
+    if (primeiraFita) vigiaFitas.observe(primeiraFita)
 
     // ---------- 3b. O varal ----------
     const varal = section.querySelector<HTMLElement>('.sv-varal')
@@ -168,12 +182,15 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
       const vh = window.innerHeight
 
       // fitas: base lenta, mais rápidas quanto mais rápida a rolagem
-      const porQuadro = velocidade / 60
+      // velocidades e alcances foram afinados em px da arte
+      const u = medidaDoPonto()
+      const porQuadro = velocidade / u / 60
       if (Math.abs(porQuadro) > 0.4) sentido = porQuadro > 0 ? 1 : -1
       const rapidez = 0.05 + Math.min(Math.abs(porQuadro), 80) * 0.028
       for (const f of fitas) {
-        if (!f.trilho) continue
-        f.x -= f.dir * sentido * rapidez * dt * 1000
+        // fora da tela não anda: cada passo repinta a folha com a textura
+        if (!f.trilho || !fitasAMostra) continue
+        f.x -= f.dir * sentido * rapidez * u * dt * 1000
         if (f.x <= -f.w) f.x += f.w
         if (f.x > 0) f.x -= f.w
         f.trilho.style.transform = `translate3d(${f.x.toFixed(2)}px, 0, 0)`
@@ -183,7 +200,7 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
       if (varal && fio && fioSvg) {
         const vr = varal.getBoundingClientRect()
         if (vr.bottom > -vh * 0.2 && vr.top < vh * 1.2) {
-          const flecha = flechaDoFio(velocidade)
+          const flecha = flechaDoFio(velocidade / u)
           fio.setAttribute('d', `M0 2 Q 50 ${(2 + flecha).toFixed(2)} 100 2`)
           const fr = fioSvg.getBoundingClientRect()
           if (fx < -1e4) {
@@ -198,12 +215,12 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
             const box = p.el.getBoundingClientRect()
             const pivoX = box.left + box.width / 2
             const t = clamp((pivoX - fr.left) / Math.max(1, fr.width))
-            const sag = `${(4 * t * (1 - t) * flecha).toFixed(1)}px`
+            const sag = `${(4 * t * (1 - t) * flecha * u).toFixed(1)}px`
             p.el.style.setProperty('--sag', sag)
             // a inclinação do fio ali: o pedaço de fio da corda acompanha
-            const inclina = Math.atan((4 * (1 - 2 * t) * flecha) / Math.max(1, fr.width))
+            const inclina = Math.atan((4 * (1 - 2 * t) * flecha * u) / Math.max(1, fr.width))
             p.el.style.setProperty('--fio-ang', ((inclina * 180) / Math.PI).toFixed(3))
-            const perto = cursorFino ? proximidade(box, px, py) : 0
+            const perto = cursorFino ? proximidade(box, px, py, 140 * u) : 0
             const alvoMao =
               pega?.prova === p ? anguloDaMao(pivoX, box.top, px, py) - pega.offset : null
             p.estado = passo(
@@ -212,10 +229,10 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
                 prox: perto,
                 alavanca: clamp((py - box.top) / box.height),
                 lado: clamp((px - pivoX) / (box.width / 2), -1, 1),
-                vx: perto > 0 ? vx : 0,
-                vy: perto > 0 ? vy : 0,
+                vx: perto > 0 ? vx / u : 0,
+                vy: perto > 0 ? vy / u : 0,
                 // a rolagem vertical sacode o varal de lado
-                camAcc: aceleracao * 0.6,
+                camAcc: (aceleracao / u) * 0.6,
                 alvoMao,
               },
               p.material,
@@ -300,6 +317,24 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
     const onUp = (ev: PointerEvent) => {
       if (ev.pointerId === pega?.pointerId) soltarProva()
     }
+    // a cor nos quadros da folha: só o movimento real do cursor acende e
+    // apaga. O navegador também dispara eventos quando a página rola debaixo
+    // do cursor parado; esses chegam na mesma posição de tela
+    let aceso: HTMLElement | null = null
+    let telaX = NaN
+    let telaY = NaN
+    const onCor = (ev: PointerEvent) => {
+      if (ev.pointerType === 'touch' || (ev.screenX === telaX && ev.screenY === telaY)) return
+      telaX = ev.screenX
+      telaY = ev.screenY
+      const alvo =
+        ev.target instanceof Element ? ev.target.closest<HTMLElement>('.sv-quadro') : null
+      if (alvo === aceso) return
+      aceso?.classList.remove('is-cor')
+      alvo?.classList.add('is-cor')
+      aceso = alvo
+    }
+    window.addEventListener('pointermove', onCor, { passive: true })
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onUp)
@@ -311,8 +346,11 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
 
     return () => {
       gsap.ticker.remove(tique)
+      vigiaFitas.disconnect()
       st.kill()
       ScrollTrigger.removeEventListener('refreshInit', antesDoRefresh)
+      window.removeEventListener('pointermove', onCor)
+      aceso?.classList.remove('is-cor')
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)

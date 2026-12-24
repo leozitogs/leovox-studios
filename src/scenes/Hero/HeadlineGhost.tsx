@@ -12,6 +12,7 @@
 
 import { type RefObject, useEffect } from 'react'
 import { gsap } from '../../lib/gsap'
+import { aoMudar, temMovimento } from '../../lib/som'
 
 interface HeadlineGhostProps {
   rootRef: RefObject<HTMLDivElement | null>
@@ -66,7 +67,16 @@ export function HeadlineGhost({ rootRef }: HeadlineGhostProps) {
       { '--sweep': '130%', duration: 0.9, ease: 'power2.inOut' },
     )
 
+    // sem movimento, a luz volta pro começo e espera
+    const segue = () => {
+      if (temMovimento()) sweep.play()
+      else sweep.pause(0)
+    }
+    segue()
+    const parou = aoMudar(segue)
+
     return () => {
+      parou()
       window.removeEventListener('mousemove', onMove)
       sweep.kill()
       gsap.killTweensOf(root)

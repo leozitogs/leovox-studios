@@ -3,6 +3,7 @@
 // cada trecho afina até virar nada, sem transparência. Função pura do
 // progresso, então a volta é a ida ao contrário.
 
+import { nitidez } from '../../lib/ponto'
 import { FOTO, SILHUETA } from './silhueta'
 
 const PASSO = 5 // px da foto entre amostras
@@ -80,7 +81,7 @@ export function pintarContorno(canvas: HTMLCanvasElement, progresso: number): vo
   const altura = canvas.offsetHeight
   const c = canvas.getContext('2d')
   if (!c || !largura || !altura) return
-  const ppp = Math.min(window.devicePixelRatio || 1, 2)
+  const ppp = nitidez(largura, altura)
   const w = Math.round(largura * ppp)
   const h = Math.round(altura * ppp)
   if (canvas.width !== w || canvas.height !== h) {

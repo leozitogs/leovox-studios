@@ -20,7 +20,7 @@ function gritarBotao(ev: MouseEvent<HTMLAnchorElement>) {
 
 export function Contato({ children }: { children?: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
-  const { plano } = useMegafone()
+  const { plano, pronto } = useMegafone()
   useContato(ref)
 
   return (
@@ -110,7 +110,9 @@ export function Contato({ children }: { children?: ReactNode }) {
           aria-label="Gritar no megafone"
           aria-describedby="ct-dica"
         >
-          {plano ? <img src="/commons/megafone.webp" alt="" draggable={false} /> : null}
+          {/* o desenho parado segura o lugar até o 3D entrar (ou fica, se
+              ele não vier): o cartaz nunca aparece sem o megafone */}
+          {plano || !pronto ? <img src="/commons/megafone.webp" alt="" draggable={false} /> : null}
         </button>
 
         {children}

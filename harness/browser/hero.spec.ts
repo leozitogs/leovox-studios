@@ -28,7 +28,7 @@ const montagem = () => {
   return {
     escala: Math.round(new DOMMatrix(photo.transform).a * 1e4) / 1e4,
     folga,
-    borda: Number.parseFloat(photo.getPropertyValue('--photo-edge')),
+    borda: Number(/[\d.]+/.exec(photo.getPropertyValue('--photo-edge'))?.[0]),
     canto: frame.borderTopLeftRadius,
     recorte: frame.clipPath,
     fita: Number(tape.opacity),
@@ -87,6 +87,7 @@ const contorno = ([de, ate]: [number, number]) => {
 }
 
 test('o contorno dos prédios some do meio pras pontas e volta', async ({ app }) => {
+  test.slow()
   const reduzido = test.info().project.name.includes('reduced-motion')
   const ir = (p: number) =>
     app.evaluate((v) => window.__LEOVOX_HARNESS__!.setProgress('hero', v), p)
@@ -96,10 +97,21 @@ test('o contorno dos prédios some do meio pras pontas e volta', async ({ app })
     expect(await app.evaluate(contorno, [0, 1] as [number, number])).toBe(0)
     return
   }
+  // sem barra de rolagem, o navegador de teste perde 15 px reservados na
+  // abertura: a ida e volta remede a tela antes da comparação
+  await ir(0.05)
   await ir(0)
   await expect.poll(meio).toBeGreaterThan(0.01)
   await expect.poll(ponta).toBeGreaterThan(0.01)
-  const inteira = await ponta()
+  // a linha ainda entra por alguns quadros: a medida vale quando assenta
+  let inteira = -1
+  await expect
+    .poll(async () => {
+      const antes = inteira
+      inteira = await ponta()
+      return inteira === antes
+    })
+    .toBe(true)
 
   await ir(0.15)
   await expect.poll(meio, { timeout: 4000 }).toBe(0)
@@ -165,15 +177,19 @@ test('a palavra troca no lugar, em branco, sem empurrar a frase', async ({ app }
     timeout: 4000,
   })
   // a classe chega antes do último suspiro do scrub: só mede com a caixa parada
+  // por 15 quadros desenhados. Contar tempo engana: sem placa de vídeo o
+  // Firefox congela, e a caixa congelada parece parada
   const caixa = () => app.locator('.headline-ghost .hl-b').boundingBox()
   await expect
     .poll(
       async () => {
         const uma = JSON.stringify(await caixa())
-        await app.waitForTimeout(150)
+        await app.evaluate(async () => {
+          for (let i = 0; i < 15; i += 1) await new Promise(requestAnimationFrame)
+        })
         return uma === JSON.stringify(await caixa())
       },
-      { timeout: 5000 },
+      { timeout: 10_000 },
     )
     .toBe(true)
   const antes = await caixa()

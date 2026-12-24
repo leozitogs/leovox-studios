@@ -4,12 +4,11 @@
 // pra sempre.
 
 import { useEffect, useRef, type RefObject } from 'react'
+import { fundos } from '../../lib/formatos'
 import { combineMarks, type Marks } from './progressMath'
 
 const KEY_IMAGES = [
-  '/background/bg-predios.webp',
   '/background/bg-predios-frente.webp',
-  '/textures/texture-paper.jpg',
   '/branding/typography/leovox-grafism.webp',
   '/branding/mascot/mascot-full-body/mascot-hero-fallback.webp',
 ]
@@ -34,7 +33,7 @@ export function useLoadProgress(): RefObject<number> {
     })
 
     // o video do hero ja esta montado (fora de tela, atras do loader)
-    const video = document.querySelector<HTMLVideoElement>('.hero-mascote')
+    const video = document.querySelector<HTMLVideoElement>('.hero video')
     if (!video || video.readyState >= 4) {
       marks.video = 1
     } else {
@@ -45,17 +44,23 @@ export function useLoadProgress(): RefObject<number> {
       video.addEventListener('canplaythrough', onReady, { once: true })
     }
 
+    // os dois fundos grandes dependem do formato que o navegador abre
     let loaded = 0
-    KEY_IMAGES.forEach((src) => {
+    const total = KEY_IMAGES.length + 2
+    const carrega = (src: string) => {
       const img = new Image()
       const done = () => {
         loaded += 1
-        marks.images = loaded / KEY_IMAGES.length
+        marks.images = loaded / total
         update()
       }
       img.onload = done
       img.onerror = done
       img.src = src
+    }
+    KEY_IMAGES.forEach(carrega)
+    void fundos().then((srcs) => {
+      if (alive) srcs.forEach(carrega)
     })
 
     if (document.readyState === 'complete') {

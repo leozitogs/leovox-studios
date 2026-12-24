@@ -20,7 +20,7 @@
      da borda, fora do box, sem mexer no layout nem na conta do pin.
      O manifesto pinta depois do hero, entao a sombra cobre o sulco
      com off-white nos dois lados. */
-  box-shadow: 0 -2px 0 0 var(--color-offwhite);
+  box-shadow: 0 calc(-2 * var(--ponto)) 0 0 var(--color-offwhite);
 }
 
 /* as ondas acompanham a leitura: caixa sticky de um viewport que
@@ -82,7 +82,7 @@
 
 .mf-act-nav-track {
   position: relative;
-  width: 4px;
+  width: calc(4 * var(--ponto));
   height: 3rem;
   background: rgb(34 34 34 / 52%);
   transition:
@@ -100,7 +100,7 @@
 }
 
 .mf-act-nav-btn.is-active .mf-act-nav-track {
-  width: 10px;
+  width: calc(10 * var(--ponto));
   background: rgb(34 34 34 / 63%);
 }
 
@@ -109,7 +109,7 @@
 }
 
 .mf-act-nav-btn:focus-visible {
-  outline: 2px solid var(--color-black);
+  outline: calc(2 * var(--ponto)) solid var(--color-black);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -135,7 +135,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: url('/textures/texture-paper.jpg') top center / 1440px auto repeat-y;
+  background: var(--papel) top center / max(100%, 1440 * var(--ponto)) auto repeat-y;
   filter: grayscale(1);
   mix-blend-mode: multiply;
   opacity: calc(0.18 * var(--paper-lines, 1));
@@ -169,7 +169,7 @@
   inset: 0 0 auto;
   z-index: 0;
   height: 100vh;
-  background: url('/textures/texture-paper.jpg') center / cover no-repeat;
+  background: var(--papel) center / cover no-repeat;
   mix-blend-mode: multiply;
   opacity: calc(0.26 * var(--paper-lines, 1));
   transform: scaleY(-1);
@@ -194,7 +194,7 @@
   align-items: flex-start;
   justify-content: center;
   gap: 2.2rem;
-  padding: 14vh 8vw 14vh 10vw;
+  padding: 14vh calc(8 * var(--arte) + var(--sobra)) 14vh calc(10 * var(--arte) + var(--sobra));
   color: var(--color-black);
   text-align: left;
 }
@@ -263,7 +263,7 @@
 @keyframes mf-pop {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(calc(28 * var(--ponto)));
   }
   to {
     opacity: 1;
@@ -321,13 +321,13 @@
 .mf-title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(4.5rem, 13vw, 13.5rem);
+  font-size: clamp(4.5rem, 13 * var(--arte), 13.5rem);
   line-height: 0.98;
   letter-spacing: -0.02em;
 }
 
 .mf-title-2 {
-  font-size: clamp(4.5rem, 13.5vw, 14rem);
+  font-size: clamp(4.5rem, 13.5 * var(--arte), 14rem);
   line-height: 0.96;
   letter-spacing: -0.025em;
 }
@@ -421,8 +421,8 @@
   font-family: var(--font-display);
   font-weight: 400;
   text-transform: uppercase;
-  font-size: clamp(1.4rem, 2.2vw, 2.4rem);
-  line-height: 2.5vw;
+  font-size: clamp(1.4rem, 2.2 * var(--arte), 2.4rem);
+  line-height: calc(2.5 * var(--arte));
   letter-spacing: 0.01em;
   margin-top: 1.5rem;
 }
@@ -435,7 +435,7 @@
 /* a numeração mora no recuo à esquerda do texto */
 .mf-num {
   position: absolute;
-  left: -4.6vw;
+  left: calc(-4.6 * var(--arte));
   top: 50%;
   translate: 0 -50%;
   font-family: var(--font-numeric);
@@ -519,7 +519,7 @@
   z-index: 1;
   display: block;
   transform: rotate(var(--r));
-  filter: drop-shadow(4px 5px 0 rgb(34 34 34 / 22%));
+  filter: drop-shadow(calc(4 * var(--ponto)) calc(5 * var(--ponto)) 0 rgb(34 34 34 / 22%));
   transition:
     transform 0.26s cubic-bezier(0.215, 0.61, 0.355, 1),
     filter 0.26s cubic-bezier(0.215, 0.61, 0.355, 1);
@@ -538,8 +538,8 @@
 }
 
 .mf-st:hover {
-  transform: rotate(calc(var(--r) - 3deg)) translateY(-3px);
-  filter: drop-shadow(7px 8px 0 rgb(34 34 34 / 22%));
+  transform: rotate(calc(var(--r) - 3deg)) translateY(calc(-3 * var(--ponto)));
+  filter: drop-shadow(calc(7 * var(--ponto)) calc(8 * var(--ponto)) 0 rgb(34 34 34 / 22%));
 }
 
 .mf-ato.is-on .mf-st {
@@ -550,7 +550,7 @@
 @keyframes mf-cola {
   from {
     opacity: 0;
-    transform: translateY(-14px) scale(1.12) rotate(calc(var(--r) + 8deg));
+    transform: translateY(calc(-14 * var(--ponto))) scale(1.12) rotate(calc(var(--r) + 8deg));
   }
   to {
     opacity: 1;
@@ -562,7 +562,7 @@
    composição do desenho do PO vale em qualquer altura de janela */
 .mf-titulo-1 {
   position: relative;
-  font-size: clamp(4.5rem, 13vw, 13.5rem);
+  font-size: clamp(4.5rem, 13 * var(--arte), 13.5rem);
 }
 
 .mf-st-claquete {
@@ -574,34 +574,34 @@
 
 .mf-st-rec {
   position: relative;
-  width: 7.5vw;
-  min-width: 64px;
-  margin: 0 0 -3.4rem 1vw;
+  width: calc(7.5 * var(--arte));
+  min-width: calc(64 * var(--ponto));
+  margin: 0 0 -3.4rem var(--arte);
   --sd: 0.9s;
 }
 
 .mf-st-exclamacao {
-  left: calc(100% + 1.5vw);
-  top: -0.6vw;
-  width: 19.5vw;
-  min-width: 88px;
+  left: calc(100% + 1.5 * var(--arte));
+  top: calc(-0.6 * var(--arte));
+  width: calc(19.5 * var(--arte));
+  min-width: calc(88 * var(--ponto));
   --sd: 1.35s;
 }
 
 /* as recusas ganham La Ursa e um estouro pequeno do lado */
 .mf-st-urso {
-  right: 15vw;
+  right: calc(15 * var(--arte) + var(--sobra));
   bottom: 7vh;
-  width: 13vw;
-  min-width: 88px;
+  width: calc(13 * var(--arte));
+  min-width: calc(88 * var(--ponto));
   --sd: 1.9s;
 }
 
 .mf-st-estouro {
-  right: 9vw;
+  right: calc(9 * var(--arte) + var(--sobra));
   bottom: 24vh;
-  width: 5.5vw;
-  min-width: 40px;
+  width: calc(5.5 * var(--arte));
+  min-width: calc(40 * var(--ponto));
   --sd: 2.15s;
 }
 
@@ -636,16 +636,16 @@
 }
 
 .mf-t1 {
-  font-size: clamp(1.6rem, 4.2vw, 4.6rem);
+  font-size: clamp(1.6rem, 4.2 * var(--arte), 4.6rem);
 }
 
 .mf-t2 {
-  font-size: clamp(2.2rem, 6.4vw, 7rem);
+  font-size: clamp(2.2rem, 6.4 * var(--arte), 7rem);
   margin-top: 0.08em;
 }
 
 .mf-t3 {
-  font-size: clamp(4rem, 16vw, 16rem);
+  font-size: clamp(4rem, 16 * var(--arte), 16rem);
   line-height: 1;
   margin-top: 0.06em;
 }
@@ -668,7 +668,7 @@
 }
 
 .mf-t3 .mf-ch:hover .mf-chi {
-  transform: rotate(var(--jr, 0deg)) translateY(calc(var(--jy, 0px) - 10px));
+  transform: rotate(var(--jr, 0deg)) translateY(calc(var(--jy, 0px) - 10 * var(--ponto)));
 }
 
 /* IGNORA: bloco verde chapado que carimba na página */
@@ -727,10 +727,10 @@
    A altura vem do canvas (a que a tinta pede pra largura). */
 .mf-081r {
   position: absolute;
-  right: 7vw;
+  right: calc(7 * var(--arte) + var(--sobra));
   /* desce pra perto da DIVISÃO e entorta, como colado à mão (PO, 2026-12-14) */
   top: 38vh;
-  width: 24vw;
+  width: calc(24 * var(--arte));
   rotate: -7deg;
   pointer-events: none;
 }
@@ -741,10 +741,10 @@
 
 .mf-081r-k {
   position: absolute;
-  right: 0.5vw;
-  top: calc(100% + 0.6vw);
+  right: calc(0.5 * var(--arte));
+  top: calc(100% + 0.6 * var(--arte));
   font-family: var(--font-hand);
-  font-size: clamp(1.3rem, 2.2vw, 2.4rem);
+  font-size: clamp(1.3rem, 2.2 * var(--arte), 2.4rem);
   white-space: nowrap;
   color: var(--color-gray-dark);
   transform: rotate(-4deg);
@@ -758,14 +758,18 @@
 /* halftone fechando o canto da página */
 .mf-ht {
   position: absolute;
-  right: -9vw;
-  top: -9vw;
-  width: 36vw;
-  height: 36vw;
+  right: calc(-9 * var(--arte));
+  top: calc(-9 * var(--arte));
+  width: calc(36 * var(--arte));
+  height: calc(36 * var(--arte));
   pointer-events: none;
   opacity: 0.12;
-  background-image: radial-gradient(circle, var(--color-black) 1.4px, transparent 1.5px);
-  background-size: 11px 11px;
+  background-image: radial-gradient(
+    circle,
+    var(--color-black) calc(1.4 * var(--ponto)),
+    transparent calc(1.5 * var(--ponto))
+  );
+  background-size: calc(11 * var(--ponto)) calc(11 * var(--ponto));
   -webkit-mask-image: radial-gradient(circle at 70% 30%, #000 0%, transparent 66%);
   mask-image: radial-gradient(circle at 70% 30%, #000 0%, transparent 66%);
 }
@@ -775,10 +779,15 @@
 .mf-aqui {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(1.9rem, 5.6vw, 6rem);
+  font-size: clamp(1.9rem, 5.6 * var(--arte), 6rem);
   line-height: 1.06;
   letter-spacing: -0.012em;
-  max-width: 80vw;
+  max-width: calc(80 * var(--arte));
+}
+
+/* a pontuação não cai sozinha na linha de baixo */
+.mf-junto {
+  white-space: nowrap;
 }
 
 .mf-aq {
@@ -860,7 +869,7 @@
 
 .mf-wl {
   display: block;
-  font-size: clamp(4rem, 12vw, 12rem);
+  font-size: clamp(4rem, 12 * var(--arte), 12rem);
   white-space: nowrap;
   opacity: 0;
 }
@@ -876,7 +885,7 @@
 @keyframes mf-rise-w {
   from {
     opacity: 0;
-    transform: translateY(80px);
+    transform: translateY(calc(80 * var(--ponto)));
   }
   to {
     opacity: 1;
@@ -898,8 +907,8 @@
    uma volta e cai no fim de DESENVOLVA */
 .mf-encosta {
   position: absolute;
-  left: calc(100% + 2vw);
-  top: -1.6vw;
+  left: calc(100% + 2 * var(--arte));
+  top: calc(-1.6 * var(--arte));
   display: grid;
   gap: 0.15rem;
   font-family: var(--font-hand);
@@ -912,20 +921,20 @@
 }
 
 .mf-enc-1 {
-  font-size: clamp(2rem, 3.6vw, 3.8rem);
+  font-size: clamp(2rem, 3.6 * var(--arte), 3.8rem);
   line-height: 1;
 }
 
 .mf-enc-2 {
-  font-size: clamp(1.3rem, 2.1vw, 2.3rem);
+  font-size: clamp(1.3rem, 2.1 * var(--arte), 2.3rem);
   line-height: 1.1;
 }
 
 .mf-enc-arrow {
   position: absolute;
-  left: calc(100% - 6vw);
-  top: 5.4vw;
-  width: clamp(100px, 10vw, 170px);
+  left: calc(100% - 6 * var(--arte));
+  top: calc(5.4 * var(--arte));
+  width: clamp(100 * var(--ponto), 10 * var(--arte), 170 * var(--ponto));
   color: var(--color-gray-dark);
   overflow: visible;
   pointer-events: none;
@@ -963,15 +972,15 @@
    de SONHOS., com LEOVOX. em verde chapado */
 .mf-fecho {
   position: absolute;
-  left: calc(100% + 2.2vw);
-  top: 14.5vw;
+  left: calc(100% + 2.2 * var(--arte));
+  top: calc(14.5 * var(--arte));
 }
 
 /* o selo em Lost in South (decisão 88) */
 .mf-selo {
   position: relative;
   font-family: var(--font-seal);
-  font-size: clamp(2rem, 3.4vw, 4rem);
+  font-size: clamp(2rem, 3.4 * var(--arte), 4rem);
   line-height: 1;
   --sr: -7deg;
   --sy: 0;
@@ -1049,16 +1058,28 @@
 
 .manifesto.is-static .mf-st:hover {
   transform: rotate(var(--r));
-  filter: drop-shadow(4px 5px 0 rgb(34 34 34 / 22%));
+  filter: drop-shadow(calc(4 * var(--ponto)) calc(5 * var(--ponto)) 0 rgb(34 34 34 / 22%));
 }
 
 .manifesto.is-static .mf-t3 .mf-ch:hover .mf-chi {
   transform: rotate(var(--jr, 0deg)) translateY(var(--jy, 0px));
 }
 
-/* ---------- Tablet e mobile ---------- */
+/* ---------- Tablet e celular deitados ---------- */
 
-@media (min-width: 768px) and (max-width: 1199px) {
+/* na tela baixa o pé do ato em vh é menor que o que mora nele: o bilhete do
+   Ato 4 e a La Ursa do Ato 1 */
+@media (max-width: 1199px) and (max-height: 599px) and (orientation: landscape) {
+  .mf-ato-1 {
+    padding-bottom: 22vw;
+  }
+
+  .mf-ato-4 {
+    padding-bottom: 9rem;
+  }
+}
+
+@media (max-width: 1199px) and (orientation: landscape) {
   .mf-ato {
     gap: clamp(1.4rem, 2.8vh, 2.2rem);
   }
@@ -1086,75 +1107,125 @@
   }
 }
 
-@media (max-width: 767px) {
+/* ---------- Celular e tablet em pé ----------
+   A mesma composição de 320 a 1199 px, medida pela largura: cada linha de
+   título vai de margem a margem, como cartaz, e os adesivos descem pro
+   respiro embaixo do texto. A altura do ato é a do conteúdo: aqui a tela
+   é comprida e o min-height do deitado abria um vão entre um ato e outro. */
+
+@media (max-width: 1199px) and (orientation: portrait) {
   .mf-ato {
-    padding: 12vh 6vw 12vh 12vw;
+    --pe: 9svh;
+    min-height: 0;
+    justify-content: flex-start;
+    gap: 6vw;
+    padding: 9svh 6vw var(--pe);
   }
 
-  .mf-recusas {
-    line-height: 1.15;
-    gap: 0.9rem;
+  .mf-kicker {
+    font-size: max(1.1rem, 2.4vw);
+    margin-bottom: -2vw;
   }
 
-  .mf-num {
-    left: -7.5vw;
+  /* Ato 1 */
+  .mf-ato-1 {
+    padding-bottom: calc(var(--pe) + 53vw + 1.6rem);
+  }
+
+  /* os três da coluna se medem pelo ato: claquete em cima, o resto no pé */
+  .mf-titulo-1 {
+    position: static;
+    font-size: inherit;
   }
 
   .mf-title-1 {
-    font-size: 15vw;
+    font-size: 18.4vw;
   }
 
-  /* reflow até 320px: os blocos gigantes medem pela largura da tela */
-  .mf-title-2 {
-    font-size: 17vw;
+  .mf-recusas {
+    gap: 3.6vw;
+    margin-top: 2vw;
+    font-size: clamp(1.25rem, 5.5vw, 3rem);
+    line-height: 1.15;
   }
 
-  .mf-t1 {
-    font-size: 6.2vw;
+  .mf-recusas li {
+    padding-left: max(9vw, 1.9rem);
+    text-wrap: balance;
   }
 
-  .mf-t2 {
-    font-size: 8.6vw;
-  }
-
-  .mf-t3 {
-    font-size: 17vw;
-  }
-
-  .mf-wl {
-    font-size: 14vw;
-  }
-
-  /* no celular a frase ocupa a largura: a exclamação desce pra baixo
-     de "feio." */
-  .mf-st-exclamacao {
-    left: auto;
-    right: 2vw;
-    top: calc(100% + 3vw);
-    width: 20vw;
+  .mf-num {
+    left: 0;
+    top: 0.35rem;
+    translate: none;
+    font-size: max(1.1rem, 2.4vw);
   }
 
   .mf-note {
     top: auto;
-    bottom: -1.3em;
     right: 0;
+    bottom: -1.3em;
   }
 
-  /* no toque não há cursor: o convite some, a física também */
-  .mf-encosta {
-    display: none;
+  .mf-st-claquete {
+    left: auto;
+    right: 5vw;
+    /* o rem menos o px dele: zero no tamanho normal, desce com o cabeçalho
+       quando a letra do aparelho cresce */
+    top: calc(8svh + 3.5rem - 56px);
+    width: 23vw;
+  }
+
+  /* um adesivo por respiro da folha (PO, 2026-12-23): hang loose na margem
+     das recusas, La Ursa e paz nos dois lados do pé. Sem o estouro */
+  .mf-st-hang {
+    left: auto;
+    /* com a letra do aparelho ampliada, a frase precisa da margem: ele sai */
+    right: calc(4vw - (1rem - 16px) * 24);
+    top: calc(9svh + 2rem + 68vw);
+    width: 19vw;
+  }
+
+  .mf-st-paz {
+    left: auto;
+    right: 13vw;
+    top: auto;
+    bottom: calc(var(--pe) + 17vw);
+    width: 21vw;
   }
 
   .mf-st-urso {
-    right: 5vw;
-    bottom: 2vh;
-    width: 24vw;
+    left: 6vw;
+    right: auto;
+    bottom: var(--pe);
+    width: 42vw;
   }
 
   .mf-st-estouro {
-    right: 30vw;
-    bottom: 3vh;
-    width: 11vw;
+    display: none;
+  }
+
+  /* Ato 2: só a frase, sem adesivo (PO, 2026-12-22) */
+  .mf-title-2 {
+    font-size: 19.4vw;
+  }
+
+  .mf-st-rec,
+  .mf-st-exclamacao {
+    display: none;
+  }
+
+  /* Ato 3 */
+  .mf-t1 {
+    font-size: 8.4vw;
+  }
+
+  .mf-t2 {
+    font-size: 10.2vw;
+  }
+
+  .mf-t3 {
+    font-size: 22vw;
   }
 
   .mf-081r {
@@ -1162,35 +1233,27 @@
     right: auto;
     top: auto;
     align-self: flex-end;
-    width: 46vw;
-    margin: 2vh 0 6vh;
-  }
-
-  /* no celular a claquete volta a se medir pela seção */
-  .mf-titulo-1 {
-    position: static;
-  }
-
-  .mf-st-claquete {
-    left: auto;
-    right: 5vw;
-    top: 6vh;
-    width: 26vw;
-  }
-
-  .mf-enc-arrow {
-    display: none;
+    width: 62vw;
+    margin: 4vw 2vw 8vw 0;
   }
 
   .mf-081r-k {
-    font-size: 1.2rem;
+    font-size: max(1.3rem, 5vw);
   }
 
-  /* o respiro do título não existe no celular: a responsividade revê
-     estes dois na passada de responsividade */
-  .mf-st-hang,
-  .mf-st-paz {
-    display: none;
+  /* Ato 4 */
+  .mf-ato-4 {
+    padding-bottom: 22svh;
+  }
+
+  .mf-aqui {
+    max-width: none;
+    font-size: 9.6vw;
+    text-wrap: balance;
+  }
+
+  .mf-wl {
+    font-size: 16.4vw;
   }
 
   .mf-fecho {
@@ -1199,6 +1262,52 @@
     top: auto;
     display: flex;
     justify-content: flex-end;
-    margin-top: 1.4rem;
+    margin-top: 5vw;
+  }
+
+  .mf-selo {
+    font-size: 8.6vw;
+    transform-origin: right center;
+  }
+
+  /* o bilhete embaixo do selo: aqui quem encosta é o dedo. Os dois entram no
+     fluxo, pra letra ampliada empurrar em vez de cobrir */
+  .mf-wordmark {
+    display: grid;
+  }
+
+  .mf-fecho,
+  .mf-enc-arrow {
+    grid-area: 2 / 1;
+  }
+
+  .mf-encosta {
+    position: relative;
+    left: auto;
+    top: auto;
+    grid-row: 3;
+    justify-self: start;
+    max-width: 86vw;
+    margin: calc(3vw + 2.5rem - 40px) 0 0 1vw;
+    white-space: normal;
+  }
+
+  .mf-enc-1 {
+    font-size: max(1.8rem, 7vw);
+  }
+
+  .mf-enc-2 {
+    font-size: max(1.2rem, 4.6vw);
+  }
+
+  /* a mesma seta, deitada: sai do bilhete e sobe até SEUS */
+  .mf-enc-arrow {
+    position: relative;
+    left: auto;
+    top: auto;
+    align-self: end;
+    width: 17vw;
+    margin: 0 0 -1vw 14vw;
+    rotate: 90deg;
   }
 }

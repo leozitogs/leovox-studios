@@ -5,6 +5,7 @@
 
 import { useEffect, useRef } from 'react'
 import { gsap } from '../../lib/gsap'
+import { centesimo, medidaDoPonto, nitidez } from '../../lib/ponto'
 import { PAUTA, seguirCursor, tracarPauta } from './pauta'
 import './pauta.css'
 
@@ -24,9 +25,9 @@ export function PautaPalco() {
     let ultimo = Number.NaN
     const medir = () => {
       const r = canvas.getBoundingClientRect()
-      dpr = Math.min(2, window.devicePixelRatio || 1)
       w = r.width
       h = r.height
+      dpr = nitidez(w, h)
       canvas.width = Math.ceil(w * dpr)
       canvas.height = Math.ceil(h * dpr)
       ultimo = Number.NaN
@@ -46,14 +47,22 @@ export function PautaPalco() {
       const assinatura = rc.top * 1e-2 + cur.x * 1e-3 + cur.y * 1e-6 + cur.a + w
       if (Math.abs(assinatura - ultimo) < 1e-4) return
       ultimo = assinatura
-      const vw = window.innerWidth / 100
+      const l = centesimo()
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, w, h)
-      tracarPauta(ctx, w, h, h + PAUTA.origemVw * vw, PAUTA.passoVw * vw, {
-        x: cur.x - rc.left,
-        y: cur.y - rc.top,
-        a: cur.a,
-      })
+      tracarPauta(
+        ctx,
+        w,
+        h,
+        h + PAUTA.origemL * l,
+        PAUTA.passoL * l,
+        {
+          x: cur.x - rc.left,
+          y: cur.y - rc.top,
+          a: cur.a,
+        },
+        medidaDoPonto(),
+      )
     }
 
     medir()

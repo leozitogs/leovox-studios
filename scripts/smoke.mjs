@@ -63,7 +63,10 @@ try {
   let abriu = false
   for (let t = 0; t < ESPERA_LOADER; t++) {
     await page.waitForTimeout(1000)
-    if (await page.evaluate(() => !document.querySelector('.loader'))) {
+    // a cena da música espera uma escolha
+    const pede = page.locator('.som[data-fase="pede"] .som-com')
+    if (await pede.count()) await pede.click()
+    if (await page.evaluate(() => !document.querySelector('.loader, .som'))) {
       abriu = true
       break
     }

@@ -93,11 +93,10 @@ também roda `npm run test:browser:chromium` antes da entrega.
   no ffmpeg, saída VP8 yuva420p 24fps. Checklist de aceite: profile 0,
   alpha_mode 1 E alphaextract com mínimo perto de 0. Comando canônico e
   regras completas no README de `public/animation/`.
-- **Imagens**: 4K nos masters; conversão pra WebP/AVIF responsivo entra
-  antes do lançamento.
-- **Fontes**: ttf/otf direto durante o dev; conversão pra woff2 e
-  resolução da licença comercial da Extenda (cortes trial) são
-  bloqueios de lançamento.
+- **Imagens**: 4K nos originais; o site serve WebP ou AVIF. As pesadas saem de
+  `node scripts/imagens/leves.mjs`.
+- **Fontes**: o site serve só woff2 (`scripts/fontes/woff2.py`). Licenças na
+  decisão 112.
 
 ## Documentos
 

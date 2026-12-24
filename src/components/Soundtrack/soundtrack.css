@@ -2,10 +2,8 @@
    à direita, na altura do centro da pill do menu. Ali ele fica livre em
    todas as cenas do desktop: as réguas de Manifesto e Pilares ficam no meio
    da lateral e no rodapé, e o canto de baixo cruza o rodapé e o contador
-   dos Pilares (estudo de 2026-12-14). No celular a pill ocupa a largura do
-   topo, então o disco desce para o canto de baixo à direita, onde o polegar
-   alcança e o rodapé do Contato tem área vazia (à esquerda ele cobria o
-   texto do rodapé). O papel com contorno de tinta lê igual sobre o papel claro, o
+   dos Pilares (estudo de 2026-12-14). No celular ele vira o
+   selo do balão do menu (components/Menu). O papel com contorno de tinta lê igual sobre o papel claro, o
    preto do Hero e dos Pilares e o verde do Contato. */
 .soundtrack {
   position: fixed;
@@ -18,26 +16,59 @@
   gap: var(--space-2);
 }
 
-html.is-loading .soundtrack {
+html.is-loading .soundtrack:not([data-pouso='disco']) {
   visibility: hidden;
+}
+
+/* fim da abertura: o vinil que voou já é este disco, ainda sem papel. Com o
+   site no lugar, o papel cresce de trás dele, a partir do centro do vinil. */
+.soundtrack:is([data-pouso='disco'], [data-pouso='chegando']) .soundtrack-toggle {
+  opacity: 1;
+}
+
+.soundtrack:is([data-pouso='fora'], [data-pouso='disco']) .soundtrack-toggle::before {
+  visibility: hidden;
+}
+
+.soundtrack[data-pouso='chegando'] .soundtrack-toggle::before {
+  transform-origin: 46.3% 53.7%;
+  animation: papel-cresce 0.42s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes papel-cresce {
+  from {
+    transform: scale(0.5);
+  }
 }
 
 .soundtrack-toggle {
   position: relative;
   display: grid;
-  width: 56px;
-  height: 56px;
+  width: calc(56 * var(--ponto));
+  height: calc(56 * var(--ponto));
   place-items: center;
   padding: 0;
-  border: 2px solid var(--color-black);
+  border: 0;
   border-radius: 50%;
-  background: var(--color-offwhite);
-  box-shadow: 3px 3px 0 var(--color-black);
+  background: none;
   cursor: pointer;
+  isolation: isolate;
   transition:
     opacity var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1),
-    translate var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1);
+    translate var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* o papel é uma folha à parte: na abertura ele chega depois do disco */
+.soundtrack-toggle::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: calc(2 * var(--ponto)) solid var(--color-black);
+  border-radius: 50%;
+  background: var(--color-offwhite);
+  box-shadow: calc(3 * var(--ponto)) calc(3 * var(--ponto)) 0 var(--color-black);
+  content: '';
+  transition: box-shadow var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* desligado, o adesivo recua para não disputar atenção com a cena; volta
@@ -53,23 +84,29 @@ html.is-loading .soundtrack {
 
 /* o adesivo afunda ao ser apertado: a sombra dura some por baixo dele */
 .soundtrack-toggle:active {
-  translate: 3px 3px;
+  translate: calc(3 * var(--ponto)) calc(3 * var(--ponto));
+}
+
+.soundtrack-toggle:active::before {
   box-shadow: 0 0 0 var(--color-black);
 }
 
 .soundtrack-toggle:focus-visible {
   /* três anéis, papel, tinta e papel: o foco lê sobre o papel claro, o
      preto do Hero e dos Pilares e o verde do Contato */
-  outline: 3px solid var(--color-black);
-  outline-offset: 3px;
+  outline: calc(3 * var(--ponto)) solid var(--color-black);
+  outline-offset: calc(3 * var(--ponto));
+}
+
+.soundtrack-toggle:focus-visible::before {
   box-shadow:
-    3px 3px 0 var(--color-black),
-    0 0 0 9px var(--color-offwhite);
+    calc(3 * var(--ponto)) calc(3 * var(--ponto)) 0 var(--color-black),
+    0 0 0 calc(9 * var(--ponto)) var(--color-offwhite);
 }
 
 .disco {
-  width: 44px;
-  height: 44px;
+  width: calc(44 * var(--ponto));
+  height: calc(44 * var(--ponto));
   overflow: visible;
 }
 
@@ -96,7 +133,8 @@ html.is-loading .soundtrack {
 }
 
 /* tocando, o selo vira verde chapado: o único sinal de cor do botão */
-.soundtrack-toggle[aria-pressed='true'] .disco-selo {
+:is(.soundtrack-toggle, .menu-som)[aria-pressed='true'] .disco-selo,
+.menu-botao[data-tocando='true'] .disco-selo {
   fill: var(--color-green);
 }
 
@@ -130,7 +168,7 @@ html.is-loading .soundtrack {
   top: 50%;
   right: calc(100% + 0.75rem);
   padding: 0.1rem 0.5rem 0.2rem;
-  border: 2px solid var(--color-black);
+  border: calc(2 * var(--ponto)) solid var(--color-black);
   background: var(--color-offwhite);
   color: var(--color-black);
   font: 400 1rem/1.1 var(--font-hand);
@@ -152,39 +190,35 @@ html.is-loading .soundtrack {
 
 .soundtrack-aviso {
   display: block;
-  border: 2px solid var(--color-black);
+  border: calc(2 * var(--ponto)) solid var(--color-black);
   background: var(--color-offwhite);
   padding: var(--space-1) var(--space-2);
   color: var(--color-black);
   font: 500 var(--text-sm) var(--font-body);
 }
 
+/* no celular a trilha mora no menu do balão (components/Menu); aqui fica só
+   o aviso de falha, acima dele */
 @media (max-width: 767px) {
   .soundtrack {
     top: auto;
-    right: max(var(--space-3), env(safe-area-inset-right));
-    bottom: max(var(--space-3), env(safe-area-inset-bottom));
+    right: var(--space-3);
+    bottom: calc(max(var(--space-3), env(safe-area-inset-bottom)) + 6rem);
   }
 
   .soundtrack-toggle {
-    width: 52px;
-    height: 52px;
-  }
-
-  .disco {
-    width: 40px;
-    height: 40px;
-  }
-
-  /* sem hover no toque: a nota não abre do lado de fora */
-  .soundtrack-nota {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .soundtrack-toggle,
+  .soundtrack-toggle::before,
   .soundtrack-nota {
     transition: none;
+  }
+
+  .soundtrack[data-pouso] .soundtrack-toggle::before {
+    animation: none;
   }
 }

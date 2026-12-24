@@ -22,7 +22,7 @@
   padding: 0.5rem;
   overflow: hidden;
   background: rgba(17, 17, 17, 0.96);
-  border-radius: 10px;
+  border-radius: calc(10 * var(--ponto));
   white-space: nowrap;
   opacity: 0;
   visibility: hidden;
@@ -43,7 +43,7 @@
   right: 8rem; /* termina antes do CTA: cheia = atrás dos links */
   --p: 0;
   background: rgba(255, 255, 255, 0.09);
-  clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0 round 6px);
+  clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0 round calc(6 * var(--ponto)));
   pointer-events: none;
 }
 
@@ -86,9 +86,9 @@
 }
 
 .nav-link:focus-visible {
-  outline: 2px solid var(--color-green);
-  outline-offset: -2px;
-  border-radius: 8px;
+  outline: calc(2 * var(--ponto)) solid var(--color-green);
+  outline-offset: calc(-2 * var(--ponto));
+  border-radius: calc(8 * var(--ponto));
 }
 
 /* A janela do texto: as letras nascem de baixo dela no nascimento da
@@ -166,8 +166,8 @@
   left: 0;
   bottom: 0.45rem;
   width: 0;
-  height: 3px;
-  border-radius: 2px;
+  height: calc(3 * var(--ponto));
+  border-radius: calc(2 * var(--ponto));
   background: var(--color-green);
   opacity: 0;
   transition: opacity 0.35s ease;
@@ -189,7 +189,7 @@
   overflow: hidden;
   padding: 0;
   margin-right: 0.2rem;
-  border-radius: 7px;
+  border-radius: calc(7 * var(--ponto));
   background: transparent;
   opacity: 0; /* entra no fim da coreografia */
   transform: scale(0.7);
@@ -197,8 +197,8 @@
 
 /* o cartão fica branco no foco: o anel verde corre por fora dele */
 .nav-cta:focus-visible {
-  outline: 2px solid var(--color-green);
-  outline-offset: 2px;
+  outline: calc(2 * var(--ponto)) solid var(--color-green);
+  outline-offset: calc(2 * var(--ponto));
 }
 
 .nav-cta-card {
@@ -263,17 +263,24 @@
   }
 }
 
+/* No celular quem navega é o balão (components/Menu) */
+@media (max-width: 767px) {
+  .nav-pill {
+    display: none;
+  }
+}
+
 /* O canto suave: a curva entra e sai da reta sem degrau (superelipse), em
    vez do quarto de círculo. Onde o navegador ainda não desenha isso, fica
    o raio simples lá de cima. */
 @supports (corner-shape: squircle) {
   .nav-pill {
-    border-radius: 15px;
+    border-radius: calc(15 * var(--ponto));
     corner-shape: squircle;
   }
 
   .nav-cta {
-    border-radius: 11px;
+    border-radius: calc(11 * var(--ponto));
     corner-shape: squircle;
   }
 

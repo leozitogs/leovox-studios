@@ -71,13 +71,14 @@ export function papelMaterial(
   sombra: [number, number],
   luz: [number, number, number],
   c: Comuns = comuns,
+  papel: string = PAPEL,
 ) {
   return new ShaderMaterial({
     vertexShader: vertex,
     fragmentShader: fragment,
     side: FrontSide,
     uniforms: {
-      uPapel: { value: srgb(PAPEL) },
+      uPapel: { value: srgb(papel) },
       uTinta: { value: srgb(TINTA) },
       uLuz: { value: new Vector3(...luz) },
       uSombra: { value: new Vector2(...sombra) },
@@ -88,11 +89,11 @@ export function papelMaterial(
 }
 
 /** O contorno: casca virada do avesso, engordada em pixels de tela. */
-export function contornoMaterial(c: Comuns = comuns) {
+export function contornoMaterial(c: Comuns = comuns, tinta: string = TINTA) {
   return new ShaderMaterial({
     side: BackSide,
     uniforms: {
-      uTinta: { value: srgb(TINTA) },
+      uTinta: { value: srgb(tinta) },
       uTela: c.uTela,
       uTraco: c.uTraco,
     },

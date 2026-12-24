@@ -6,7 +6,7 @@
 import { type MouseEvent, useCallback } from 'react'
 import { irPara } from '../../lib/navegar'
 
-// a arte do globo (component-globe.png, 1674 x 1184) é uma elipse com o
+// a arte do globo (component-globe.webp, 1674 x 1184) é uma elipse com o
 // meio em (837, 592); o arco do texto corre por fora dela
 const CX = 837
 const CY = 592
@@ -28,7 +28,7 @@ export function GlobeHub() {
         </defs>
         <image
           className="globe-img"
-          href="/components/component-globe.png"
+          href="/components/component-globe.webp"
           width="1674"
           height="1184"
         />

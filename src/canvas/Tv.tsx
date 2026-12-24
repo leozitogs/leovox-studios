@@ -24,26 +24,12 @@ import {
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { elastico, mira as mirar, molar, type Mola } from '../lib/megafone'
+import { ARTES_TV, MODELO_TV } from './artes'
 import { controle, mudarTv, virarTv } from '../lib/tv'
 import { onda, ONDA_MAX, TELA_H, TELA_W, telaMaterial } from './telaMaterial'
 import { contornoMaterial, criarComuns, papelMaterial, TINTA } from './tintaMaterial'
 
-const MODELO = '/models/tv.glb'
-const ARTES = {
-  tela: '/textures/tv/fundador.webp',
-  grade: '/textures/tv/grade.webp',
-  marca: '/textures/tv/marca.webp',
-  'sticker-rec': '/commons/stickers/rec.webp',
-  'sticker-no-ar': '/commons/stickers/no-ar.webp',
-  'sticker-sem-corte': '/commons/stickers/sem-corte.webp',
-  'sticker-play': '/commons/stickers/play.webp',
-  'sticker-lvx': '/commons/stickers/lvx.webp',
-  'sticker-recife': '/commons/stickers/recife.webp',
-  'sticker-claquete': '/commons/stickers/claquete.webp',
-  'sticker-estouro': '/commons/stickers/estouro.webp',
-  'sticker-sonhos': '/commons/stickers/sonhos.webp',
-} as const
-const NOMES = Object.keys(ARTES) as (keyof typeof ARTES)[]
+const NOMES = Object.keys(ARTES_TV) as (keyof typeof ARTES_TV)[]
 
 // A pose de descanso: três quartos, mostrando o lado direito e o tampo,
 // onde moram os stickers do lado.
@@ -68,7 +54,7 @@ function vestir(cena: Group, artes: Texture[]) {
   })
   for (const m of malhas) {
     const nome = (m.material as MeshBasicMaterial).name
-    const arte = NOMES.indexOf(nome as keyof typeof ARTES)
+    const arte = NOMES.indexOf(nome as keyof typeof ARTES_TV)
     if (nome === 'tela') {
       // a foto entra crua no shader da tela, que faz a retícula e a onda
       const foto = artes[arte]!.clone()
@@ -120,8 +106,8 @@ const LENTE_R = 0.46
 const sai = (t: number) => 1 - Math.pow(1 - t, 2)
 
 export function Tv() {
-  const gltf = useLoader(GLTFLoader, MODELO)
-  const artes = useLoader(TextureLoader, Object.values(ARTES))
+  const gltf = useLoader(GLTFLoader, MODELO_TV)
+  const artes = useLoader(TextureLoader, Object.values(ARTES_TV))
   const { gl, scene, camera } = useThree()
 
   const { corpo, giro, tamanho, desvio, tela } = useMemo(() => {

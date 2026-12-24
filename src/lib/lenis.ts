@@ -1,5 +1,6 @@
 import Lenis from 'lenis'
 import { gsap, ScrollTrigger } from './gsap'
+import { medidaDoPonto } from './ponto'
 
 // Smooth scroll com Lenis (sucessor oficial do @studio-freight/lenis),
 // sincronizado com o ticker do GSAP para o ScrollTrigger não perder frame.
@@ -13,7 +14,14 @@ function onTick(time: number): void {
 export function initLenis(): Lenis {
   if (lenis) return lenis
 
-  lenis = new Lenis()
+  lenis = new Lenis({
+    // em 4K a página tem o dobro de px: sem isto, cada clique da roda
+    // andaria metade do filme
+    virtualScroll: (gesto) => {
+      if (gesto.event.type === 'wheel') gesto.deltaY *= medidaDoPonto()
+      return true
+    },
+  })
   lenis.on('scroll', ScrollTrigger.update)
 
   gsap.ticker.add(onTick)

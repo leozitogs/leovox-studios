@@ -5,12 +5,14 @@
 // cima de DESENVOLVA. No fechamento, a cena vira uma foto presa ao papel.
 
 import { useEffect, useRef, type RefObject } from 'react'
-import { onReveal } from '../../lib/reveal'
+import { onPrepara, onReveal } from '../../lib/reveal'
+import { tocaLaco } from '../../lib/som'
 import { PautaPalco } from '../../components/Pauta'
 import { GlobeHub } from './GlobeHub'
 import { HeadlineGhost } from './HeadlineGhost'
 import { PIXO_ALTURA, PIXO_CAMINHOS, PIXO_LARGURA, PIXO_TRACO } from './pixo'
 import { useHeroScroll } from './useHeroScroll'
+import { SEM_ALFA_NO_VIDEO, recortaMascote } from './mascoteSafari'
 import './hero.css'
 
 interface HeroProps {
@@ -24,6 +26,7 @@ export function Hero({ videoRef }: HeroProps) {
   const headlineRef = useRef<HTMLDivElement>(null)
   const grafismRef = useRef<SVGSVGElement>(null)
   const mascoteStaticRef = useRef<HTMLImageElement>(null)
+  const recorteRef = useRef<HTMLCanvasElement>(null)
 
   // O React não aplica o atributo muted no primeiro render (bug conhecido),
   // e sem muted o browser bloqueia o autoplay. Forçamos via DOM. O play
@@ -37,9 +40,7 @@ export function Hero({ videoRef }: HeroProps) {
     video.defaultMuted = true
 
     const tryPlay = () => {
-      video.play().catch(() => {
-        // autoplay bloqueado: o poster segura a cena
-      })
+      tocaLaco(video)
     }
 
     const off = onReveal(() => {
@@ -55,6 +56,13 @@ export function Hero({ videoRef }: HeroProps) {
       off()
       video.removeEventListener('canplay', tryPlay)
     }
+  }, [videoRef])
+
+  useEffect(() => {
+    const video = videoRef.current
+    const canvas = recorteRef.current
+    if (!video || !canvas) return
+    return recortaMascote(video, canvas)
   }, [videoRef])
 
   // Entrada da cena, em dois modos (decisão do PO): na primeira carga
@@ -75,6 +83,7 @@ export function Hero({ videoRef }: HeroProps) {
       section.classList.add('is-ready')
     }
 
+    const offPrepara = onPrepara(() => show(true))
     const offReveal = onReveal(() => show(true))
 
     let hiddenAt = 0
@@ -92,12 +101,22 @@ export function Hero({ videoRef }: HeroProps) {
     document.addEventListener('visibilitychange', onVisibility)
 
     return () => {
+      offPrepara()
       offReveal()
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
 
-  useHeroScroll(sectionRef, photoRef, frameRef, headlineRef, grafismRef, videoRef, mascoteStaticRef)
+  useHeroScroll(
+    sectionRef,
+    photoRef,
+    frameRef,
+    headlineRef,
+    grafismRef,
+    videoRef,
+    recorteRef,
+    mascoteStaticRef,
+  )
 
   return (
     <section
@@ -168,14 +187,32 @@ export function Hero({ videoRef }: HeroProps) {
           <div className="hero-predios" role="presentation" />
           <video
             ref={videoRef}
-            className="hero-mascote"
-            src="/animation/mascote-hero.webm"
-            poster="/branding/mascot/mascot-full-body/mascot-hero-fallback.webp"
+            className={SEM_ALFA_NO_VIDEO ? 'hero-mascote-fonte' : 'hero-mascote hero-mascote-vivo'}
+            src={
+              SEM_ALFA_NO_VIDEO
+                ? '/animation/mascote-hero-safari.mp4'
+                : '/animation/mascote-hero.webm'
+            }
+            poster={
+              SEM_ALFA_NO_VIDEO
+                ? undefined
+                : '/branding/mascot/mascot-full-body/mascot-hero-fallback.webp'
+            }
             preload="auto"
+            aria-hidden="true"
             muted
             loop
             playsInline
           />
+          {SEM_ALFA_NO_VIDEO && (
+            <canvas
+              ref={recorteRef}
+              className="hero-mascote hero-mascote-vivo hero-mascote-recorte"
+              width={1600}
+              height={900}
+              aria-hidden="true"
+            />
+          )}
           <img
             ref={mascoteStaticRef}
             className="hero-mascote hero-mascote-static"

@@ -5,13 +5,13 @@
 
 export const PAUTA = {
   cor: 'rgba(0, 0, 0, 0.1)',
-  /** distância entre linhas, em vw */
-  passoVw: 2.5,
-  /** primeira linha do Manifesto, em vw a partir do topo da seção */
-  origemVw: 9,
-  /** alcance do cursor, em px */
+  /** distância entre linhas, em centésimos da largura da arte (`--arte`) */
+  passoL: 2.5,
+  /** primeira linha do Manifesto, em `--arte` a partir do topo da seção */
+  origemL: 9,
+  /** alcance do cursor, em px da arte */
   raio: 170,
-  /** quanto a linha cede no centro do cursor, em px */
+  /** quanto a linha cede no centro do cursor, em px da arte */
   empurrao: 14,
 } as const
 
@@ -24,7 +24,8 @@ export interface Cursor {
 
 /** Traça a pauta num canvas de w por h (px CSS, transformação já
  *  aplicada). `origem` é o y de uma linha qualquer da grade, em px do
- *  canvas: as outras ficam a cada `passo` px pra cima e pra baixo. */
+ *  canvas: as outras ficam a cada `passo` px pra cima e pra baixo. `ponto`
+ *  é quantos px vale um px da arte (src/lib/ponto.ts). */
 export function tracarPauta(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -32,10 +33,12 @@ export function tracarPauta(
   origem: number,
   passo: number,
   cur: Cursor,
+  ponto = 1,
 ): void {
-  const { raio, empurrao } = PAUTA
+  const raio = PAUTA.raio * ponto
+  const empurrao = PAUTA.empurrao * ponto
   ctx.strokeStyle = PAUTA.cor
-  ctx.lineWidth = 1
+  ctx.lineWidth = ponto
   ctx.beginPath()
   const k0 = Math.ceil((-2 - origem) / passo)
   for (let k = k0; ; k += 1) {
@@ -52,7 +55,7 @@ export function tracarPauta(
     const x1 = Math.min(w, cur.x + raio * 1.5)
     ctx.moveTo(0, y)
     ctx.lineTo(x0, y)
-    for (let x = x0; x <= x1; x += 8) {
+    for (let x = x0; x <= x1; x += 8 * ponto) {
       const d2 = ((x - cur.x) ** 2 + (y - cur.y) ** 2) / (raio * raio)
       ctx.lineTo(x, y + lado * empurrao * cur.a * Math.exp(-d2 * 3))
     }

@@ -15,12 +15,33 @@ html {
   scroll-behavior: auto; /* o Lenis assume o scroll */
 }
 
-/* A direção de arte nasceu em 1920 x 1080. Acima dessa base, o menor
-   eixo escala os limites em rem sem deixar ultrawide inflar pelo eixo
-   horizontal. Em 4K, 1rem vira 32px e a proporção física é preservada. */
+/* A direção de arte nasceu em 1920 x 1080. Acima dessa base, o menor eixo
+   escala tudo junto, do 2K ao 16K, sem deixar o ultrawide inflar pela
+   largura. O `--ponto` é o pixel da arte: 1px até o Full HD, 2px em 4K, 4px
+   em 8K. Medida fixa de cena se escreve `calc(12 * var(--ponto))`; px cru só
+   dentro de SVG (o viewBox já escala) e no layout de celular. */
+:root {
+  --ponto: 1px;
+  /* um centésimo da largura da arte, e o que sobra de cada lado dela */
+  --arte: 1vw;
+  --sobra: 0px;
+}
+
+/* Ultrawide (21:9, 32:9): a arte para de crescer em 2,25 vezes a altura e
+   fica no meio. Quem se mede pela largura usa `--arte`; quem se ancora na borda
+   soma `--sobra`. O fundo continua de ponta a ponta. */
+@media (min-width: 1200px) and (min-aspect-ratio: 9 / 4) {
+  :root {
+    --arte: 2.25vh;
+    --sobra: calc(50vw - 112.5vh);
+  }
+}
+
 @media (min-width: 1920px) and (min-height: 900px) {
-  html {
-    font-size: clamp(16px, min(0.833333vw, 1.481481vh), 40px);
+  :root {
+    --ponto: max(1px, min(100vw / 1920, 100vh / 1080));
+    /* 100% é a letra que a pessoa escolheu no navegador: a escala soma nela */
+    font-size: calc(100% + 16 * (var(--ponto) - 1px));
   }
 }
 
@@ -145,7 +166,7 @@ html {
   content: '';
   position: absolute;
   inset: 0;
-  background: url('/textures/texture-paper-two.webp') center / cover;
+  background: var(--papel-dois) center / cover;
   filter: brightness(0.45);
   opacity: var(--paper-texture, 0);
 }
@@ -176,4 +197,8 @@ html {
   /* sem transform aqui: o GSAP dirige o yPercent e somaria com ele */
   visibility: hidden;
   pointer-events: none;
+}
+
+main:focus {
+  outline: none;
 }

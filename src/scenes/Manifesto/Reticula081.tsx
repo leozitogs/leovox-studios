@@ -7,6 +7,7 @@
 
 import { useEffect, useRef } from 'react'
 import { gsap } from '../../lib/gsap'
+import { medidaDoPonto, nitidez } from '../../lib/ponto'
 import { seguirCursor } from '../../components/Pauta/pauta'
 import { escalaEntrada, montarReticula, raioComLente, type Reticula } from './reticula'
 
@@ -27,6 +28,9 @@ export function Reticula081() {
     const cursor = seguirCursor(!estatico)
     const estado = { t: estatico ? 1 : 0 }
     let ret: Reticula | null = null
+    // tudo aqui é em px da arte; `u` leva pra tela
+    let u = 1
+    let larga = 0
     let w = 0
     let h = 0
     let vivo = true
@@ -37,8 +41,8 @@ export function Reticula081() {
       ctx.clearRect(0, 0, w, h)
       if (!ret || estado.t <= 0) return
       const box = canvas.getBoundingClientRect()
-      const cx = cursor.cur.x - box.left
-      const cy = cursor.cur.y - box.top
+      const cx = (cursor.cur.x - box.left) / u
+      const cy = (cursor.cur.y - box.top) / u
       const alcance = ret.celula * 12
       ctx.fillStyle = VERDE
       ctx.beginPath()
@@ -56,7 +60,9 @@ export function Reticula081() {
 
     // o número na largura da caixa, com a altura que a tinta pede
     const montar = () => {
-      w = caixa.offsetWidth
+      u = medidaDoPonto()
+      larga = caixa.offsetWidth
+      w = Math.round(larga / u)
       if (w < 2) return
       const medida = document.createElement('canvas').getContext('2d')
       if (!medida) return
@@ -65,7 +71,7 @@ export function Reticula081() {
       const escala = w / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight)
       const sobe = m.actualBoundingBoxAscent * escala
       h = Math.ceil((m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) * escala)
-      caixa.style.height = `${h}px`
+      caixa.style.height = `${h * u}px`
 
       const fora = document.createElement('canvas')
       fora.width = w
@@ -80,17 +86,21 @@ export function Reticula081() {
       for (let i = 0; i < alfa.length; i += 1) alfa[i] = dados[i * 4 + 3] ?? 0
       ret = montarReticula(alfa, w, h)
 
-      const dpr = Math.min(2, window.devicePixelRatio || 1)
+      const dpr = nitidez(w * u, h * u) * u
       canvas.width = Math.ceil(w * dpr)
       canvas.height = Math.ceil(h * dpr)
-      canvas.style.width = `${w}px`
-      canvas.style.height = `${h}px`
+      canvas.style.width = `${w * u}px`
+      canvas.style.height = `${h * u}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       pintar()
     }
 
     void document.fonts.load(`100px ${FONTE}`).then(() => vivo && montar())
-    const ro = new ResizeObserver(() => vivo && montar())
+    // montar escreve a altura da própria caixa: fora do ciclo do observador,
+    // e só quando a largura muda, senão ele se chama de volta
+    const ro = new ResizeObserver(() => {
+      requestAnimationFrame(() => vivo && caixa.offsetWidth !== larga && montar())
+    })
     ro.observe(caixa)
 
     // a lente só repinta enquanto o cursor mexe ou está perto

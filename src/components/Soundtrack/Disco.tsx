@@ -10,6 +10,8 @@
 
 import { useEffect, useRef } from 'react'
 import { gsap } from '../../lib/gsap'
+import type { Pouso } from '../../lib/som'
+import { FAIXAS } from './faixas'
 
 // o centro do disco e o pivô do braço, no viewBox 0 0 64 64
 const CENTRO = '29 35'
@@ -19,7 +21,13 @@ const BRACO_FORA = -20
 /** uma volta a 33⅓ rpm */
 const VOLTA_S = 1.8
 
-export function Disco({ tocando, calmo }: { tocando: boolean; calmo: boolean }) {
+interface DiscoProps {
+  tocando: boolean
+  calmo: boolean
+  pouso: Pouso
+}
+
+export function Disco({ tocando, calmo, pouso }: DiscoProps) {
   const discoRef = useRef<SVGGElement>(null)
   const bracoRef = useRef<SVGGElement>(null)
   const giro = useRef<gsap.core.Tween | null>(null)
@@ -48,28 +56,23 @@ export function Disco({ tocando, calmo }: { tocando: boolean; calmo: boolean }) 
   }, [])
 
   useEffect(() => {
-    const disco = discoRef.current
-    const braco = bracoRef.current
     const g = giro.current
-    if (!disco || !braco || !g) return
+    if (!g) return
     // o primeiro estado é o de partida: nada a animar
     if (primeira.current) {
       primeira.current = false
       if (!tocando) return
     }
-    gsap.killTweensOf(braco)
     velocidade.current?.kill()
     velocidade.current = null
 
     if (calmo) {
       g.pause()
-      gsap.set(braco, { rotation: tocando ? 0 : BRACO_FORA, svgOrigin: PIVO })
       return
     }
 
     if (tocando) {
-      // o braço desce, encosta e o prato pega velocidade
-      gsap.to(braco, { rotation: 0, svgOrigin: PIVO, duration: 0.45, ease: 'power2.inOut' })
+      // o braço encosta e o prato pega velocidade
       g.timeScale(0.001).play()
       velocidade.current = gsap.to(g, {
         timeScale: 1,
@@ -87,31 +90,47 @@ export function Disco({ tocando, calmo }: { tocando: boolean; calmo: boolean }) 
           g.pause()
         },
       })
-      gsap.to(braco, {
-        rotation: BRACO_FORA,
-        svgOrigin: PIVO,
-        duration: 0.5,
-        delay: 0.1,
-        ease: 'power2.inOut',
-      })
     }
   }, [tocando, calmo])
 
+  // o braço: na abertura ele espera o disco 3D pousar e brota do pivô
+  const escondido = useRef(pouso !== 'pronto')
+  useEffect(() => {
+    const braco = bracoRef.current
+    if (!braco) return
+    gsap.killTweensOf(braco)
+    if (pouso !== 'pronto') {
+      escondido.current = true
+      gsap.set(braco, { rotation: BRACO_FORA, scale: 0, svgOrigin: PIVO })
+      return
+    }
+    const rotation = tocando ? 0 : BRACO_FORA
+    if (calmo) {
+      gsap.set(braco, { rotation, scale: 1, svgOrigin: PIVO })
+      return
+    }
+    const brota = escondido.current ? 0.26 : 0
+    escondido.current = false
+    if (brota) gsap.to(braco, { scale: 1, svgOrigin: PIVO, duration: brota, ease: 'back.out(2)' })
+    gsap.to(braco, {
+      rotation,
+      svgOrigin: PIVO,
+      duration: tocando ? 0.45 : 0.5,
+      delay: tocando ? brota : 0.1,
+      ease: 'power2.inOut',
+      overwrite: false,
+    })
+  }, [tocando, calmo, pouso])
+
   return (
     <svg className="disco" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <g ref={discoRef}>
+      <g ref={discoRef} className="disco-prato">
         <circle className="disco-vinil" cx="29" cy="35" r="23" />
         <circle className="disco-sulco" cx="29" cy="35" r="19.5" />
         <circle className="disco-sulco" cx="29" cy="35" r="16" />
         {/* a faixa ondulada, desenhada à mão: luz no vinil */}
-        <path
-          className="disco-faixa"
-          d="M12.6 27.4c1.6-3.4 3.4-5.2 6-6.9 1.4 1.2 1.1 2.7 2.8 3.2 1.4.4 2.3-1.3 3.9-.9 1.1.3.8 2.1 1.9 2.6-1.8 1-3.3.4-4.8 1.6-1.2 1-.6 2.6-2.1 3.3-1.6.7-2.4-.9-4-.4-1.3.4-1.3 2-2.6 2.2-.9-1.6-1.6-3.2-1.1-4.7z"
-        />
-        <path
-          className="disco-faixa"
-          d="M45.6 43c-1.5 3.1-3.3 5-5.6 6.5-.9-1.3-.6-2.6-2-3-1.3-.4-2.1 1-3.5.7-.9-.3-.8-1.8-1.7-2.3 1.7-.9 3-.4 4.3-1.5 1.1-.9.6-2.3 1.9-3 1.5-.6 2.2.8 3.6.4 1.2-.4 1.2-1.8 2.3-2 .8 1.4 1.3 2.9.7 4.2z"
-        />
+        <path className="disco-faixa" d={FAIXAS[0]} />
+        <path className="disco-faixa" d={FAIXAS[1]} />
         <circle className="disco-selo" cx="29" cy="35" r="7.5" />
         <circle className="disco-furo" cx="29" cy="35" r="1.7" />
       </g>

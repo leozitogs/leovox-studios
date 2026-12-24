@@ -168,7 +168,7 @@
 .ct-texto {
   margin-top: calc(12 * var(--u));
   font-family: var(--font-body);
-  font-size: max(14px, calc(9.5 * var(--u)));
+  font-size: max(14 * var(--ponto), calc(9.5 * var(--u)));
   font-weight: 600;
   line-height: 1.5;
 }
@@ -178,7 +178,7 @@
      sem canto redondo (a Leovox arredonda só a pill, o 3D e o mascote).
      A placa estica com o texto; o traço não, que é non-scaling-stroke */
   --sombra: calc(4.6 * var(--u));
-  --traco: max(3px, calc(2.4 * var(--u)));
+  --traco: max(3 * var(--ponto), calc(2.4 * var(--u)));
   position: relative;
   display: inline-block;
   margin-top: calc(15 * var(--u));
@@ -221,7 +221,7 @@
   position: relative;
   display: block;
   font-family: var(--font-display);
-  font-size: max(18px, calc(15 * var(--u)));
+  font-size: max(18 * var(--ponto), calc(15 * var(--u)));
   line-height: 1;
   letter-spacing: 0.01em;
   text-transform: uppercase;
@@ -235,7 +235,7 @@
   right: calc(-10 * var(--u));
   top: calc(13 * var(--u));
   width: calc(28 * var(--u));
-  min-width: 30px;
+  min-width: calc(30 * var(--ponto));
   overflow: visible;
   fill: var(--color-green);
   stroke: var(--color-black);
@@ -369,7 +369,7 @@
 }
 
 .ct-cta:focus-visible {
-  outline: 3px solid var(--color-black);
+  outline: calc(3 * var(--ponto)) solid var(--color-black);
   /* além do alcance da sombra levantada (1,4 x 4,6u): o anel não se
      funde com ela embaixo e à direita */
   outline-offset: calc(10 * var(--u));
@@ -440,7 +440,7 @@
 /* o topo do disco passa da borda do quadro em telas baixas e o
    contorno de fora seria cortado: o anel fica dentro da boca */
 .ct-megafone:focus-visible {
-  outline: max(4px, calc(2.5 * var(--u))) solid var(--color-black);
+  outline: max(4 * var(--ponto), calc(2.5 * var(--u))) solid var(--color-black);
   outline-offset: calc(-40 * var(--u));
 }
 
@@ -480,56 +480,111 @@
 }
 
 /* ---------- Em pé ----------
-   Desktop primeiro; em pé a arte se reempilha: convite em cima, megafone
-   saindo pela direita e a faixa mais alta. */
+   Celular e tablet: a tela final vira uma coluna, convite, megafone e a
+   faixa do rodapé, cada um no seu lugar. A coluna tem no mínimo a altura
+   da tela; em tela baixa ou com a letra ampliada ela cresce e rola, em vez
+   de um cobrir o outro. O megafone fica com a altura que sobra (--boca). */
 
 @media (max-aspect-ratio: 1/1) {
   .contato {
     --u: min(100vw / 400, 100vh / 800);
-    --ct-faixa-h: calc(150 * var(--u));
+    --margem: 6vw;
+    --titulo: min(25.2vw, 12.5vh);
+    --rodape: 10.6rem;
+    /* os raios sobem um quinto da boca: a folga separa do botão */
+    --folga: 0.22;
+    --boca: clamp(
+      34vw,
+      (93vh - 2 * var(--titulo) - 9.5rem - 4vw - var(--rodape)) / (1 + var(--folga)),
+      64vw
+    );
+  }
+
+  .ct-frente {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  /* a faixa preta é o próprio rodapé, que cresce com o texto */
+  .ct-faixa {
+    display: none;
   }
 
   .ct-convite {
-    left: calc(24 * var(--u));
-    right: calc(24 * var(--u));
-    top: calc(62 * var(--u));
-    bottom: auto;
+    position: static;
     width: auto;
+    padding: 7vh var(--margem) calc(var(--boca) * var(--folga));
   }
 
   .ct-titulo {
-    font-size: calc(80 * var(--u));
+    font-size: var(--titulo);
     translate: none;
   }
 
-  .ct-texto,
-  .ct-cta-texto {
-    font-size: max(14px, calc(15 * var(--u)));
-  }
-
-  .ct-cta {
-    height: calc(48 * var(--u));
-  }
-
   .ct-texto {
+    margin-top: 0.7rem;
+    font-size: max(0.95rem, 2.3vw);
     translate: 0 calc(var(--resto) * 4vh);
   }
 
   .ct-cta {
+    --u: clamp(1.05 * var(--ponto), 0.24vw, 1.9 * var(--ponto));
+    max-width: 100%;
+    margin-top: 1.1rem;
     translate: 0 calc(var(--resto) * 8vh);
   }
 
+  .ct-cta-texto {
+    font-size: max(1.1rem, calc(15 * var(--u)));
+    white-space: normal;
+  }
+
   .ct-megafone {
-    right: calc(40 * var(--u));
-    bottom: calc(190 * var(--u));
-    width: calc(270 * var(--u));
-    height: calc(270 * var(--u));
+    position: relative;
+    /* o braço do desenho parado passa na frente da faixa, como o do 3D */
+    z-index: 1;
+    right: auto;
+    bottom: auto;
+    flex: none;
+    align-self: flex-end;
+    width: var(--boca);
+    height: var(--boca);
+    margin: auto calc(var(--boca) * 0.18) 4vw 0;
+    padding: 0;
     /* aqui ele fica embaixo do convite: vem por último */
     translate: 0 calc(var(--resto) * 50vh);
   }
 
   .ct-ondas,
   .ct-onda-grito {
-    bottom: calc(300 * var(--u));
+    right: calc(var(--boca) * 0.68);
+    bottom: calc(var(--rodape) + 4vw + var(--boca) * 0.5);
+  }
+}
+
+/* no tablet sobra largura: os raios passam ao lado do botão */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .contato {
+    --folga: 0.14;
+  }
+}
+
+/* celular deitado e curto: a boca recua e os raios soltam o título */
+@media (max-height: 599px) and (min-aspect-ratio: 1/1) and (max-width: 779px) {
+  .ct-megafone {
+    right: calc(28 * var(--u));
+    width: calc(250 * var(--u));
+    height: calc(250 * var(--u));
+  }
+}
+
+/* sem WebGL, em pé: o desenho parado acompanha a boca */
+@media (max-aspect-ratio: 1/1) {
+  .ct-megafone img {
+    left: -52%;
+    top: -25%;
+    width: 173%;
   }
 }

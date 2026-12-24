@@ -1,9 +1,9 @@
 # Cabeçalhos da Cloudflare para os assets estáticos.
 # A CSP fica de fora até o inventário de origens fechar: GSAP escreve
 # estilo inline e o Three pode usar workers por blob.
-# O X-Robots-Tag deixa o site fora dos buscadores até o PO liberar.
+# O site está aberto aos buscadores (decisão 167, 2026-12-24). As telas de
+# erro seguem fora pelo meta robots de cada uma.
 /*
-  X-Robots-Tag: noindex, nofollow
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
@@ -12,3 +12,32 @@
 # Arquivos com hash no nome nunca mudam.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Arte e fonte sem hash no nome: valem um dia, e a troca chega na visita
+# seguinte.
+/fonts/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/models/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/audio/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/components/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/favicon/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/textures/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/background/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/branding/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/commons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/animation/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/works/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# O guarda da tela sem conexão: o navegador confere a cada visita.
+/sw.js
+  Cache-Control: no-cache

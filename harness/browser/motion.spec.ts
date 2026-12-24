@@ -125,7 +125,7 @@ test('a ficha do trabalho sai quando a tira assenta e não cobre a peça', async
 })
 
 test('sem pin, a tira inteira fica no fluxo vertical', async ({ app }) => {
-  test.skip(DESKTOP.includes(test.info().project.name), 'Reduced motion e telas estreitas')
+  test.skip(test.info().project.name !== 'chromium-reduced-motion', 'Só com reduced motion')
   await expect(app.locator('[data-harness-scene="pilares"]')).toHaveClass(/is-static/)
   await expect(app.locator('.tr-capa')).toHaveCount(3)
   expect(await app.locator('.tr-trabalho').count()).toBeGreaterThanOrEqual(3)

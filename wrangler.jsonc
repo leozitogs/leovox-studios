@@ -1,8 +1,8 @@
 // Hospedagem: Cloudflare Workers com assets estáticos (plano free).
 // O site está aberto (decisão do PO de 2026-12-14, licenças de fonte
 // resolvidas): a Cloudflare serve o dist/ direto, sem Worker na frente.
-// Cabeçalhos em public/_headers (inclusive o noindex, enquanto o PO não
-// libera os buscadores); o que não sobe, em public/.assetsignore.
+// Cabeçalhos em public/_headers; o que não sobe, em public/.assetsignore.
+// Aberto aos buscadores desde 2026-12-24 (robots.txt e sitemap.xml em public/).
 {
   "name": "leovox-studios",
   "compatibility_date": "2026-10-28",
@@ -11,6 +11,9 @@
   // Fechar de novo com senha: voltar "main": "worker/index.ts", "vars"
   // com PREVIEW_USER, "binding": "ASSETS" e "run_worker_first": true
   // (SDD 07-operacional/01-deploy).
+  // Fechar pra manutenção, com a tela "Rebobinando" (503): o mesmo, sem
+  // "vars" e com "main": "worker/manutencao.ts". Pra reabrir, tirar as três
+  // linhas e publicar de novo.
   "assets": {
     "directory": "./dist",
     // URL que não existe recebe a cena 404 (dist/404.html) com status 404.

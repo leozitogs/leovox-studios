@@ -19,6 +19,7 @@ import {
   passo,
   proximidade,
 } from './folhaFisica'
+import { medidaDoPonto } from '../../lib/ponto'
 import { STATIC_QUERY } from './useTira'
 
 const PROPS = ['--f-ang', '--f-rx', '--f-ry', '--f-lift'] as const
@@ -74,6 +75,9 @@ export function useFolhas(sectionRef: RefObject<HTMLElement | null>): void {
     let camV = 0
     let camAcc = 0
     let pega: { folha: Viva; offset: number; pointerId: number } | null = null
+    let puxou = false
+    let x0 = 0
+    let y0 = 0
 
     let raf = 0
     let ultimo = 0
@@ -126,9 +130,11 @@ export function useFolhas(sectionRef: RefObject<HTMLElement | null>): void {
         vivas.push({ f, box: f.el.getBoundingClientRect() })
       }
 
+      // a física foi afinada em px da arte
+      const u = medidaDoPonto()
       let agitado = pega !== null || Math.abs(camV) > 2
       for (const { f, box } of vivas) {
-        const perto = cursorFino ? proximidade(box, px, py) : 0
+        const perto = cursorFino ? proximidade(box, px, py, 140 * u) : 0
         const pivoX = box.left + box.width / 2
         const alvoMao = pega?.folha === f ? anguloDaMao(pivoX, box.top, px, py) - pega.offset : null
         f.estado = passo(
@@ -137,9 +143,9 @@ export function useFolhas(sectionRef: RefObject<HTMLElement | null>): void {
             prox: perto,
             alavanca: clamp((py - box.top) / box.height, 0, 1),
             lado: clamp((px - pivoX) / (box.width / 2), -1, 1),
-            vx: perto > 0 ? vx : 0,
-            vy: perto > 0 ? vy : 0,
-            camAcc,
+            vx: perto > 0 ? vx / u : 0,
+            vy: perto > 0 ? vy / u : 0,
+            camAcc: camAcc / u,
             alvoMao,
           },
           f.material,
@@ -175,6 +181,10 @@ export function useFolhas(sectionRef: RefObject<HTMLElement | null>): void {
     const onMove = (ev: PointerEvent) => {
       px = ev.clientX
       py = ev.clientY
+      if (pega && !puxou && Math.hypot(px - x0, py - y0) > 6) {
+        puxou = true
+        pega.folha.el.setPointerCapture?.(pega.pointerId)
+      }
       acordar()
     }
     const onSaiu = () => {
@@ -184,6 +194,7 @@ export function useFolhas(sectionRef: RefObject<HTMLElement | null>): void {
       fy = py
     }
     const onDown = (ev: PointerEvent) => {
+      puxou = false
       if (!cursorFino || ev.button !== 0 || ev.pointerType === 'touch') return
       const el = (ev.currentTarget as HTMLElement | null) ?? null
       const folha = folhas.find((f) => f.el === el)
@@ -192,7 +203,10 @@ export function useFolhas(sectionRef: RefObject<HTMLElement | null>): void {
       const box = folha.el.getBoundingClientRect()
       const mao = anguloDaMao(box.left + box.width / 2, box.top, ev.clientX, ev.clientY)
       pega = { folha, offset: mao - folha.estado.ang, pointerId: ev.pointerId }
-      folha.el.setPointerCapture?.(ev.pointerId)
+      // a captura espera o primeiro puxão: capturada já no toque, a folha
+      // roubaria o clique dos links que vivem nela
+      x0 = ev.clientX
+      y0 = ev.clientY
       folha.el.classList.add('is-pega')
       px = ev.clientX
       py = ev.clientY
@@ -206,12 +220,23 @@ export function useFolhas(sectionRef: RefObject<HTMLElement | null>): void {
       acordar()
     }
 
+    // puxar a folha não é clicar no link dela
+    const onClique = (ev: MouseEvent) => {
+      if (!puxou || ev.detail === 0) return
+      puxou = false
+      ev.preventDefault()
+      ev.stopPropagation()
+    }
+
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onUp)
     window.addEventListener('scroll', acordar, { passive: true })
     document.documentElement.addEventListener('pointerleave', onSaiu)
-    folhas.forEach((f) => f.el.addEventListener('pointerdown', onDown))
+    folhas.forEach((f) => {
+      f.el.addEventListener('pointerdown', onDown)
+      f.el.addEventListener('click', onClique, true)
+    })
 
     return () => {
       cancelAnimationFrame(raf)
@@ -222,6 +247,7 @@ export function useFolhas(sectionRef: RefObject<HTMLElement | null>): void {
       document.documentElement.removeEventListener('pointerleave', onSaiu)
       folhas.forEach((f) => {
         f.el.removeEventListener('pointerdown', onDown)
+        f.el.removeEventListener('click', onClique, true)
         f.el.classList.remove('is-pega')
         f.escrita = true
         limpar(f)

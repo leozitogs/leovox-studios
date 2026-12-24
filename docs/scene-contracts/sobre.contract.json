@@ -29,7 +29,8 @@
     "Fotos ainda não fornecidas são placeholders declarados por data-placeholder",
     "O elenco são provas no varal com a física da folha solta: cada uma é a miniatura do seu porta-card, em preto e branco, pendurada no fio pela própria corda; a cor só aparece no card aberto",
     "O menu Sobre leva a esta cena e a marca como corrente",
-    "Reduced motion e telas abaixo de 900px trazem a cena em fluxo, já revelada, circulada e assinada",
+    "Reduced motion traz a cena em fluxo, já revelada, circulada e assinada",
+    "No celular e no tablet em pé a cena é a mesma, viva: títulos de margem a margem, folha de contato quase na largura da tela, anotação entre o ano e a tira sem cobrir nada, também com a letra em 200%",
     "O varal tem o elenco (Eduardo, Kauan e Cauã); a prova clicada (ou Enter) abre o porta-card de acrílico em 3D, cada um com recorte, chapa impressa e cordinha próprios; a cordinha é simulada, não estica, passa pelo furo sem atravessar a chapa e assenta em poucos balanços; o acrílico tem reflexo de luz de borda dura, com a borda em retícula; o card balança, é arrastado pela mão e vira ao clique ou pelo botão Virar o card; Esc, Fechar ou um clique fora do card recolhem o card e devolvem o foco à prova; sem WebGL entra o card plano"
   ],
   "forbidden": [

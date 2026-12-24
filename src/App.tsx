@@ -3,6 +3,7 @@ import { PersistentCanvas } from './canvas/PersistentCanvas'
 import { Header } from './components/Header'
 import { ErrorHud } from './components/ErrorHud'
 import { Loader } from './components/Loader'
+import { Menu } from './components/Menu'
 import { Soundtrack } from './components/Soundtrack'
 import { destroyLenis, initLenis, stopLenis } from './lib/lenis'
 import { Contato } from './scenes/Contato'
@@ -28,12 +29,15 @@ export default function App() {
     <>
       {import.meta.env.DEV ? <ErrorHud /> : null}
       <Loader siteRef={siteRef} />
-      <div ref={siteRef} className="site">
+      {/* já nasce escondida: se a classe só entrasse no efeito do loader, o
+          site piscava por um quadro antes da abertura */}
+      <div ref={siteRef} className="site site-waiting">
         <PersistentCanvas />
         {/* o header vem antes do conteúdo: é o primeiro destino do Tab */}
         <Header />
         <Soundtrack mascotRef={mascotRef} />
-        <main>
+        <Menu />
+        <main tabIndex={-1}>
           <Hero videoRef={mascotRef} />
           <div className="story-paper">
             <div className="story-paper-bg" aria-hidden="true" />
