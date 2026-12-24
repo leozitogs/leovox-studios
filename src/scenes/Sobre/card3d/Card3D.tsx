@@ -11,6 +11,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useNitidez } from '../../../hooks/useNitidez'
 import { Environment, Lightformer } from '@react-three/drei'
 import {
   BackSide,
@@ -542,10 +543,11 @@ function Pendurado({ prova, verso, aoVirar, aoFora, saindo, aoSair, calmo }: Pro
 }
 
 export default function Card3D(props: Props) {
+  const nitidez = useNitidez()
   return (
     <Canvas
       className="ce3-canvas"
-      dpr={[1, 2]}
+      dpr={nitidez}
       gl={{ alpha: true, antialias: true }}
       camera={{ position: [0, 0.2, 9.5], fov: 30, near: 0.1, far: 60 }}
       aria-hidden="true"

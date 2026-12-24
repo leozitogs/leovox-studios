@@ -6,6 +6,7 @@
 // A ficha está sempre no DOM pra quem usa leitor de tela.
 
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Seguro } from '../../components/ErrorBoundary/Seguro'
 import { gsap } from '../../lib/gsap'
 import { getLenis, startLenis, stopLenis } from '../../lib/lenis'
 import type { Prova } from './conteudo'
@@ -144,7 +145,7 @@ export function CardElenco({ prova, origem, aoFechar }: Props) {
   const fundo = useRef<HTMLDivElement>(null)
   const [verso, setVerso] = useState(false)
   const [saindo, setSaindo] = useState(false)
-  const [tres] = useState(temWebgl)
+  const [tres, setTres] = useState(temWebgl)
   const [calmo, setCalmo] = useState(reduzido)
   const { ficha } = prova
   const id = `ce-nome-${prova.numero}`
@@ -205,17 +206,20 @@ export function CardElenco({ prova, origem, aoFechar }: Props) {
       <div ref={fundo} className="ce-fundo" onClick={fechar} aria-hidden="true" />
       {tres ? (
         <div className="ce3" aria-hidden="true">
-          <Suspense fallback={null}>
-            <Card3D
-              prova={prova}
-              verso={verso}
-              aoVirar={virar}
-              aoFora={fechar}
-              saindo={saindo}
-              aoSair={terminar}
-              calmo={calmo}
-            />
-          </Suspense>
+          {/* o pacote do card pode não baixar: entra o card plano */}
+          <Seguro aoCair={() => setTres(false)}>
+            <Suspense fallback={null}>
+              <Card3D
+                prova={prova}
+                verso={verso}
+                aoVirar={virar}
+                aoFora={fechar}
+                saindo={saindo}
+                aoSair={terminar}
+                calmo={calmo}
+              />
+            </Suspense>
+          </Seguro>
         </div>
       ) : (
         <CardPlano prova={prova} verso={verso} aoVirar={virar} />
@@ -225,7 +229,6 @@ export function CardElenco({ prova, origem, aoFechar }: Props) {
       <div className="sv-so-leitor">
         <h2 id={id}>{ficha.nome}</h2>
         <p>
-          {ficha.pendente ? 'Placeholder: ' : ''}
           {ficha.funcao}, prova {prova.numero} do elenco.
         </p>
         <ul role="list">

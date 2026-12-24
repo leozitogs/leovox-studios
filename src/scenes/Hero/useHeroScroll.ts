@@ -17,6 +17,8 @@
 
 import { type RefObject, useEffect } from 'react'
 import { gsap, ScrollTrigger } from '../../lib/gsap'
+import { paraLaco, temMovimento, tocaLaco } from '../../lib/som'
+import { centesimo, medidaDoPonto } from '../../lib/ponto'
 import { NAVEGOU_EVENT, QUADRO_LIVRE_EVENT } from '../../lib/navegar'
 import { pintarContorno } from './contorno'
 import { pixoEscrito } from './pixo'
@@ -33,6 +35,9 @@ const clamp01 = gsap.utils.clamp(0, 1)
 const PALAVRAS = ['SONHOS.', 'PROJETOS.', 'PLANOS.', 'NEGÓCIOS.', 'PRODUTOS.']
 const GLIFOS = '!<>-_/[]{}=+*^?#01'
 const TROCA_MS = 720
+/** Largura sobre altura: daqui pra baixo vale a composição em pé (a mesma
+ *  medida do @media em hero.css). */
+const EM_PE = 1
 const TROCA_INTERVALO_MS = 2600
 
 export function useHeroScroll(
@@ -42,6 +47,8 @@ export function useHeroScroll(
   headlineRef: RefObject<HTMLDivElement | null>,
   grafismRef: RefObject<SVGSVGElement | null>,
   videoRef: RefObject<HTMLVideoElement | null>,
+  /** no Safari, quem aparece é o canvas com o vídeo recortado */
+  recorteRef: RefObject<HTMLCanvasElement | null>,
   mascoteStaticRef: RefObject<HTMLImageElement | null>,
 ): void {
   useEffect(() => {
@@ -53,6 +60,7 @@ export function useHeroScroll(
     const headline = headlineRef.current
     const grafism = grafismRef.current
     const video = videoRef.current
+    const mascoteVivo = recorteRef.current ?? video
     const mascoteStatic = mascoteStaticRef.current
     if (
       !section ||
@@ -63,6 +71,7 @@ export function useHeroScroll(
       !headline ||
       !grafism ||
       !video ||
+      !mascoteVivo ||
       !mascoteStatic
     ) {
       return
@@ -132,7 +141,9 @@ export function useHeroScroll(
       const fs = parseFloat(css.fontSize)
       const baseX = headline.offsetLeft + stack.offsetLeft
       const baseY = headline.offsetTop + stack.offsetTop
-      const k1 = (W * 0.82) / parteA.offsetWidth
+      // no ultrawide a frase para de crescer, senão a segunda linha sai da tela
+      const L = centesimo(W, H) * 100
+      const k1 = (L * 0.82) / parteA.offsetWidth
       const topoA = H * 0.15
       // a linha de baixo cabe com a palavra mais longa da troca
       let maior = parteB.offsetWidth
@@ -143,6 +154,27 @@ export function useHeroScroll(
           ...PALAVRAS.map((w) => regua.measureText(`SEUS ${w}`).width + espaco * (w.length + 5)),
         )
       }
+      // tela em pé: o mascote ocupa a metade de baixo (hero.css) e a frase
+      // fica em cima da cabeça dele. A segunda linha recua pra direita:
+      // a cauda da assinatura desce pela esquerda
+      if (W / H <= EM_PE) {
+        // no tablet quem limita é a altura, pra linha não encostar no cabelo
+        const larga = Math.min(W * 0.9, H * 0.56)
+        const esq = (W - larga) / 2
+        const k = larga / parteA.offsetWidth
+        return {
+          a: {
+            x: esq - (baseX + parteA.offsetLeft),
+            y: topoA - (baseY + parteA.offsetTop),
+            s: k,
+          },
+          b: {
+            x: esq + larga * 0.36 - (baseX + parteB.offsetLeft),
+            y: topoA + fs * k * 0.9 - (baseY + parteB.offsetTop),
+            s: (larga * 0.64) / maior,
+          },
+        }
+      }
       const kb = (H * 0.12) / fs
       return {
         a: {
@@ -151,7 +183,7 @@ export function useHeroScroll(
           s: k1,
         },
         b: {
-          x: Math.min(W * 0.675, W * 0.96 - maior * kb) - (baseX + parteB.offsetLeft),
+          x: (W - L) / 2 + Math.min(L * 0.675, L * 0.96 - maior * kb) - (baseX + parteB.offsetLeft),
           y: topoA + fs * k1 * 0.84 - (baseY + parteB.offsetTop),
           s: kb,
         },
@@ -187,7 +219,7 @@ export function useHeroScroll(
     const iniciarTroca = () => {
       window.clearInterval(cicloTroca)
       cicloTroca = window.setInterval(() => {
-        if (document.hidden || heroForaDeQuadro) return
+        if (document.hidden || heroForaDeQuadro || !temMovimento()) return
         indicePalavra = (indicePalavra + 1) % PALAVRAS.length
         embaralhar(PALAVRAS[indicePalavra])
       }, TROCA_INTERVALO_MS)
@@ -224,14 +256,14 @@ export function useHeroScroll(
       if (ghost) gsap.set(ghost, { opacity: 1 })
       if (predios) predios.style.opacity = '0.22'
       section.classList.add('is-assentado')
-      gsap.set(video, { autoAlpha: 0 })
+      gsap.set(mascoteVivo, { autoAlpha: 0 })
       gsap.set(mascoteStatic, { autoAlpha: 1 })
       if (navPill) {
         gsap.set(navPill, { autoAlpha: 1, clipPath: 'none' })
         navPill.classList.add('is-open')
       }
       if (navCta) gsap.set(navCta, { autoAlpha: 1, scale: 1 })
-      video.pause()
+      paraLaco(video)
 
       // progresso da página sem inércia
       if (navProgress) {
@@ -253,7 +285,8 @@ export function useHeroScroll(
     // os dentes do rasgo (até 7,2px) e a margem de papel ficarem fora da
     // vista. A folga vai no próprio scale do GSAP: a propriedade scale do
     // CSS seria absorvida pelo GSAP no primeiro tween (ele a zera).
-    const folgaDaFoto = () => 1 + 18 / Math.min(window.innerWidth, window.innerHeight)
+    const folgaDaFoto = () =>
+      1 + (18 * medidaDoPonto()) / Math.min(window.innerWidth, window.innerHeight)
     gsap.set(photo, { scale: folgaDaFoto() })
 
     let soltarPill = () => {}
@@ -280,7 +313,7 @@ export function useHeroScroll(
         // a bola cai do topo
         headerTl.fromTo(
           navPill,
-          { autoAlpha: 0, y: -56 },
+          { autoAlpha: 0, y: -56 * medidaDoPonto() },
           { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out' },
           0,
         )
@@ -563,7 +596,7 @@ export function useHeroScroll(
               if (predios) {
                 predios.style.opacity = String(0.5 - 0.28 * queda * queda * (3 - 2 * queda))
               }
-              fade(video, 1 - clamp01((p10 - 7.65) / 0.4))
+              fade(mascoteVivo, 1 - clamp01((p10 - 7.65) / 0.4))
               fade(mascoteStatic, clamp01((p10 - 7.6) / 0.4))
             }
 
@@ -582,9 +615,9 @@ export function useHeroScroll(
             // começa a encolher e o palco branco aparece.
             setManifestoPreview(self.progress >= MANIFESTO_NAV_TRIGGER)
             if (self.progress >= HEADER_TRIGGER) {
-              if (!video.paused) video.pause()
-            } else if (video.paused) {
-              void video.play().catch(() => {})
+              paraLaco(video)
+            } else {
+              tocaLaco(video)
             }
 
             // O header dispara em tempo próprio quando o encolhimento
@@ -685,5 +718,14 @@ export function useHeroScroll(
       tapes.forEach(({ el }) => el.style.removeProperty('opacity'))
       desenharPixo(0)
     }
-  }, [sectionRef, photoRef, frameRef, headlineRef, grafismRef, videoRef, mascoteStaticRef])
+  }, [
+    sectionRef,
+    photoRef,
+    frameRef,
+    headlineRef,
+    grafismRef,
+    videoRef,
+    recorteRef,
+    mascoteStaticRef,
+  ])
 }

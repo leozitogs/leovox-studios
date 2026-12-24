@@ -1,96 +1,95 @@
-// Cena 9 · 404 · Fora do roteiro.
-// Pixel-perfect na ref-404-final.png: Brush Up protagonista,
-// dois ERRO watermarks em baixissimo contraste (topo/base cortados),
-// textura de papel cobrindo as camadas traseiras, mascote
-// ancorado embaixo-esquerda com mix-blend multiply (mata o matte
-// branco do PNG), selo 404 circular top-right, paragrafo +
-// seta curva + botao carimbo. Build estatico; animacao entra
-// so depois da aprovacao do PO.
+// Cena 9 · 404 · Corta!
+// A única cena cortada de um site sem corte. A folha cai inteira, a
+// lâmina passa, as metades abrem e o mascote sobe do rasgo. A fita de
+// emenda é o caminho de volta: ela puxa as metades, a folha fecha e a
+// câmera entra na tinta preta do C, que é o preto da abertura da home.
 
+import { useRef } from 'react'
+import { METADE_BAIXO, METADE_CIMA, TRACO, alturaDoCorte } from './corte'
+import { Fita } from './Fita'
+import { useCorta } from './useCorta'
 import './notfound.css'
 
-export function NotFound() {
+const MASCOTE_X = 76
+
+/** O que está impresso na folha: igual nas duas metades. */
+function Impresso() {
   return (
-    <main className="nf">
-      {/* Camada 1-2: ERRO watermarks em cima e embaixo (atras da textura) */}
-      <div className="nf-bg" aria-hidden="true">
-        <span className="nf-wm nf-wm-top">ERRO</span>
-        <span className="nf-wm nf-wm-bot">ERRO</span>
-      </div>
+    <>
+      <svg
+        className="nf-corta"
+        viewBox="0 -688 1626 704"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <text>CORTA!</text>
+      </svg>
+      <p className="nf-kicker">Cena 404, tomada que não existe</p>
+    </>
+  )
+}
 
-      {/* Camada 3: Eco unico de contorno verde Lost in South atras da textura */}
-      <span className="nf-echo-bg" aria-hidden="true">
-        ERRO
-      </span>
+export function NotFound() {
+  const rootRef = useRef<HTMLElement>(null)
+  const fitaRef = useRef<HTMLAnchorElement>(null)
+  useCorta(rootRef, fitaRef)
 
-      {/* Camada 4: Textura de papel cobrindo tudo atras */}
-      <div className="nf-texture" aria-hidden="true" />
+  return (
+    <main ref={rootRef} className="nf">
+      {/* nf-404 é o marcador estável que o smoke confere */}
+      <h1 className="nf-sr nf-404">Erro 404. Corta! Esta cena não existe.</h1>
 
-      {/* Conteudo em primeiro plano (z-index 5+) */}
+      <div className="nf-palco">
+        <div className="nf-fundo" aria-hidden="true" />
 
-      {/* Mascote: ancorando embaixo a esquerda, mix-blend multiply */}
-      <div className="nf-char" aria-hidden="true">
-        <img
-          className="nf-char-img"
-          src="/branding/mascot/mascot-full-body/leovox-personagem-saindo-de-lado.png"
-          alt=""
-          draggable={false}
-        />
-      </div>
+        <div className="nf-metade nf-metade--cima" aria-hidden="true">
+          <div className="nf-sombra" style={{ clipPath: METADE_CIMA }} />
+          <div className="nf-folha" style={{ clipPath: METADE_CIMA }}>
+            <Impresso />
+          </div>
+        </div>
 
-      {/* Selo 404: anel desenhado a mao com seta no topo, top-right */}
-      <div className="nf-badge" aria-hidden="true">
-        <svg className="nf-badge-ring" viewBox="0 0 120 120" fill="none">
-          <path
-            d="M60,13 C86,13 107,34 107,60 C107,86 86,107 60,107 C34,107 13,86 13,60 C13,34 34,13 60,13"
-            stroke="currentColor"
-            strokeWidth="6"
-            strokeLinecap="round"
-          />
-          <path
-            d="M60,13 C72,7 81,10 79,20 M79,20 L73,14 M79,20 L70,21"
-            stroke="currentColor"
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+        <div className="nf-metade nf-metade--baixo">
+          <div className="nf-folha" style={{ clipPath: METADE_BAIXO }}>
+            <Impresso />
+            <p className="nf-nota">
+              a única cena cortada
+              <br />
+              de um site sem corte.
+            </p>
+          </div>
+          <div
+            className="nf-mascote"
+            aria-hidden="true"
+            style={{
+              left: `${MASCOTE_X}%`,
+              top: `${alturaDoCorte(MASCOTE_X)}%`,
+            }}
+          >
+            {/* WebP animado: transparência também no Safari, e o ciclo fecha
+                sozinho. Receita em public/animation/README.md */}
+            <picture>
+              <source
+                media="(prefers-reduced-motion: reduce)"
+                srcSet="/animation/mascote-404-parado.webp"
+              />
+              <img src="/animation/mascote-404.webp" alt="" draggable={false} />
+            </picture>
+          </div>
+        </div>
+
+        <svg
+          className="nf-lamina"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <polyline points={TRACO} />
         </svg>
-        <span className="nf-badge-num">4O4</span>
-      </div>
 
-      {/* ERRO protagonista em Brush Up verde chapado.
-          nf-404 e o marcador estavel que o smoke gate asserta. */}
-      <h1 className="nf-title nf-404">
-        <span className="nf-sr">Erro 404. Cena não encontrada.</span>
-        <span className="nf-erro" aria-hidden="true">
-          ERRO
-        </span>
-      </h1>
-
-      {/* Paragrafo + seta + botao: terco inferior */}
-      <div className="nf-foot">
-        <p className="nf-para">
-          Você saiu do roteiro.
-          <br />
-          Acontece com os melhores.
-          <br />O set continua Lá em cima.
-        </p>
-        <svg className="nf-arrow" viewBox="0 0 90 72" fill="none" aria-hidden="true">
-          <path
-            d="M10,12 C6,40 28,57 68,50 M68,50 L55,45 M68,50 L60,63"
-            stroke="currentColor"
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            pathLength="1"
-            strokeDasharray="1"
-            strokeDashoffset="1"
-          />
-        </svg>
-        <a className="nf-cta" href="/">
-          VOLTAR
-        </a>
+        <Fita fitaRef={fitaRef} />
       </div>
+      <div className="nf-tinta" aria-hidden="true" />
     </main>
   )
 }

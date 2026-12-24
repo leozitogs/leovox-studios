@@ -117,6 +117,25 @@ export function settleTarget(s: number, layout: TiraLayout): number | null {
   return best <= SETTLE_TOLERANCE ? null : target
 }
 
+/** Scroll dentro do pin com o dedo arrastado `dx` px desde `s`: 1 pra 1. */
+export function swipeScroll(s: number, dx: number, layout: TiraLayout): number {
+  return clamp(s - dx / RATIO, HOLD_VH * layout.vh, pinLength(layout))
+}
+
+/** Velocidade, em px por ms, a partir da qual soltar já é passar a folha. */
+export const PETELECO = 0.35
+
+/**
+ * O painel em que o arrasto termina: um peteleco (ou um quinto de tela)
+ * passa uma folha a partir de onde o dedo pegou; menos que isso, volta.
+ */
+export function swipeTarget(de: number, perto: number, dx: number, v: number, vw: number): number {
+  const lado = Math.abs(v) > PETELECO ? -Math.sign(v) : Math.abs(dx) > vw * 0.2 ? -Math.sign(dx) : 0
+  if (lado === 0) return de
+  // arrasto longo já passou de mais de uma folha: vale onde ele chegou
+  return Math.abs(perto - de) > 1 ? perto : de + lado
+}
+
 /** Quanto a marca do painel no trilho já foi percorrida (0 a 1). */
 export function railFill(panel: PanelBox, x: number, vw: number): number {
   return clamp((vw / 2 - (panel.left + x)) / panel.width)

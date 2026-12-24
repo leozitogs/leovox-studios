@@ -7,16 +7,20 @@
 //    deriva dele parallax, revelação e inclinação. Parou o scroll, a
 //    gravidade assenta no painel mais próximo: a tela nunca descansa
 //    entre dois (decisões 35 e 47).
-// 3. GESTOS: carimbos, marcas do trilho e vídeo do painel ativo
+// 3. GESTOS: marcas do trilho e vídeo do painel ativo
 //    disparam em tempo real quando um painel liga, com histerese.
 
 import { type RefObject, useEffect } from 'react'
 import { gsap, ScrollTrigger } from '../../lib/gsap'
+import { paraLaco, tocaLaco } from '../../lib/som'
 import { getLenis } from '../../lib/lenis'
+import { medidaDoPonto } from '../../lib/ponto'
 import { marcarRolagem, navegando, registrarDestino } from '../../lib/navegar'
 import { TIRA, TOTAL_TRABALHOS } from './frentes'
 import {
   D_MAX,
+  HOLD_VH,
+  RATIO,
   TITULO_ON_VH,
   type TiraLayout,
   cameraX,
@@ -29,11 +33,13 @@ import {
   restScroll,
   reveal,
   settleTarget,
+  swipeScroll,
+  swipeTarget,
   velocitySkew,
 } from './tiraMath'
 
-// Laptop primeiro: abaixo disso (e com reduced motion) a tira não pina.
-export const STATIC_QUERY = '(prefers-reduced-motion: reduce), (max-width: 899px)'
+// Com reduced motion a tira não pina: vira página vertical.
+export const STATIC_QUERY = '(prefers-reduced-motion: reduce)'
 
 // Histerese do liga e desliga de cada painel, em telas de distância.
 const LIGA = 0.38
@@ -141,7 +147,7 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
       if (header) header.inert = alpha < 0.01
     }
     const onPointer = (ev: PointerEvent) => {
-      const noTopo = ev.clientY < 110
+      const noTopo = ev.clientY < 110 * medidaDoPonto()
       if (noTopo === cursorNoTopo) return
       cursorNoTopo = noTopo
       updateMenu()
@@ -149,8 +155,8 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
 
     const tocarMidia = (el: HTMLElement, on: boolean) => {
       el.querySelectorAll<HTMLVideoElement>('video').forEach((video) => {
-        if (on) void video.play().catch(() => {})
-        else video.pause()
+        if (on) tocaLaco(video)
+        else paraLaco(video)
       })
     }
 
@@ -224,19 +230,22 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
     // mais, o settle tenta de novo; depois de duas tentativas sem
     // movimento, as fichas saem assim mesmo (nunca ficam presas).
     let tentativas = 0
+    let dedos = 0
+    let volta = -1
     const settle = () => {
       section.style.setProperty('--skew', '0')
       // no meio de uma navegação deliberada (trilho, teclado, menu) a
       // gravidade espera: senão um temporizador antigo assentava no painel
       // de partida e cancelava o clique (teste do trilho instável)
+      // dedo na tela: quem manda é ele, mesmo parado
       // com a rolagem pausada (um salto ainda assentando) o scrollTo do
       // Lenis é ignorado: espera ela voltar em vez de gastar a tentativa
-      if (navegando() || getLenis()?.isStopped) {
+      if (dedos > 0 || arrasto?.pego || deLado || navegando() || getLenis()?.isStopped) {
         window.clearTimeout(idle)
         idle = window.setTimeout(settle, 150)
         return
       }
-      const target = st.isActive ? settleTarget(s, layout) : null
+      const target = naTravessia() ? settleTarget(s, layout) : null
       if (target === null || tentativas >= 2) {
         section.classList.remove('is-andando')
         return
@@ -247,10 +256,16 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
       idle = window.setTimeout(settle, 900)
     }
 
+    // No toque o pin dura uma tela a mais: o fecho fica parado enquanto a
+    // folha do Sobre sobe por cima dele (sobre.css, margin-top: -100vh).
+    const noToque = window.matchMedia('(hover: none)').matches
+    const cobertura = () => (noToque ? section.offsetHeight : 0)
+    const naTravessia = () => st.isActive && s <= pinLength(layout) + 1
+
     const st = ScrollTrigger.create({
       trigger: section,
       start: 'top top',
-      end: () => `+=${pinLength(layout)}`,
+      end: () => `+=${pinLength(layout) + cobertura()}`,
       pin: true,
       anticipatePin: 1,
       invalidateOnRefresh: true,
@@ -265,7 +280,19 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
         window.clearTimeout(idle)
         idle = window.setTimeout(settle, 150)
       },
-      onRefresh: (self) => render(self.scroll() - self.start),
+      onRefresh: (self) => {
+        render(self.scroll() - self.start)
+        if (volta < 0) return
+        const painel = volta
+        volta = -1
+        requestAnimationFrame(() => {
+          getLenis()?.resize()
+          getLenis()?.scrollTo(self.start + restScroll(painel, layout), {
+            immediate: true,
+            force: true,
+          })
+        })
+      },
     })
 
     layout = measure()
@@ -308,7 +335,7 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
       })
     }
     const onKey = (ev: KeyboardEvent) => {
-      if (!st.isActive || ev.altKey || ev.ctrlKey || ev.metaKey) return
+      if (!naTravessia() || ev.altKey || ev.ctrlKey || ev.metaKey) return
       if (ev.key === 'ArrowRight') {
         ev.preventDefault()
         goTo(current + 1)
@@ -323,6 +350,125 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
       const i = ids.indexOf(alvo.dataset.goto ?? '')
       if (i >= 0) goTo(i)
     }
+    // Foco do teclado num link de outra folha: a tira vai até ela
+    const onFoco = (ev: FocusEvent) => {
+      const painel = (ev.target as HTMLElement).closest<HTMLElement>('[data-trabalho]')
+      const i = painel ? paineis.indexOf(painel) : -1
+      if (i >= 0 && i !== current && naTravessia()) goTo(i)
+    }
+    // Girou o aparelho (ou mudou a largura): fica na mesma folha. A folha
+    // se guarda já no resize, antes de a página se remontar e a rolagem
+    // antiga cair em outro ponto da tira; o refresh leva de volta.
+    const onResize = () => {
+      if (volta < 0 && window.innerWidth !== layout.vw && naTravessia() && current > 0) {
+        volta = current
+      }
+    }
+
+    // ---------- O dedo ----------
+    // Rolar pra baixo anda a tira, como na roda do mouse. Arrastar de lado
+    // também: a folha acompanha o dedo ponto a ponto e, ao soltar, a tira
+    // assenta no painel de destino. O CSS deixa só o eixo vertical com o
+    // navegador (touch-action: pan-y); o horizontal chega aqui.
+    const onToque = (ev: TouchEvent) => {
+      dedos = ev.touches.length
+    }
+    let arrasto: {
+      id: number
+      x: number
+      y: number
+      s: number
+      painel: number
+      pego: boolean
+      ux: number
+      ut: number
+      v: number
+    } | null = null
+    const onPega = (ev: PointerEvent) => {
+      if (!ev.isPrimary || !naTravessia()) return
+      // com mouse, a folha é de quem puxa (useFolhas): a tira anda pelo fundo
+      const naParede = !(ev.target as Element).closest('[data-folha], button, a')
+      if (ev.pointerType !== 'touch' && (ev.button !== 0 || !naParede)) return
+      arrasto = {
+        id: ev.pointerId,
+        x: ev.clientX,
+        y: ev.clientY,
+        s: Math.max(s, HOLD_VH * layout.vh),
+        painel: current,
+        pego: false,
+        ux: ev.clientX,
+        ut: ev.timeStamp,
+        v: 0,
+      }
+    }
+    const onArrasta = (ev: PointerEvent) => {
+      const a = arrasto
+      if (!a || ev.pointerId !== a.id) return
+      const dx = ev.clientX - a.x
+      if (!a.pego) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(ev.clientY - a.y)) return
+        a.pego = true
+        section.setPointerCapture(ev.pointerId)
+      }
+      if (ev.pointerType !== 'touch') window.getSelection()?.removeAllRanges()
+      const dt = ev.timeStamp - a.ut
+      if (dt > 0) a.v += ((ev.clientX - a.ux) / dt - a.v) * 0.5
+      a.ux = ev.clientX
+      a.ut = ev.timeStamp
+      getLenis()?.scrollTo(st.start + swipeScroll(a.s, dx, layout), { immediate: true })
+    }
+    const onSolta = (ev: PointerEvent) => {
+      const a = arrasto
+      if (!a || ev.pointerId !== a.id) return
+      arrasto = null
+      if (!a.pego) return
+      // parou antes de soltar: o embalo já acabou
+      const v = ev.timeStamp - a.ut > 90 ? 0 : a.v
+      goTo(swipeTarget(a.painel, current, a.ux - a.x, v, layout.vw))
+    }
+
+    // ---------- O touchpad ----------
+    // Dois dedos de lado: o gesto anda a tira no mesmo sentido, em vez de
+    // sumir (o Lenis só escuta o eixo vertical) ou virar "voltar página".
+    // Quando ele acaba, um décimo de tela já passa a folha.
+    type Lado = { painel: number; de: number; alvo: number }
+    let deLado: Lado | null = null
+    let curto: { gesto: Lado; painel: number; fim: number } | null = null
+    let fimDoLado = 0
+    const onRoda = (ev: WheelEvent) => {
+      if (!naTravessia() || ev.ctrlKey) return
+      const ax = Math.abs(ev.deltaX)
+      const ay = Math.abs(ev.deltaY)
+      if (ax === 0 || ax < (deLado ? ay * 0.5 : ay)) return
+      ev.preventDefault()
+      ev.stopPropagation()
+      const lenis = getLenis()
+      if (!lenis || lenis.isStopped || navegando()) return
+      if (!deLado) {
+        const de = Math.max(s, HOLD_VH * layout.vh)
+        // gesto picado (ou devagar) soma: só começa outro depois de uma pausa
+        const segue = curto && curto.painel === current && ev.timeStamp - curto.fim < 700
+        deLado = segue && curto ? curto.gesto : { painel: current, de, alvo: de }
+        curto = null
+      }
+      const dx = ev.deltaMode === 1 ? ev.deltaX * 32 : ev.deltaX
+      deLado.alvo = swipeScroll(deLado.alvo, -dx, layout)
+      lenis.scrollTo(st.start + deLado.alvo, { lerp: 0.25 })
+      window.clearTimeout(fimDoLado)
+      fimDoLado = window.setTimeout(() => {
+        const g = deLado
+        deLado = null
+        if (!g || !st.isActive) return
+        // o quanto o gesto pediu, não onde a câmera, que vem atrás, já chegou
+        const perto = nearestPanel(cameraX(g.alvo, layout), layout)
+        const para = swipeTarget(g.painel, perto, (g.de - g.alvo) * RATIO, 0, layout.vw / 2)
+        if (para === g.painel) {
+          curto = { gesto: g, painel: g.painel, fim: performance.now() }
+          settle()
+        } else goTo(para)
+      }, 220)
+    }
+
     // destinos do menu: o descanso de cada painel dentro do pin
     const tirarDestinos = paineis.map((_, i) =>
       registrarDestino(`pilares:${ids[i]}`, () => st.start + restScroll(i, layout)),
@@ -331,6 +477,16 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
     window.addEventListener('keydown', onKey)
     window.addEventListener('pointermove', onPointer, { passive: true })
     section.addEventListener('click', onClick)
+    section.addEventListener('focusin', onFoco)
+    window.addEventListener('resize', onResize)
+    window.addEventListener('touchstart', onToque, { passive: true })
+    window.addEventListener('touchend', onToque, { passive: true })
+    window.addEventListener('touchcancel', onToque, { passive: true })
+    section.addEventListener('wheel', onRoda, { passive: false })
+    section.addEventListener('pointerdown', onPega)
+    section.addEventListener('pointermove', onArrasta)
+    section.addEventListener('pointerup', onSolta)
+    section.addEventListener('pointercancel', onSolta)
 
     return () => {
       window.clearTimeout(idle)
@@ -338,6 +494,17 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('pointermove', onPointer)
       section.removeEventListener('click', onClick)
+      section.removeEventListener('focusin', onFoco)
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('touchstart', onToque)
+      window.removeEventListener('touchend', onToque)
+      window.removeEventListener('touchcancel', onToque)
+      window.clearTimeout(fimDoLado)
+      section.removeEventListener('wheel', onRoda)
+      section.removeEventListener('pointerdown', onPega)
+      section.removeEventListener('pointermove', onArrasta)
+      section.removeEventListener('pointerup', onSolta)
+      section.removeEventListener('pointercancel', onSolta)
       st.kill()
       arrival?.kill()
       track.style.removeProperty('transform')

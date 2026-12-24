@@ -15,7 +15,7 @@ type Estado = {
   readonly perto: boolean
   /** a cena está à mostra: o canvas renderiza */
   readonly ativo: boolean
-  /** o modelo está desenhado na tela */
+  /** o modelo já foi desenhado: o desenho parado sai do lugar */
   readonly pronto: boolean
   /** sem WebGL ou com falha no 3D, entra a imagem parada */
   readonly plano: boolean
@@ -30,18 +30,6 @@ export function mudarMegafone(parcial: Partial<Estado>): void {
   if (igual) return
   estado = novo
   ouvintes.forEach((f) => f())
-}
-
-/** Chama quando o modelo já estiver na tela; devolve o cancelamento. */
-export function quandoPronto(f: () => void): () => void {
-  const olhar = () => {
-    if (!estado.pronto) return
-    ouvintes.delete(olhar)
-    f()
-  }
-  ouvintes.add(olhar)
-  olhar()
-  return () => ouvintes.delete(olhar)
 }
 
 export function useMegafone(): Estado {

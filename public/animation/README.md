@@ -6,7 +6,7 @@ Animações em vídeo do site. Por enquanto só o mascote do hero.
   maos na borda, olha pros lados, boné de mao, shrug e volta). Fonte
   mp4 verde 0x1CA40A do PO, 30fps, mesmo pipeline de chroma.
 - `mascote-hero.webm`: animação do personagem no hero. VP8 com canal
-  alpha, 1920x1080, 24fps, 5.04s, ~4.8MB. Autoplay em loop até o scroll;
+  alpha, 1920x1080, 24fps, 5.04s, 1,07 MB. Autoplay em loop até o scroll;
   no estado final do hero entra o png estático de `branding/mascot/`.
 
 ## Pipeline oficial do mascote (After Effects fora do circuito)
@@ -14,12 +14,13 @@ Animações em vídeo do site. Por enquanto só o mascote do hero.
 A fonte é o mp4 com fundo verde (`Motion/hero-animation.mp4`), 1080p. O
 key é feito direto no ffmpeg, sem After. O granulado da versao antiga
 vinha de duas coisas somadas: ruido de compressao do VP8 com crf alto e
-franja de chroma. A correcao e crf baixo (mata o ruido de compressao) e
+franja de chroma. A correcao e limpar o ruido do mp4 antes de comprimir e
 verde MEDIDO do arquivo, nao o nominal, pro key fechar limpo sem comer a
 borda do personagem.
 
 ```
-ffmpeg -r 24 -i hero-animation.mp4 -vf "chromakey=0x14AF02:0.12:0.08,despill=type=green:mix=0.12:expand=0,format=yuva420p" -c:v libvpx -crf 6 -b:v 8M -qmin 0 -qmax 24 -auto-alt-ref 0 -an mascote-hero.webm
+ffmpeg -r 24 -i hero-animation.mp4 -vf "chromakey=0x14AF02:0.12:0.08,despill=type=green:mix=0.12:expand=0,format=yuva420p" -c:v ffv1 -an chave.mkv
+ffmpeg -c:v ffv1 -i chave.mkv -f lavfi -i "color=0x101010:s=1920x1080:r=24:d=6" -filter_complex "[0]split[c][m];[c]hqdn3d=1.5:1.5:3:3,hue=s=0,format=yuv444p[c1];[m]alphaextract,format=gray,split[al][x];[x]lut=y='if(gt(val,0),255,0)',split=3[m1][m2][m3];[m1][m2][m3]mergeplanes=0x001020:yuv444p[mk];[1]format=yuv444p[b];[b][c1][mk]maskedmerge[cf];[cf][al]alphamerge,format=yuva420p" -c:v libvpx -deadline good -cpu-used 1 -crf 14 -b:v 1200k -qmin 0 -qmax 34 -auto-alt-ref 0 -g 121 -frames:v 121 -an mascote-hero.webm
 ```
 
 - `0x14AF02` é o verde MEDIDO dos quatro cantos do frame (a media bate
@@ -30,8 +31,11 @@ ffmpeg -r 24 -i hero-animation.mp4 -vf "chromakey=0x14AF02:0.12:0.08,despill=typ
   porque o chromakey mede distância só no plano de cor e os cinzas do
   mascote ficam "perto" do verde nessa régua.
 - despill mix 0.12: tira a franja verde da borda sem avermelhar o branco.
-- crf 6 com teto `-b:v 8M` e `-qmax 24`: qualidade alta que apaga o
-  granulado de compressao, sem estourar nos frames cheios.
+- `hqdn3d`: tira o ruido do mp4. Era ele que pedia 4,9 MB.
+- `hue=s=0`: o mascote e cinza; sem cor nao sobra tom esverdeado.
+- `maskedmerge`: pinta de grafite o que e transparente, pro codec nao gastar
+  bits no verde que ninguem ve. Sem isso o verde escondido pesa e suja a borda.
+- nao comprimir mais que isso sem comparar quadro a quadro com o atual.
 
 ## Regras aprendidas em 10/06/2026, na ordem em que doeram
 
@@ -51,3 +55,37 @@ ffmpeg -r 24 -i hero-animation.mp4 -vf "chromakey=0x14AF02:0.12:0.08,despill=typ
    webm.
 7. A fonte e o mp4 verde `hero-animation.mp4`. O `mascote-hero-mestre.mov`
    (ProRes 4444 com alpha) nao e a tomada do hero usada em producao.
+
+## Mascote da 404
+
+- `mascote-404.webp`: o ciclo que a cena usa. WebP animado, 624x678, 30fps,
+  209 quadros (7s), com transparência também no Safari.
+- `mascote-404-parado.webp`: o quadro de repouso, pra movimento reduzido.
+- `animated-404.webm`: só a fonte. A cena não carrega mais este arquivo.
+
+Como o ciclo foi feito, a partir dos quadros do webm:
+
+1. Boca: em cada quadro a mancha da boca é achada pela posição do nariz,
+   apagada com o branco da pele e trocada por um traço fechado, no ângulo
+   da cabeça.
+2. Limpeza: tons de cinza (a chave deixou franja roxa nas mãos), pretos e
+   brancos chapados, contorno do alfa limpo.
+3. Ordem dos quadros: 49 parado, piscada 48 a 38 e volta, 49 parado, 50 a
+   124, 124 parado, 123 a 50. Vai e volta porque o vídeo começa e termina em
+   poses diferentes.
+4. `ffmpeg -framerate 30 -i %03d.png -c:v libwebp_anim -pix_fmt yuva420p
+-quality 45 -compression_level 4 -loop 0 mascote-404.webp`
+5. Mãos: o mp4 original corta os dedos na borda. Antes do passo 3 a tela
+   ganha 40px de cada lado e cada dedo cortado é fechado com uma curva no
+   mesmo traço de 5px. Nos quadros 103 a 114 os dedos voltam do mp4, porque
+   saem esverdeados na fonte e a chave os apagava.
+
+## Mascote do Hero no Safari
+
+`mascote-hero-safari.mp4`: o mesmo mascote em H.264, 1600x1800, 24fps, com a
+cor na metade de cima e a máscara na de baixo. Só o motor da Apple usa
+(`src/scenes/Hero/mascoteSafari.ts`). Trocou o webm, gere este de novo:
+
+```
+ffmpeg -c:v libvpx -i mascote-hero.webm -filter_complex "[0]scale=1600:900,format=rgba,split[a][b];[b]alphaextract,format=rgb24[m];[a]format=rgb24[c];[c][m]vstack,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -crf 19 -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart -an mascote-hero-safari.mp4
+```

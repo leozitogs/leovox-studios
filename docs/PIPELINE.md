@@ -14,14 +14,45 @@ com mecânica própria, e nenhuma transição parece reload. Este documento
 | 1 | Hero · A primeira tomada | Abre já em movimento, sem loading | Entregue |
 | 2 | Manifesto · A recusa em 4 atos | O coração verbal, a luz se apagando | Entregue |
 | A | Abertura · LVX vira LEOVOX | Loader com progresso real e folha de entrada | Em revisão |
+| B | Abertura · Solta o som? | A pessoa escolhe entrar com som ou sem | Aprovada |
 | 3 | Pilares · A tira | Os trabalhos das 3 frentes numa tira só | Em produção (v4, placeholders) |
 | 4 | Selected Projects · O trailer | Absorvida pela tira dos Pilares (v4) | Fundida na cena 3 |
 | 5 | Case Index · O acervo | Lista completa com filtros | Em revisão (ver nota) |
 | 6 | Case Study · O close-up | Página dedicada de cada projeto | Roteirizada |
 | 7 | Sobre · O making-of | A história como prova viva da tese | Construída com placeholders |
 | 8 | Contato | As provas caem do varal e o papel fica verde aos poucos até o cartaz | Entregue |
-| 9 | 404 · Fora do roteiro | Erro tratado como cena | Roteirizada |
+| 9 | 404 · Corta! | Erro tratado como cena | Aprovada |
 | + | Footer · Obrigado. | A faixa preta da mesma tela | Entregue |
+
+## Abertura · Solta o som? · APROVADA
+
+Entre o load e o Hero, no mesmo preto. A marca verde do load encolhe e vira o
+selo de um vinil em 3D, que cresce em volta dela e deita no toca-discos. A
+pessoa clica em "Entrar com som", ou leva a agulha até o disco, ou entra sem
+som.
+
+- **Saída:** com som, a agulha cai e o prato pega velocidade; sem som, o braço
+  vai embora. O site sobe com a animação de sempre, e o disco voa por cima
+  dele até o canto. No voo, o miolo abre com aresta dura e o vinil vira o
+  desenho do disquinho do canto (`components/Soundtrack`). Quando ele para, o
+  3D some e quem está ali já é o disco do canto, no mesmo lugar, tamanho e
+  giro. Com o site no lugar, o papel branco cresce de trás dele e o braço
+  brota (`Pouso`, em `src/lib/som.ts`).
+- **Sem travar:** com as letras já no lugar, o site se desenha logo abaixo da
+  tela, inerte, enquanto a pergunta espera. O lugar da barra de rolagem fica
+  guardado desde o load: nada pula pro lado quando ela aparece.
+- **Letras:** cada uma espera fora da tela e cai no lugar na sua vez, SOLTA por
+  cima e O SOM? por baixo. A distância sai da posição da palavra e da altura
+  da janela (`--fora` no `som.css`), então vale em qualquer proporção.
+- **Selo:** capa de disco em colagem, com o mascote apontando pra quem chega.
+- **Botões:** papel cortado, a mesma linguagem do balão do menu. As barras
+  ficam de pé com som e no chão sem som, e batem no hover e no foco. Com a
+  letra do aparelho ampliada, eles sobem por cima do disco e nada sai da tela.
+- **A escolha:** vale para a trilha e para as animações em laço
+  (`src/lib/som.ts`). O disquinho do canto troca as duas depois.
+- **Sem 3D:** disco chapado com os mesmos botões. **Movimento reduzido:** a
+  pergunta aparece pronta e o site entra direto.
+- **Testes:** com `?harness=1` a cena é pulada; `som.spec.ts` passa por ela.
 
 ## Cena 1 · Hero · A primeira tomada · ENTREGUE
 
@@ -60,6 +91,25 @@ chroma key no ffmpeg (VP8, regras no README de public/animation),
 opacidades como função pura do progresso de scroll, entradas de cena em
 CSS puro, e QA de animação com reprodução em browser antes de qualquer
 correção.
+
+### Hero em tela em pé (celular e tablet)
+
+Vale até 1/1 de largura por altura, dobrável aberto incluso (`EM_PE` no hook, `@media` no CSS); deitado,
+o celular usa a composição do desktop. O mascote fica com a metade de baixo e a
+frase com a de cima: DESENVOLVA em linha cheia, a segunda linha recuada pra
+direita, porque a cauda da assinatura desce pela esquerda. No tablet quem limita
+a frase é a altura. No celular o globo sai: o balão do menu está sempre à mão e
+já leva aos projetos.
+
+### Menu do celular (`components/Menu`) · APROVADO
+
+Abaixo de 768 px a pill e o disquinho do canto saem, e entra um balão recortado
+no canto do polegar: contorno preto, sombra dura, coroa e lascas verdes, quinas
+vivas. As três bolinhas dançam só enquanto a trilha toca, e o selo da quina é o
+disquinho aprovado: é nele que o vinil da abertura pousa, e o balão estoura em
+volta. O toque abre um balão grande (`<dialog>` nativo) com Início, Projetos,
+Sobre, Serviços, Contato e o liga e desliga do som e das animações. Fecha no X,
+no Esc e no toque fora. Tablet e desktop seguem com a pill.
 
 ## Cena 2 · Manifesto · A recusa em 4 atos · ENTREGUE
 
@@ -143,6 +193,17 @@ o hang loose e a paz (2026-12-14). Rolando rápido, o ato que entra pula a
 coreografia lenta e aparece em 0,3 s, pra não passar em branco.
 Reduced motion mostra a folha, o 081 impresso (sem lente) e o selo.
 
+**Celular e tablet em pé (até 1199 px, 2026-12-22):** composição própria,
+medida pela largura, a mesma de 320 a 1199 px. Cada linha de título vai de
+margem a margem, como cartaz, e a altura do ato é a do conteúdo, sem o vão
+que o min-height do deitado abria. No Ato 1 cada adesivo tem o seu respiro:
+claquete em cima, hang loose ao lado das recusas, La Ursa e a paz nos dois
+lados do pé, sem o estouro (PO, 2026-12-23); o Ato 2
+fica só com a frase, sem adesivo (pedido do PO); no Ato 3 o 081 ocupa o respiro sob a
+tese. No Ato 4 as letras do wordmark abrem pro dedo, então o bilhete
+"encosta nas letras aí", com a seta subindo até SEUS, também vale no toque. O celular deitado usa a
+composição do desktop. Teste: `manifesto-em-pe.spec.ts`.
+
 ## Cena 3 · Pilares · As 3 frentes · EM PRODUÇÃO
 
 Prova que a Leovox entrega o ecossistema inteiro, não serviços soltos.
@@ -199,6 +260,34 @@ revelação e inclinação da própria distância ao centro, e um trilho fixo
 mostra capítulo e trabalho. Por ora os trabalhos são placeholders
 declarados; laptop primeiro, responsividade depois. Plano e evidências em
 `docs/plans/completed/2026-11-12-pilares-tira.md`.
+
+Atualização de 2026-12-22: as capas das frentes mantêm a disposição, sem o
+selo da âncora e sem o grafismo half-style. A retícula preta entra fraca por
+duas quinas, e no canto de baixo, à esquerda, o que a frente entrega vem
+anotado à mão, com seta verde (`entregas` em `frentes.ts`).
+
+**Celular e tablet (2026-12-23):** a tira pina em qualquer largura; só
+reduced motion vira página vertical. No toque, rolar anda a câmera como no
+desktop e arrastar de lado leva a folha junto com o dedo, ponto a ponto. No
+desktop, dois dedos de lado no touchpad e a parede puxada com o mouse fazem o
+mesmo. Ao
+soltar, ela passa uma folha (peteleco ou um quinto de tela) ou volta. Em pé,
+o lockup do cartaz vai no alto com o personagem embaixo, a folha ocupa a
+largura com a vizinha espiando, e a ficha sai por baixo do cartão. Deitado,
+a ficha sai pelo lado. No celular o trilho para antes do balão do menu e
+perde o contador. Testes em `harness/browser/pilares-em-pe.spec.ts`.
+
+**Projetos reais (2026-12-24):** entram um a um em `frentes.ts`. O primeiro é
+o Moto Burguer (01.1), numa prancha 16:10 de seis cenas. Trabalho com mídia é
+impresso na folha de papel: rasgo nos quatro lados (`rasgoEmVolta`), margem
+fina e dobras quase transparentes por cima (`vinco-papel.webp`, gerado por
+`scripts/imagens/vinco.mjs`). `inteira: true` tira o paralaxe de quem não pode
+perder as pontas. O segundo é a Camisa Olympus (01.2), foto 4:5. No PALCO entram dois sites
+gravados em vídeo: Amaranthos (02.1) e o da Leovox (02.2). No MOTOR
+entra o Image Pipelines (03.1), animado com os registros reais, e o
+Analista agêntico (03.2), com as consultas e o placar do teste congelado. As
+seis vagas têm trabalho real. Os dois do MOTOR abrem o repositório no GitHub
+(`repositorio` em `frentes.ts`).
 
 ## Cena 4 · Selected Projects · O trailer · FUNDIDA NA CENA 3
 
@@ -279,11 +368,19 @@ no cabeçalho nem na tira de cima: Schoolbell preto (verde sobre o papel não
 tem contraste de texto) com a seta verde. O círculo verde fica por cima dos
 quadros vizinhos.
 
-A folha de contato recebeu seis artes revisadas em public/works/folha. O
-banner do Saikai mantém a proporção original de 12:5 e as cores. As demais
-artes usam quadros quadrados e aparecem em cor no take circulado ou ao
-passar o cursor. Os três fotogramas provisórios continuam declarados. A
+A folha de contato tem nove artes do PO em public/works/folha, todas em
+quadros quadrados que elas preenchem, em preto e branco, com cor no take
+circulado ou ao passar o cursor. Não há mais fotograma provisório. A
 folha fica levemente inclinada, com sombra e uma retícula em duas quinas.
+
+Atualização de 2026-12-23 (celular e tablet): a cena em pé é a mesma do
+desktop, viva. Os títulos vão de margem a margem, a folha de contato ocupa
+quase a largura da tela, com o ano e a anotação acima de cada tira, a TV
+sangra nas laterais e o varal tem o rótulo e o convite em linhas próprias.
+O varal para no meio da tela, livre do balão do menu, antes de as provas
+caírem.
+No toque, o pin dos Pilares dura uma tela a mais e segura o fecho verde
+enquanto a folha sobe. A versão parada fica só pra reduced motion.
 
 Letra escaneada e o resto do elenco ainda são placeholders declarados. O texto
 abaixo fica como registro do roteiro original.
@@ -330,11 +427,105 @@ hero (o mascote reaparece, a composição ecoa a primeira tomada).
 Fricção mínima: contato direto em um clique, formulário só se provar
 que merece existir.
 
-## Cena 9 · 404 · Fora do roteiro · ROTEIRIZADA
+## Cena 9 · 404 · Corta! · APROVADA
 
-Erro tratado como cena, não como página quebrada. O mascote perdido
-fora do set, uma linha de humor na voz da marca, e um caminho único e
-óbvio de volta pra primeira tomada.
+A única cena cortada de um site sem corte. A folha de papel cai inteira
+com CORTA! impresso, a lâmina verde passa, as duas metades abrem com mola
+e o mascote sobe do rasgo, de boca fechada, olhando ao longe e dando de
+ombros. A folha responde ao cursor e pula quando alguém bate nela.
+
+A volta é a fita de emenda de filme, com perfuração, serrilha, rugas e uma
+quina descolada, e dá três puxões pra chamar o clique. Com o cursor na
+fita as metades se aproximam; no clique a folha fecha, o mascote desce e a
+câmera entra na tinta preta do C, que é o preto da abertura da home. Com
+movimento reduzido a cena já nasce montada e o link navega direto.
+
+A conta do corte e da mola vive em `src/notfound/corte.ts`, o motor em
+`useCorta.ts` e a entrada é CSS puro em `notfound.css`.
+
+### Tela de quebra · Deu ruim! · APROVADA
+
+Quando o site não consegue rodar, a palavra fica de pé um instante e
+despenca: cada letra tem peso, bate nas outras e dá pra agarrar e jogar. O
+ponto da exclamação é o botão "Pôr de pé", que levanta a palavra e recarrega.
+Vale pra quebra do React, pacote que não baixou e JavaScript desligado, por
+isso mora no HTML (`src/queda`, injetada pelo Vite com a física dentro), sem
+depender de nada do site. Sem movimento ou sem JavaScript, a pilha já nasce
+parada.
+
+### Tela sem conexão · Desplugou · APROVADA
+
+Verde chapado, plugue e tomada em 3D na tinta do megafone (`src/desplugou`).
+Arrastar o plugue ou apertar a chave de parede "Religar" confere a internet:
+sem sinal, a tomada cospe o plugue; com sinal, o DES cai, sobra PLUGOU e o
+site volta. Se a rede volta sozinha, ele encaixa sozinho. O navegador guarda a
+página na primeira visita (`guarda.sw.ts`, publicado como `/sw.js`), que só
+responde quando uma página não abre por falta de rede.
+
+### Tela de manutenção · Rebobinando · APROVADA
+
+Papel preto amassado, REBOBINANDO recortada em papel branco na largura da
+tela e uma bobina de filme em 3D com a película solta (`src/rebobinando`).
+O recado vem num papel rasgado, e o botão é o pé dele: um ingresso com
+picote, que destaca no clique. Girar a bobina com a mão ou apertar "Dar
+play" puxa a película, e a palavra corre pra trás na mesma medida. Com tudo
+dentro, a página confere se o site abriu: se não abriu, a película escapa; se
+abriu, entra nele. Ela também confere sozinha a cada 45 segundos. Quem a
+serve, com status 503, é o `worker/manutencao.ts`, desligado por padrão (ver
+`wrangler.jsonc`).
+
+No celular e no tablet em pé (2026-12-23) a tela final vira uma coluna:
+convite no alto, megafone à direita com a altura que sobra (`--boca`) e a
+faixa do rodapé embaixo. Ela tem no mínimo a altura da tela; em tela muito
+baixa ou com a letra ampliada, cresce e rola, e nada se cobre. No celular
+deitado vale a composição do desktop, com a boca menor abaixo de 780 px.
+Testes em `harness/browser/contato-em-pe.spec.ts`.
+
+### Telas de erro no celular e no tablet (2026-12-24)
+
+Vale pras quatro (404, "Deu ruim!", "Desplugou", "Rebobinando"):
+
+- Em pé, a composição própria de cada uma. No tablet (600 px ou mais), textos
+  e botões crescem com a tela.
+- Celular deitado (altura de 300 a 499 px): a cena continua viva. Na
+  "Rebobinando" a bobina vai pra esquerda e o recado pra direita.
+- Abaixo de 300 px de altura (zoom de 400%): sem palco, a página rola.
+- Os `min(rem, vw)` são o teto da letra ampliada do aparelho.
+
+Testes em `harness/browser/erros-em-pe.spec.ts`.
+
+## Telas grandes, ultrawide e dobráveis (2026-12-24)
+
+A arte nasceu em 1920 x 1080, e três medidas em `global.css` levam ela pro
+resto. O JavaScript usa as mesmas contas em `lib/ponto.ts`.
+
+- **`--ponto`**: o pixel da arte. 1px até o Full HD, 2px em 4K, 4px em 8K, 8px
+  em 16K. Toda medida fixa de cena se escreve `calc(12 * var(--ponto))`, senão
+  a peça sai com metade do tamanho em 4K. Px cru só dentro de SVG e no layout
+  de celular; `tests/ponto.test.ts` barra o resto.
+- **Letra**: a raiz soma a escala ao tamanho que a pessoa escolheu no navegador,
+  em vez de trocar um pelo outro.
+- **`--arte` e `--sobra`**: a partir de 2,25 de largura por altura, a arte para
+  de crescer e fica no meio. `--arte` é um centésimo da largura dela, no lugar
+  do `vw`; `--sobra` é o que resta de cada lado, pra quem se ancora na borda. O
+  fundo segue de ponta a ponta.
+- **`nitidez()`**: canvas de tela cheia nunca passa de um quadro 4K, que em 8K
+  pediria quatro vezes mais memória de vídeo.
+- **Dobrável**: aberto, entra na composição em pé. Deitado, segue o tablet
+  deitado, com o título dos Pilares inteiro.
+
+`responsive.spec.ts` percorre 13 tamanhos, de 673 a 15360 px de largura.
+
+## Peso do site (2026-12-24)
+
+- **Fontes:** só woff2, feitas por `scripts/fontes/woff2.py`.
+- **Imagens:** `scripts/imagens/leves.mjs` refaz as versões leves. O CSS pede
+  `var(--papel)`, `var(--papel-dois)` e `var(--predios)`, em AVIF com reserva, e
+  o loader pede o mesmo arquivo (`src/lib/formatos.ts`).
+- **Mascote do Hero:** receita em `public/animation/README.md`.
+- **Originais:** ficam em `public/` e fora do site publicado, pela lista
+  `public/.assetsignore`. `tests/publicacao.test.ts` impede que um arquivo em
+  uso entre nela.
 
 ## Footer · Obrigado. · ENTREGUE
 
@@ -349,6 +540,9 @@ fica acima de tudo do Contato e não recebe clique. A volta ao topo virou
 uma placa brutalista: chapa verde de canto cortado, Anton preto, seta
 chapada e sombra dura de papel; sobe no hover, encosta na sombra no clique
 e fica parada com movimento reduzido. Com o PO, o Footer fica concluído.
+Em pé, a faixa entra na coluna do Contato: marca e volta ao topo em cima,
+endereço e direitos embaixo, com folga à direita pro braço do megafone e pro
+balão do menu.
 
 
 Despedida monumental: a palavra Obrigado. em escala de cena, e o

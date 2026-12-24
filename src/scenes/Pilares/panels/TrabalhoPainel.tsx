@@ -11,6 +11,7 @@
 
 import type { CSSProperties } from 'react'
 import type { FrenteInfo, Trabalho } from '../frentes'
+import { rasgoEmVolta } from '../rasgo'
 
 type Props = {
   readonly frente: FrenteInfo
@@ -22,6 +23,8 @@ type Props = {
 // Cada cartão pega um recorte diferente do scan de papel, pra tira não
 // parecer o mesmo template repetido.
 const RECORTES = ['12% 18%', '78% 64%', '34% 88%', '91% 9%', '55% 41%', '8% 72%']
+
+const PROPORCAO = { paisagem: 16 / 10, retrato: 4 / 5 } as const
 
 export function TrabalhoPainel({ frente, trabalho, ordem, indice }: Props) {
   const placeholder = !trabalho.midia
@@ -56,7 +59,24 @@ export function TrabalhoPainel({ frente, trabalho, ordem, indice }: Props) {
         {/* a ficha vem antes da mídia na pilha: recolhida, ela some atrás
             do cartão e deixa só a borda do papel à mostra */}
         <div className="tr-info tr-ficha">
-          <p className="tr-ordem">{ordem}</p>
+          <div className="tr-topo">
+            <p className="tr-ordem">{ordem}</p>
+            {trabalho.repositorio ? (
+              <a
+                className="tr-link"
+                href={trabalho.repositorio}
+                target="_blank"
+                rel="noopener"
+                draggable={false}
+                aria-label={`Ver no GitHub: ${trabalho.titulo}, abre em nova aba`}
+              >
+                Ver no GitHub
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path d="M2 10 10 2M3.5 2H10v6.5" />
+                </svg>
+              </a>
+            ) : null}
+          </div>
           <h4 className="tr-titulo" id={tituloId}>
             <span className="tr-marca">{trabalho.titulo}</span>
           </h4>
@@ -67,28 +87,50 @@ export function TrabalhoPainel({ frente, trabalho, ordem, indice }: Props) {
         </div>
 
         <div className="tr-midia">
-          {trabalho.midia?.kind === 'video' ? (
-            <video
-              src={trabalho.midia.src}
-              poster={trabalho.midia.poster}
-              muted
-              loop
-              playsInline
-              preload="none"
-              aria-label={trabalho.midia.alt}
-            />
-          ) : trabalho.midia ? (
-            <img
-              src={trabalho.midia.src}
-              alt={trabalho.midia.alt}
-              loading="lazy"
-              draggable={false}
-            />
+          {trabalho.midia ? (
+            <div
+              className="tr-papel"
+              style={{ clipPath: rasgoEmVolta(indice * 17 + 5, PROPORCAO[trabalho.formato]) }}
+            >
+              <div className={`tr-impresso${trabalho.midia.inteira ? ' is-inteira' : ''}`}>
+                {trabalho.midia.kind === 'video' ? (
+                  <video
+                    src={trabalho.midia.src}
+                    poster={trabalho.midia.poster}
+                    muted
+                    loop
+                    playsInline
+                    preload="none"
+                    aria-label={trabalho.midia.alt}
+                  />
+                ) : (
+                  <img
+                    src={trabalho.midia.src}
+                    alt={trabalho.midia.alt}
+                    loading="lazy"
+                    draggable={false}
+                  />
+                )}
+              </div>
+            </div>
           ) : (
             <div className="tr-ph" aria-hidden="true">
               <span className="tr-ph-ancora">{frente.ancora}</span>
             </div>
           )}
+          {/* a peça também abre o repositório. Quem navega por teclado ou
+              leitor de tela já tem o link da ficha: este não se repete */}
+          {trabalho.repositorio ? (
+            <a
+              className="tr-abre"
+              href={trabalho.repositorio}
+              target="_blank"
+              rel="noopener"
+              draggable={false}
+              tabIndex={-1}
+              aria-hidden="true"
+            />
+          ) : null}
         </div>
         <span className="tr-fita tr-fita--a" aria-hidden="true" />
         <span className="tr-fita tr-fita--b" aria-hidden="true" />

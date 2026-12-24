@@ -15,8 +15,11 @@ export function Trilho() {
   return (
     <div className="tr-trilho">
       <p className="tr-dica" aria-hidden="true">
-        <kbd>←</kbd>
-        <kbd>→</kbd> ou role · puxe as folhas
+        <span className="tr-dica-mouse">
+          <kbd>←</kbd>
+          <kbd>→</kbd> ou role pro lado · puxe as folhas
+        </span>
+        <span className="tr-dica-toque">arraste pro lado ou role</span>
       </p>
 
       <nav className="tr-regua" aria-label="Frentes e trabalhos da tira">

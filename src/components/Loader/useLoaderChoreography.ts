@@ -16,7 +16,8 @@ import { useEffect, type RefObject } from 'react'
 import { gsap, ScrollTrigger } from '../../lib/gsap'
 import { approach } from './progressMath'
 import { startLenis } from '../../lib/lenis'
-import { dispatchReveal } from '../../lib/reveal'
+import { medidaDoPonto } from '../../lib/ponto'
+import { dispatchPrepara, dispatchReveal } from '../../lib/reveal'
 
 const DANCE_CAP = 0.93 // a saida espera a coreografia terminar
 
@@ -27,6 +28,10 @@ interface Refs {
   leoRef: RefObject<HTMLDivElement | null>
   siteRef: RefObject<HTMLDivElement | null>
   progressRef: RefObject<number>
+  /** o load fechou e a dança acabou: quem recebe chama `segue` quando o
+   *  site puder subir (a cena da música fica no meio). `prepara`, opcional,
+   *  desenha o site fora da tela enquanto a pergunta espera */
+  aoCarregar: (segue: () => void, prepara?: () => void) => void
   onDone: () => void
 }
 
@@ -37,6 +42,7 @@ export function useLoaderChoreography({
   leoRef,
   siteRef,
   progressRef,
+  aoCarregar,
   onDone,
 }: Refs): void {
   useEffect(() => {
@@ -62,9 +68,11 @@ export function useLoaderChoreography({
       const id = window.setInterval(() => {
         if ((progressRef.current ?? 0) >= 1) {
           window.clearInterval(id)
-          site.classList.remove('site-waiting')
-          dispatchReveal()
-          finish()
+          aoCarregar(() => {
+            site.classList.remove('site-waiting')
+            dispatchReveal()
+            finish()
+          })
         }
       }, 120)
       return () => window.clearInterval(id)
@@ -78,6 +86,7 @@ export function useLoaderChoreography({
     let displayed = 0
 
     // tempo 1 e 2: cortina em duas passadas, assentamento, pendulo e expansao
+    const u = medidaDoPonto()
     const dance = gsap.timeline({
       onComplete: () => {
         danceDone = true
@@ -95,13 +104,13 @@ export function useLoaderChoreography({
       // arma: inclina e comprime, juntando energia
       .to(
         lvx,
-        { rotation: 6.5, x: 22, scale: 0.96, duration: 0.38, ease: 'power2.inOut' },
+        { rotation: 6.5, x: 22 * u, scale: 0.96, duration: 0.38, ease: 'power2.inOut' },
         '+=0.25',
       )
       // chicote: dispara pra esquerda com skew de velocidade e some
       .to(lvx, {
         rotation: -14,
-        x: -70,
+        x: -70 * u,
         skewX: 12,
         scaleX: 1.45,
         autoAlpha: 0,
@@ -126,20 +135,34 @@ export function useLoaderChoreography({
         '-=0.13',
       )
       // peso: o logotipo cai os ultimos pixels e quica seco
-      .fromTo(leo, { y: -14 }, { y: 0, duration: 0.65, ease: 'bounce.out' }, '<0.06')
+      .fromTo(leo, { y: -14 * u }, { y: 0, duration: 0.65, ease: 'bounce.out' }, '<0.06')
       // impacto: o palco inteiro sacode com o estouro
-      .fromTo(stage, { x: -11 }, { x: 0, duration: 0.6, ease: 'elastic.out(1, 0.45)' }, '<')
+      .fromTo(stage, { x: -11 * u }, { x: 0, duration: 0.6, ease: 'elastic.out(1, 0.45)' }, '<')
 
     // tempo 4: o loader vira a lamina verde e a folha sobe por cima ja
     // com o hero se formando dentro dela: o reveal dispara no comeco da
     // subida (a entrada do hero e CSS puro, nao depende de medidas), e
     // quando a folha assenta o hero ja esta inteiro. O refresh dos pins
     // so acontece depois do clearProps, com o layout em repouso.
-    const exit = () => {
-      exiting = true
+    // a folha no ponto de partida, logo abaixo da tela. Sem isso o hero era
+    // desenhado pela primeira vez no meio do voo do disco, e a imagem travava
+    // uns 200 ms. Parada ali ela é inerte: o teclado e o leitor ficam na
+    // pergunta
+    const estaciona = () => {
       site.classList.remove('site-waiting')
       site.classList.add('is-riding')
       gsap.set(site, { y: '100vh', borderTopLeftRadius: 26, borderTopRightRadius: 26 })
+    }
+    const prepara = () => {
+      if (site.classList.contains('is-riding')) return
+      site.inert = true
+      estaciona()
+      dispatchPrepara()
+    }
+
+    const exit = () => {
+      estaciona()
+      site.inert = false
       const tl = gsap.timeline()
       tl.to(leo, { autoAlpha: 0, scale: 1.05, duration: 0.4, ease: 'power2.in' }, 0)
       tl.to(site, { y: 0, duration: 1.15, ease: 'power4.inOut' }, 0.18)
@@ -165,7 +188,11 @@ export function useLoaderChoreography({
       last = now
       const target = Math.min(progressRef.current ?? 0, danceDone ? 1 : DANCE_CAP)
       displayed = approach(displayed, target, dt)
-      if (displayed > 0.995) exit()
+      if (displayed > 0.995) {
+        exiting = true
+        cancelAnimationFrame(raf)
+        aoCarregar(exit, prepara)
+      }
     }
     raf = requestAnimationFrame(tick)
 

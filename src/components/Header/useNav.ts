@@ -21,7 +21,7 @@ export const NAV_ITENS: readonly Item[] = [
 ]
 
 /** Qual link representa o lugar da página que está no meio da tela. */
-function secaoCorrente(): SecaoId | null {
+export function secaoCorrente(): SecaoId | null {
   const meio = window.innerHeight / 2
   // a Cena 7 sobe por cima do fecho, que fica parado atrás: ela vem antes
   const sobre = document.querySelector<HTMLElement>('.sobre')

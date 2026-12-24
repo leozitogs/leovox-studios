@@ -3,7 +3,7 @@ import { expect, test } from './fixtures'
 // Cena 7 · Sobre (decisões 78 e 79): a folha sobe por cima do fecho dos
 // Pilares com as fitas na borda, a folha de contato se revela e a mão
 // circula o take de cada tira.
-const ESTATICO = (nome: string) => nome.includes('reduced-motion') || nome.includes('mobile')
+const ESTATICO = (nome: string) => nome.includes('reduced-motion')
 
 test('a folha sobe por cima do fecho, que fica parado atrás', async ({ app }) => {
   test.skip(ESTATICO(test.info().project.name), 'Sem pin, a folha entra no fluxo')
@@ -76,25 +76,23 @@ test('cada tira se revela e a mão circula o take, e desfaz na volta', async ({ 
   await expect(primeira).not.toHaveClass(/is-circulada/, { timeout: 4000 })
 })
 
-test('a folha de contato é uma lista em ordem, com seis artes e três fotogramas provisórios', async ({
-  app,
-}) => {
+test('a folha de contato é uma lista em ordem, com as nove artes reais', async ({ app }) => {
   await expect(app.locator('ol.sv-tiras > li')).toHaveCount(3)
   const anos = await app.locator('.sv-tira').evaluateAll((els) => els.map((e) => e.dataset.ano))
   expect(anos).toEqual(['2020', '2023', '2025'])
   await expect(app.locator('.sv-take.is-escolhido')).toHaveCount(3)
   // as artes da folha são reais: cada take tem a sua imagem, que carrega,
   // e a descrição pro leitor de tela
-  await expect(app.locator('.sv-take[data-placeholder]')).toHaveCount(3)
+  await expect(app.locator('.sv-take[data-placeholder]')).toHaveCount(0)
   const banner = app.locator('[data-ano="2023"]').getByRole('img', { name: /^Banner do Saikai/ })
   await banner.scrollIntoViewIfNeeded()
   await expect(banner).toBeInViewport()
-  await expect(banner).toHaveCSS('object-fit', 'contain')
+  await expect(banner).toHaveCSS('object-fit', 'cover')
   await expect.poll(() => banner.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1200)
   expect(await banner.evaluate((img: HTMLImageElement) => img.naturalHeight)).toBe(500)
 
   const artes = app.locator('.sv-take img.sv-foto')
-  await expect(artes).toHaveCount(6)
+  await expect(artes).toHaveCount(9)
   for (const arte of await artes.all()) {
     await arte.scrollIntoViewIfNeeded()
     await expect(arte).toHaveAttribute('alt', /\S/)
@@ -138,6 +136,7 @@ test('o salto direto ao fim resolve as anotações e mantém o varal ativo', asy
 
 test('uma prova se solta quando o navegador retira a captura do ponteiro', async ({ app }) => {
   test.skip(ESTATICO(test.info().project.name), 'Sem interação com as provas')
+  test.skip(test.info().project.name.includes('mobile'), 'Puxar a prova é gesto de mouse')
   const prova = app.locator('.sv-prova').first()
   await prova.scrollIntoViewIfNeeded()
   const box = (await prova.boundingBox())!
@@ -190,7 +189,7 @@ test('o retrato do fundador é a TV de tubo 3D, desenhada quando chega à tela',
 })
 
 test('sem pin, a cena já vem revelada, circulada e assinada', async ({ app }) => {
-  test.skip(!ESTATICO(test.info().project.name), 'Só reduced motion e telas estreitas')
+  test.skip(!ESTATICO(test.info().project.name), 'Só reduced motion')
   await expect(app.locator('.sobre')).toHaveClass(/is-estatica/)
   await expect(app.locator('.sv-tira.is-circulada')).toHaveCount(3)
   await expect(app.locator('.sv-tese')).toHaveClass(/is-assinada/)

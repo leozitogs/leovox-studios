@@ -11,6 +11,7 @@ import { type CSSProperties, useRef, useState } from 'react'
 import { CardElenco } from './CardElenco'
 import { MiniCard } from './MiniCard'
 import { ELENCO, FITA_NEGATIVO, FITA_SET, SETAS_DO_RETRATO, TIRAS, type Tira } from './conteudo'
+import { useArcosDaTv } from './useArcosDaTv'
 import { useTvDoRetrato } from './useTvDoRetrato'
 import { useSobre } from './useSobre'
 import { useTv } from '../../lib/tv'
@@ -69,29 +70,18 @@ function TiraDeContato({ tira }: { tira: Tira }) {
           const escolhido = i === tira.escolhido
           return (
             <figure
-              key={'src' in f ? f.src : f.recorte}
-              data-placeholder={'recorte' in f ? true : undefined}
+              key={f.src}
               className={`sv-take sv-take--${i}${escolhido ? ' is-escolhido' : ''}`}
             >
               <div className="sv-quadro">
-                {'src' in f ? (
-                  <img
-                    className="sv-foto"
-                    src={f.src}
-                    alt={f.alt}
-                    width={f.width}
-                    height={f.height}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ) : (
-                  <div
-                    className="sv-foto"
-                    role="img"
-                    aria-label={f.alt}
-                    style={{ backgroundPosition: f.recorte }}
-                  />
-                )}
+                <img
+                  className="sv-foto"
+                  src={f.src}
+                  alt={f.alt}
+                  width={720}
+                  height={720}
+                  loading="lazy"
+                />
                 <div className="sv-papel-foto" aria-hidden="true" />
               </div>
               {/* o número do quadro fica na borda de baixo do filme */}
@@ -117,6 +107,13 @@ function TiraDeContato({ tira }: { tira: Tira }) {
                         d="M114 6 C 74 6, 30 26, 8 70 M8 70 l 4 -22 M8 70 l 20 -9"
                       />
                     </svg>
+                    {/* em pé: desce do meio da frase até o alto do círculo */}
+                    <svg className="sv-seta sv-seta--pe" viewBox="0 0 60 90" aria-hidden="true">
+                      <path
+                        pathLength={1}
+                        d="M56 7 C 32 6, 13 28, 14 84 M14 84 l -11 -16 M14 84 l 13 -15"
+                      />
+                    </svg>
                     <span>{tira.nota}</span>
                   </figcaption>
                 </>
@@ -133,6 +130,7 @@ export function Sobre() {
   const sectionRef = useRef<HTMLElement>(null)
   useSobre(sectionRef)
   useTvDoRetrato(sectionRef)
+  useArcosDaTv(sectionRef)
   const { plano, pronto, colorido } = useTv()
   // a prova aberta como card, e a polaroid de onde ela saiu
   const [card, setCard] = useState<{ i: number; origem: HTMLElement } | null>(null)
@@ -213,6 +211,12 @@ export function Sobre() {
             ))}
           </ul>
         </div>
+        {/* em pé, os arcos das anotações até a TV (useArcosDaTv.ts) */}
+        <svg className="sv-arcos" aria-hidden="true">
+          {SETAS_DO_RETRATO.map((s) => (
+            <path key={s} pathLength={1} />
+          ))}
+        </svg>
         <figure className="sv-retrato" data-placeholder="true">
           {/* a sombra da TV, impressa em retícula */}
           <span className="sv-sombra" aria-hidden="true" />
@@ -233,15 +237,18 @@ export function Sobre() {
             aria-label={
               plano
                 ? 'Foto do fundador em retícula, preto sobre branco, na tela de uma TV de tubo coberta de stickers'
-                : 'Foto do fundador em cor, na tela de uma TV de tubo coberta de stickers'
+                : 'Ver a foto do fundador em cor, na tela de uma TV de tubo coberta de stickers'
             }
           >
-            {plano || !pronto ? <img src="/commons/tv.webp" alt="" draggable={false} /> : null}
+            {plano || !pronto ? (
+              <img src="/commons/tv.webp" alt="" loading="lazy" draggable={false} />
+            ) : null}
           </button>
           {/* o centro do botão cai na tela da TV: Enter e clique de leitor de
               tela (sem ponto) soltam a onda do meio, nunca giram */}
           <span id="sv-tv-uso" className="sv-so-leitor">
-            Enter ou espaço troca entre retícula e cor. As setas giram a TV.
+            Enter ou espaço troca entre retícula e cor. As setas, ou um toque no gabinete, giram a
+            TV.
           </span>
         </figure>
       </div>
@@ -252,7 +259,8 @@ export function Sobre() {
         </p>
         {/* o convite pro clique, à mão, na voz do set (PO, 2026-12-14) */}
         <p className="sv-convite">
-          clica num card,
+          <span className="sv-no-mouse">clica</span>
+          <span className="sv-no-toque">toca</span> num card,
           <br />
           ele vira. ninguém morde
           <svg className="sv-convite-seta" viewBox="0 0 90 70" aria-hidden="true">

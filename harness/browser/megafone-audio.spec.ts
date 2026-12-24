@@ -17,6 +17,13 @@ test('o megafone toca uma vez por ativação e fica mudo na chegada', async ({ a
 
   if (isMobile) await megafone.tap()
   else await megafone.click()
+  // o WebKit do Playwright no Windows vem sem Web Audio (o Safari tem): ali o
+  // botão segue de pé e só não há som a contar
+  if (await app.evaluate(() => typeof window.AudioContext === 'undefined')) {
+    await expect(megafone).toBeEnabled()
+    await expect(megafone).not.toHaveAttribute('data-gritos')
+    return
+  }
   await expect(megafone).toHaveAttribute('data-gritos', '1')
   // a batida de 808 (public/audio/README.md): cerca de 1 s com a cauda
   const duracao = Number(await megafone.getAttribute('data-som-s'))

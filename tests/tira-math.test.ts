@@ -20,6 +20,8 @@ import {
   restScroll,
   reveal,
   settleTarget,
+  swipeScroll,
+  swipeTarget,
   travel,
   SKEW_MAX,
   velocitySkew,
@@ -36,6 +38,32 @@ const panels = widths.map((width) => {
   return box
 })
 const layout: TiraLayout = { vw, vh, trackWidth: left, panels }
+
+describe('o dedo', () => {
+  it('a câmera acompanha o arrasto ponto a ponto', () => {
+    const s = HOLD_VH * vh + 400
+    const antes = cameraX(s, layout)
+    expect(cameraX(swipeScroll(s, -120, layout), layout) - antes).toBeCloseTo(-120)
+    expect(cameraX(swipeScroll(s, 90, layout), layout) - antes).toBeCloseTo(90)
+  })
+
+  it('não sai da travessia', () => {
+    expect(swipeScroll(HOLD_VH * vh, 900, layout)).toBe(HOLD_VH * vh)
+    expect(swipeScroll(pinLength(layout), -900, layout)).toBe(pinLength(layout))
+  })
+
+  it('passa uma folha no peteleco ou depois de um quinto da tela', () => {
+    expect(swipeTarget(2, 2, -30, -0.8, 390)).toBe(3)
+    expect(swipeTarget(2, 2, 30, 0.8, 390)).toBe(1)
+    expect(swipeTarget(2, 2, -120, 0, 390)).toBe(3)
+    expect(swipeTarget(2, 2, -40, 0, 390)).toBe(2)
+  })
+
+  it('soltar voltando desfaz, e arrasto longo vale onde chegou', () => {
+    expect(swipeTarget(2, 3, -150, 0.6, 390)).toBe(1)
+    expect(swipeTarget(1, 4, -900, 0, 390)).toBe(4)
+  })
+})
 
 describe('a câmera', () => {
   it('fica parada no cartaz durante o tempo de segurar', () => {

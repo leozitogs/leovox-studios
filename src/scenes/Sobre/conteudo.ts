@@ -1,12 +1,15 @@
 // Cena 7 · Sobre · o conteúdo da folha de contato, da tese e do elenco.
-// Os fotogramas usam artes do portfólio ou recortes provisórios do fundo do hero.
+// As artes da folha são trabalhos reais do PO (2026-12-15), em
+// public/works/folha, cortadas em quadrado.
 // Regra do briefing: só entra fato que prova "criativo e técnico ao mesmo
 // tempo" e que o PO liberou como público; nada de número sem prova.
 
-export type Fotograma = { readonly alt: string } & (
-  | { readonly recorte: string }
-  | { readonly src: string; readonly width: number; readonly height: number }
-)
+export type Fotograma = {
+  /** a arte, em quadrado */
+  readonly src: string
+  /** descrição pro leitor de tela */
+  readonly alt: string
+}
 
 export type Tira = {
   readonly ano: string
@@ -20,32 +23,26 @@ export type Tira = {
   readonly fotogramas: readonly [Fotograma, Fotograma, Fotograma]
 }
 
-const ph = (recorte: string, alt: string): Fotograma => ({ recorte, alt })
-
-const arteQuadrada = (arquivo: string, alt: string): Fotograma => ({
-  src: '/works/folha/' + arquivo,
-  alt,
-  width: 720,
-  height: 720,
-})
-
 export const TIRAS: readonly Tira[] = [
   {
     ano: '2020',
     codigo: 'LEOVOX 400 · 2020 · 07A ▸ 08 ▸ 09',
-    escolhido: 1,
+    escolhido: 0,
     nota: 'O primeiro cliente',
     prova: 'Primeiras camisas e identidades, feitas como freelancer.',
     fotogramas: [
-      ph('8% 62%', 'Placeholder de fotograma de 2020'),
-      arteQuadrada(
-        '2020-cachorros-do-mangue.webp',
-        'Frente e costas da camisa Cachorros do Mangue',
-      ),
-      arteQuadrada(
-        '2020-metal-carvalho.webp',
-        'Logo da Metalúrgica Metal Carvalho com um soldador',
-      ),
+      {
+        src: '/works/folha/2020-lrm-makeup.webp',
+        alt: 'Logo da Lethicia Raphaelle Makeup, letra cursiva dentro de um círculo com flores',
+      },
+      {
+        src: '/works/folha/2020-cachorros-do-mangue.webp',
+        alt: 'Camisa Cachorros do Mangue, frente e costas, com o ano 2020',
+      },
+      {
+        src: '/works/folha/2020-metal-carvalho.webp',
+        alt: 'Logo da Metalúrgica Metal Carvalho, um soldador dentro de uma engrenagem',
+      },
     ],
   },
   {
@@ -53,31 +50,41 @@ export const TIRAS: readonly Tira[] = [
     codigo: 'LEOVOX 400 · 2023 · 12A ▸ 13 ▸ 14',
     escolhido: 2,
     nota: 'Aprendi sozinho',
-    prova: 'O primeiro código escrito sozinho e as primeiras automações.',
+    prova: 'Banner e post do Saikai Sushi e a camisa do Blue Storm.',
     fotogramas: [
       {
         src: '/works/folha/2023-saikai-banner.webp',
-        alt: 'Banner do Saikai Sushi com o logotipo, nuvens brancas e vermelhas e peixes à direita',
-        width: 1200,
-        height: 500,
+        alt: 'Banner do Saikai Sushi, o logotipo sobre textura preta com nuvens',
       },
-      arteQuadrada('2023-saikai-post.webp', 'Post do Saikai Sushi anunciando hot roll'),
-      ph('96% 52%', 'Placeholder de fotograma de 2023, o take escolhido'),
+      {
+        src: '/works/folha/2023-saikai-post.webp',
+        alt: 'Post do Saikai Sushi anunciando hot roll',
+      },
+      {
+        src: '/works/folha/2023-blue-storm.webp',
+        alt: 'Camisa do Blue Storm, frente e costas, com um pavão e raios',
+      },
     ],
   },
   {
     ano: '2025',
     codigo: 'LEOVOX 400 · 2025 · 21A ▸ 22 ▸ 23',
-    escolhido: 0,
+    escolhido: 1,
     nota: 'Aqui virou estúdio',
     prova: 'A entrada na universidade e o nascimento da identidade Leovox.',
     fotogramas: [
-      arteQuadrada('2025-leovox-banner.webp', 'Banner da Leovox com o mascote e o letreiro verde'),
-      ph('42% 84%', 'Placeholder de fotograma de 2025'),
-      arteQuadrada(
-        '2025-prompts.webp',
-        'Post da Leovox sobre prompts para imagens cinematográficas',
-      ),
+      {
+        src: '/works/folha/2025-leovox-banner.webp',
+        alt: 'Banner da Leovox, o mascote na frente do letreiro verde',
+      },
+      {
+        src: '/works/folha/2025-study-case.webp',
+        alt: 'Post Study Case of Leovox, com o fundador e o mascote em metal',
+      },
+      {
+        src: '/works/folha/2025-prompts.webp',
+        alt: 'Post da Leovox sobre prompts para gerar imagens cinematográficas com IA',
+      },
     ],
   },
 ]
@@ -95,8 +102,6 @@ export type Ficha = {
   readonly linhas: readonly string[]
   /** a frase da mão, no pé do verso */
   readonly frase: string
-  /** ficha ainda sem os dados reais: o card se declara em produção */
-  readonly pendente?: boolean
 }
 
 /** Cada porta-card é um objeto diferente: chapa, recorte e cordinha. */
@@ -140,7 +145,6 @@ export const ELENCO: readonly Prova[] = [
       funcao: 'Elenco Leovox',
       linhas: ['Ficha em produção'],
       frase: 'Primeiro do elenco.',
-      pendente: true,
     },
     tema: {
       frente: 'preto',
@@ -161,7 +165,6 @@ export const ELENCO: readonly Prova[] = [
       funcao: 'Elenco Leovox',
       linhas: ['Ficha em produção'],
       frase: 'Foto e ficha a caminho.',
-      pendente: true,
     },
     tema: {
       frente: 'verde',
@@ -182,7 +185,6 @@ export const ELENCO: readonly Prova[] = [
       funcao: 'Elenco Leovox',
       linhas: ['Ficha em produção'],
       frase: 'Foto e ficha a caminho.',
-      pendente: true,
     },
     tema: {
       frente: 'papel',

@@ -5,8 +5,15 @@
    nada de mascara repintando por frame.
    ============================================================ */
 
-html.is-loading {
+html.is-loading,
+html.is-loading body {
   overflow: hidden;
+}
+
+/* a abertura já roda na largura final: se o lugar da barra de rolagem só
+   aparecesse no fim, o site inteiro pularia pro lado ao assentar */
+html.is-loading {
+  scrollbar-gutter: stable;
 }
 
 /* o canvas R3F nao precisa rodar atras da abertura */
@@ -64,11 +71,11 @@ html.is-loading .persistent-canvas {
 }
 
 .ld-svg-lvx {
-  width: clamp(180px, 22vw, 340px);
+  width: clamp(180 * var(--ponto), 22vw, 340 * var(--ponto));
 }
 
 .ld-svg-leo {
-  width: clamp(300px, 38vw, 600px);
+  width: clamp(300 * var(--ponto), 38vw, 600 * var(--ponto));
 }
 
 @media (prefers-reduced-motion: reduce) {

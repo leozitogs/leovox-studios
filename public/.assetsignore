@@ -4,3 +4,16 @@
 fonts/**/*.pdf
 fonts/**/*.txt
 fonts/**/*.png
+# os originais: o site usa woff2, avif e webp
+fonts/**/*.ttf
+fonts/**/*.otf
+fonts/brush-up-regular/
+textures/texture-paper.png
+textures/texture-paper-two.png
+background/bg-buildings.png
+branding/typography/leovox-grafism.png
+branding/mascot/mascot-full-body/mascot-hero-fallback.png
+branding/mascot/mascot-full-body/leovox-personagem-saindo-de-lado.png
+components/component-globe.png
+commons/*-half-style*.svg
+animation/animated-404.webm

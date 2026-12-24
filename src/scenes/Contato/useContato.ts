@@ -10,7 +10,7 @@
 
 import { type RefObject, useEffect } from 'react'
 import { gsap, ScrollTrigger } from '../../lib/gsap'
-import { ANCORA, mao, mudarMegafone, quandoPronto } from '../../lib/megafone'
+import { ANCORA, mao, mudarMegafone } from '../../lib/megafone'
 import { irPara, pedirQuadroLivre, registrarDestino } from '../../lib/navegar'
 import { INICIO, passagem } from './passagem'
 import { criarSomDoGrito } from './somDoGrito'
@@ -177,7 +177,6 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
 
     // ---------- a chegada ----------
     let armado = true
-    let desistir = () => {}
     let livre = false
     const chega = new IntersectionObserver(
       ([e]) => e?.isIntersecting && mudarMegafone({ perto: true }),
@@ -201,11 +200,9 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
         pedirQuadroLivre(livre)
         if (e.intersectionRatio >= GRITA && armado) {
           armado = false
-          // num salto do menu o modelo ainda pode estar baixando
-          if (!reduzido) desistir = quandoPronto(() => gritar())
+          if (!reduzido) gritar()
         } else if (e.intersectionRatio < REARMA) {
           armado = true
-          desistir()
         }
       },
       { threshold: [0, REARMA, GRITA] },
@@ -310,7 +307,6 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
       chega.disconnect()
       desenha.disconnect()
       mostra.disconnect()
-      desistir()
       section.removeEventListener('focusin', onFoco)
       window.removeEventListener('pointermove', onMove)
       botao.removeEventListener('keydown', onTecla)

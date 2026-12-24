@@ -15,6 +15,9 @@ export default defineConfig({
     : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL,
+    // o guarda da tela sem conexão responderia no lugar das rotas de teste;
+    // só o desplugou.spec.ts liga
+    serviceWorkers: 'block',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

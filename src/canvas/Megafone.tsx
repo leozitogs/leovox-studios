@@ -36,21 +36,11 @@ import {
   mudarMegafone,
   tremor,
 } from '../lib/megafone'
+import { ARTES_MEGAFONE, MODELO_MEGAFONE } from './artes'
+import { temMovimento } from '../lib/som'
 import { comuns, contornoMaterial, PAPEL, papelMaterial, TINTA } from './tintaMaterial'
 
-const MODELO = '/models/megafone.glb'
-const ARTES = {
-  'sticker-estouro': '/commons/stickers/estouro.webp',
-  'sticker-fogo': '/commons/stickers/fogo.webp',
-  'sticker-paz': '/commons/stickers/paz.webp',
-  'sticker-urso': '/commons/stickers/urso.webp',
-  'sticker-exclamacao': '/commons/stickers/exclamacao.webp',
-  'sticker-fita': '/commons/stickers/fita.webp',
-  'sticker-hang': '/commons/stickers/hang.webp',
-  'sticker-globo': '/commons/stickers/globo.webp',
-  emblema: '/commons/stickers/emblema.webp',
-} as const
-const NOMES = Object.keys(ARTES) as (keyof typeof ARTES)[]
+const NOMES = Object.keys(ARTES_MEGAFONE) as (keyof typeof ARTES_MEGAFONE)[]
 
 // A pose da arte: a elipse da boca (146 x 85 px, a 55 graus) dá o eixo da
 // corneta, e o braço desce um pouco pra esquerda.
@@ -169,7 +159,7 @@ function vestir(cena: Group, artes: Texture[]): Group {
   })
   for (const m of malhas) {
     const nome = (m.material as MeshBasicMaterial).name
-    const arte = NOMES.indexOf(nome as keyof typeof ARTES)
+    const arte = NOMES.indexOf(nome as keyof typeof ARTES_MEGAFONE)
     if (arte >= 0) {
       // cópia própria: a original já subiu pra GPU com outra orientação
       const textura = artes[arte]!.clone()
@@ -201,8 +191,8 @@ function vestir(cena: Group, artes: Texture[]): Group {
 }
 
 export function Megafone() {
-  const gltf = useLoader(GLTFLoader, MODELO)
-  const artes = useLoader(TextureLoader, Object.values(ARTES))
+  const gltf = useLoader(GLTFLoader, MODELO_MEGAFONE)
+  const artes = useLoader(TextureLoader, Object.values(ARTES_MEGAFONE))
   const { gl, scene, camera } = useThree()
 
   const { corpo, giro, raios } = useMemo(() => {
@@ -216,18 +206,26 @@ export function Megafone() {
   const estado = useRef({
     x: { x: 0, v: 0 } as Mola,
     y: { x: 0, v: 0 } as Mola,
-    nasce: { x: 0.7, v: 0 } as Mola,
+    pintou: false,
     reduzido: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     euler: new Euler(),
     boca: new Vector3(),
     eixo: new Vector3(),
   })
 
-  // compila os shaders antes da cena aparecer: o primeiro quadro não engasga
+  // compila os shaders e sobe as artes pra GPU antes da cena aparecer: o
+  // primeiro quadro não engasga
   useEffect(() => {
+    const vivo = estado.current
     gl.compile(scene, camera)
-    mudarMegafone({ pronto: true })
-    return () => mudarMegafone({ pronto: false })
+    corpo.traverse((o) => {
+      const mapa = o instanceof Mesh ? (o.material as MeshBasicMaterial).map : null
+      if (mapa) gl.initTexture(mapa)
+    })
+    return () => {
+      vivo.pintou = false
+      mudarMegafone({ pronto: false })
+    }
   }, [gl, scene, camera, corpo])
 
   useFrame(({ size, gl: render }, delta) => {
@@ -252,8 +250,10 @@ export function Megafone() {
         alvoY += mira(mao.x - bocaX, size.width * 0.6, 0.2)
         alvoX += mira(mao.y - bocaY, size.height * 0.6, 0.15)
       }
-      alvoY += Math.sin(agora / 1700) * 0.018 * vida
-      alvoX += Math.sin(agora / 2300) * 0.014 * vida
+      if (temMovimento()) {
+        alvoY += Math.sin(agora / 1700) * 0.018 * vida
+        alvoX += Math.sin(agora / 2300) * 0.014 * vida
+      }
     }
     // solto, ele passa do ponto e volta; na mão, acompanha colado
     const [k, c] = mao.arrastando ? [420, 38] : [70, 9]
@@ -271,8 +271,7 @@ export function Megafone() {
       size.height / 2 - bocaY + EIXO_DO_GIRO.y * u,
       0,
     )
-    vivo.nasce = vivo.reduzido ? { x: 1, v: 0 } : molar(vivo.nasce, 1, 130, 14, dt)
-    corpo.scale.setScalar(escala * vivo.nasce.x * (1 + Math.max(0, treme) * 0.05))
+    corpo.scale.setScalar(escala * (1 + Math.max(0, treme) * 0.05))
     corpo.updateMatrixWorld(true)
 
     // a boca, depois do giro: os raios saem dela e a retícula anda com ela
@@ -311,6 +310,12 @@ export function Megafone() {
       (vivo.boca.x + size.width / 2) * ppp,
       (vivo.boca.y + size.height / 2) * ppp,
     )
+
+    // só depois deste quadro ir pra tela o desenho parado sai do lugar
+    if (!vivo.pintou) {
+      vivo.pintou = true
+      requestAnimationFrame(() => vivo.pintou && mudarMegafone({ pronto: true }))
+    }
   })
 
   return (

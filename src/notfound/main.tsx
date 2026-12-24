@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 import '../styles/tokens.css'
 import '../styles/global.css'
 import { captureErrors } from '../lib/errors'
+import { ligaGuarda } from '../lib/guarda'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { NotFound } from './NotFound'
 
@@ -19,3 +20,5 @@ createRoot(document.getElementById('root')!).render(
     </ErrorBoundary>
   </StrictMode>,
 )
+
+ligaGuarda()

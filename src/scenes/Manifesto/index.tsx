@@ -9,6 +9,7 @@
 // puro disparado pela classe is-on quando o ato entra em quadro.
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { medidaDoPonto } from '../../lib/ponto'
 import { Caderno } from './Caderno'
 import { Reticula081 } from './Reticula081'
 import { useManifestoScroll } from './useManifestoScroll'
@@ -43,7 +44,7 @@ function Letters({ text, jitter = false }: { text: string; jitter?: boolean }) {
                 jitter
                   ? ({
                       '--jr': `${JITTER[i % JITTER.length][0]}deg`,
-                      '--jy': `${JITTER[i % JITTER.length][1]}px`,
+                      '--jy': `calc(${JITTER[i % JITTER.length][1]} * var(--ponto))`,
                     } as CSSProperties)
                   : undefined
               }
@@ -155,11 +156,22 @@ export function Manifesto() {
 
     let mx = -9999
     let my = -9999
-    const onMove = (event: MouseEvent) => {
+    // só o mouse de verdade: o toque emite um mousemove no fim do gesto, e
+    // as letras ficariam abertas depois de o dedo sair
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
       mx = event.clientX
       my = event.clientY
     }
-    window.addEventListener('mousemove', onMove)
+    // no toque quem encosta é o dedo, inclusive enquanto a página rola
+    const onToque = (event: TouchEvent) => {
+      const dedo = event.touches[0]
+      mx = dedo ? dedo.clientX : -9999
+      my = dedo ? dedo.clientY : -9999
+    }
+    const TOQUES = ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const
+    window.addEventListener('pointermove', onMove)
+    TOQUES.forEach((t) => window.addEventListener(t, onToque, { passive: true }))
 
     let raf = 0
     // o retângulo de cada letra é lido antes de qualquer escrita: ler e
@@ -170,10 +182,11 @@ export function Manifesto() {
       if (!ato.classList.contains('is-on')) return
       // longe do cursor e tudo assentado: nada a ler nem a escrever
       const parado = state.every((s) => Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.r) < 0.05)
+      const longe = 240 * medidaDoPonto()
       if (parado) {
         const r = ato.getBoundingClientRect()
         const fora =
-          mx < r.left - 240 || mx > r.right + 240 || my < r.top - 240 || my > r.bottom + 240
+          mx < r.left - longe || mx > r.right + longe || my < r.top - longe || my > r.bottom + longe
         if (fora) return
       }
       for (let i = 0; i < chars.length; i += 1) {
@@ -181,14 +194,17 @@ export function Manifesto() {
         centros[i]!.x = rect.left + rect.width / 2
         centros[i]!.y = rect.top + rect.height / 2
       }
+      // na tela estreita as letras são menores: o alcance encolhe junto
+      const alcance = Math.min(longe, window.innerWidth * 0.3)
+      const empurrao = 52 * (alcance / 240)
       for (let i = 0; i < chars.length; i += 1) {
         const dx = centros[i]!.x - mx
         const dy = centros[i]!.y - my
         const dist = Math.hypot(dx, dy) || 1
-        const force = Math.max(0, 1 - dist / 240)
+        const force = Math.max(0, 1 - dist / alcance)
         const s = state[i]!
-        s.x += ((dx / dist) * force * 52 - s.x) * 0.14
-        s.y += ((dy / dist) * force * 52 - s.y) * 0.14
+        s.x += ((dx / dist) * force * empurrao - s.x) * 0.14
+        s.y += ((dy / dist) * force * empurrao - s.y) * 0.14
         s.r += ((dx > 0 ? 1 : -1) * force * 8 - s.r) * 0.14
         chars[i]!.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.r}deg)`
       }
@@ -197,7 +213,8 @@ export function Manifesto() {
 
     return () => {
       cancelAnimationFrame(raf)
-      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('pointermove', onMove)
+      TOQUES.forEach((t) => window.removeEventListener(t, onToque))
     }
   }, [])
 
@@ -363,12 +380,16 @@ export function Manifesto() {
         <Kicker n={4} />
         <h2 id="manifesto-titulo-4" className="mf-aqui">
           <span className="mf-aq mf-aq-t1">AQUI SE FAZ COM</span>{' '}
-          <span className="mf-marca mf-marca-1">INTENÇÃO</span>
-          <span className="mf-aq mf-aq-t2">, COM</span>{' '}
+          <span className="mf-junto">
+            <span className="mf-marca mf-marca-1">INTENÇÃO</span>
+            <span className="mf-aq mf-aq-t2">, COM</span>
+          </span>{' '}
           <span className="mf-marca mf-marca-2">TÉCNICA</span>{' '}
           <span className="mf-aq mf-aq-t3">E COM</span>{' '}
-          <span className="mf-marca mf-marca-3">AUTENTICIDADE</span>
-          <span className="mf-aq mf-aq-t4">.</span>
+          <span className="mf-junto">
+            <span className="mf-marca mf-marca-3">AUTENTICIDADE</span>
+            <span className="mf-aq mf-aq-t4">.</span>
+          </span>
         </h2>
         <div className="mf-wordmark">
           <span className="mf-sr">DESENVOLVA SEUS SONHOS.</span>

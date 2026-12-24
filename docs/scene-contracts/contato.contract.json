@@ -26,6 +26,7 @@
     "Foco de teclado sempre leva ao quadro final",
     "Sem WebGL, o mesmo desenho aparece como imagem parada",
     "Reduced motion mantém o megafone parado e o grito cola um sticker, sem voo",
+    "No celular e no tablet em pé, convite, megafone e rodapé formam uma coluna em que nada se cobre, também com a letra a 200%",
     "Fora de cena o canvas para de renderizar e não fica por cima das outras cenas"
   ],
   "forbidden": ["glow", "neon", "degradê de luz", "corte branco", "retícula na passagem", "cortina", "marca de terceiros", "formulário"]

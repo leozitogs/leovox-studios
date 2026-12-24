@@ -1,0 +1,453 @@
+/* ============================================================
+   Menu do celular: o balão no canto do polegar e o balão grande
+   que ele abre. No desktop a navegação é a pill (Header).
+   ============================================================ */
+
+.menu {
+  display: none;
+}
+
+.balao {
+  display: block;
+  overflow: visible;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 6;
+}
+
+/* a borda de papel separa o balão de qualquer cena: preta, clara ou verde */
+.balao-papel {
+  fill: var(--color-offwhite);
+  stroke: var(--color-offwhite);
+  stroke-width: 11;
+  stroke-miterlimit: 3;
+}
+
+.balao-coroa,
+.balao-lasca {
+  fill: var(--color-green);
+}
+
+.balao-coroa,
+.balao-corpo,
+.balao-selo {
+  stroke: var(--color-black);
+  stroke-width: 4.5;
+}
+
+.balao-corpo {
+  fill: var(--color-gray-dark);
+}
+
+.balao-sombra {
+  fill: var(--color-black);
+  stroke: var(--color-black);
+  stroke-width: 4.5;
+}
+
+.balao-selo {
+  fill: var(--color-offwhite);
+}
+
+.balao-pontos {
+  fill: var(--color-offwhite);
+}
+
+.balao-x {
+  fill: none;
+  stroke: var(--color-offwhite);
+  stroke-width: 10;
+}
+
+.balao-grande :is(.balao-papel path, .balao-coroa, .balao-corpo) {
+  vector-effect: non-scaling-stroke;
+}
+
+.balao-grande .balao-papel {
+  stroke-width: 18px;
+}
+
+.balao-grande :is(.balao-coroa, .balao-corpo) {
+  stroke-width: 8px;
+}
+
+@media (max-width: 767px) {
+  .menu {
+    display: block;
+  }
+}
+
+html.is-loading .menu:not([data-pouso='disco']) {
+  visibility: hidden;
+}
+
+.menu-botao {
+  position: fixed;
+  z-index: var(--z-header);
+  right: max(0.75rem, env(safe-area-inset-right));
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  width: 90px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline: none;
+  transition: translate var(--duration-micro) cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* aberto, quem aparece no lugar é o X (opacidade: o foco volta pra cá) */
+.menu-botao[aria-expanded='true'] {
+  opacity: 0;
+}
+
+.menu-botao:active {
+  translate: 3px 3px;
+}
+
+/* a sombra fica onde estava: é o balão que afunda nela */
+.menu-botao:active .balao-sombra {
+  translate: -4.5px -4.5px;
+}
+
+.menu-botao:focus-visible {
+  outline: 3px solid var(--color-black);
+  outline-offset: 5px;
+  box-shadow:
+    0 0 0 11px var(--color-offwhite),
+    0 0 0 14px var(--color-black);
+}
+
+/* o disquinho na quina: centro do selo em 109, 31 no desenho de 140 */
+.menu-botao .disco {
+  position: absolute;
+  left: 56.5px;
+  top: 6px;
+  width: 27px;
+  height: 27px;
+}
+
+/* a fala acompanha a trilha; para junto com ela */
+.menu-botao[data-tocando='true'] .balao-pontos circle {
+  animation: balao-fala 0.84s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+.menu-botao[data-tocando='true'] .balao-pontos circle:nth-child(2) {
+  animation-delay: -0.56s;
+}
+
+.menu-botao[data-tocando='true'] .balao-pontos circle:nth-child(3) {
+  animation-delay: -0.28s;
+}
+
+@keyframes balao-fala {
+  from {
+    transform: translateY(5px);
+  }
+
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+/* fim da abertura: o disco 3D pousa primeiro, e o balão estoura em volta */
+.menu:is([data-pouso='fora'], [data-pouso='disco']) .menu-botao .balao {
+  visibility: hidden;
+}
+
+.menu[data-pouso='chegando'] .menu-botao .balao {
+  transform-origin: 78% 23%;
+  animation: balao-estoura 0.34s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes balao-estoura {
+  from {
+    transform: scale(0.2) rotate(-12deg);
+  }
+}
+
+/* ---------- O balão grande ---------- */
+
+.menu-caixa {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--color-offwhite);
+  touch-action: none;
+}
+
+.menu-caixa::backdrop {
+  background: rgb(0 0 0 / 62%);
+}
+
+.menu-balao {
+  position: absolute;
+  top: max(4.25rem, env(safe-area-inset-top));
+  right: 1.1rem;
+  bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 6rem);
+  left: 1.1rem;
+  max-width: 30rem;
+  margin-left: auto;
+  transform-origin: 88% 108%;
+  animation: menu-abre 0.42s cubic-bezier(0.2, 1.35, 0.4, 1) backwards;
+}
+
+.balao-grande {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.menu-dentro {
+  position: absolute;
+  inset: 6.5% 7% 11%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.5rem 0.25rem;
+  touch-action: pan-y;
+}
+
+/* sobra de altura vira respiro entre as palavras */
+.menu-dentro nav {
+  display: grid;
+  flex: 1 0 auto;
+}
+
+.menu-lista {
+  display: grid;
+  align-content: space-evenly;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-lista li {
+  animation: menu-item 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.menu-lista li:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.menu-lista li:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.menu-lista li:nth-child(3) {
+  animation-delay: 0.18s;
+}
+
+.menu-lista li:nth-child(4) {
+  animation-delay: 0.22s;
+}
+
+.menu-lista li:nth-child(5) {
+  animation-delay: 0.26s;
+}
+
+.menu-link {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 0.06em 0.28em 0.1em;
+  font: 400 max(1.75rem, min(16.5vw, 8svh)) / 1.12 var(--font-display);
+  color: var(--color-offwhite);
+  text-decoration: none;
+  text-transform: uppercase;
+  rotate: -2.5deg;
+  outline: none;
+}
+
+.menu-lista li:nth-child(even) .menu-link {
+  margin-left: 7%;
+  rotate: 1.5deg;
+}
+
+/* o recorte por trás da palavra: verde onde você está, papel no toque */
+.menu-link::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -0.1em;
+  clip-path: polygon(3% 12%, 97% 0, 100% 84%, 62% 92%, 0 100%);
+}
+
+.menu-link[aria-current] {
+  color: var(--color-black);
+}
+
+.menu-link[aria-current]::before {
+  background: var(--color-green);
+}
+
+.menu-link:active,
+.menu-link:focus-visible {
+  color: var(--color-black);
+}
+
+.menu-link:active::before,
+.menu-link:focus-visible::before {
+  background: var(--color-offwhite);
+}
+
+@media (hover: hover) {
+  .menu-link:hover {
+    color: var(--color-black);
+  }
+
+  .menu-link:hover::before {
+    background: var(--color-offwhite);
+  }
+}
+
+.menu-som {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.75rem 0 0.4rem;
+  border: 0;
+  border-top: 3px solid var(--color-offwhite);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  animation: menu-item 0.4s 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.menu-som-papel {
+  display: grid;
+  flex: 0 0 auto;
+  width: 64px;
+  height: 58px;
+  place-items: center;
+  background: var(--color-offwhite);
+  clip-path: polygon(8% 8%, 72% 0, 100% 26%, 95% 88%, 40% 100%, 0 74%);
+}
+
+.menu-som .disco {
+  width: 44px;
+  height: 44px;
+}
+
+.menu-som-texto {
+  display: grid;
+  font: 400 1.05rem/1.2 var(--font-hand);
+}
+
+.menu-som-texto strong {
+  font: 400 1.6rem/1.15 var(--font-display);
+  text-transform: uppercase;
+}
+
+.menu-som:focus-visible {
+  outline: 3px solid var(--color-offwhite);
+  outline-offset: -3px;
+}
+
+/* fica sempre na árvore, mesmo vazio: só assim a falha é anunciada */
+.menu-aviso {
+  margin: 0;
+  font: 500 0.95rem/1.3 var(--font-body);
+}
+
+.menu-fechar .balao {
+  animation: menu-vira 0.34s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+@keyframes menu-abre {
+  from {
+    transform: scale(0.08) rotate(14deg);
+  }
+}
+
+@keyframes menu-item {
+  from {
+    opacity: 0;
+    transform: translateX(3.5rem);
+  }
+}
+
+@keyframes menu-vira {
+  from {
+    transform: rotate(-16deg) scale(0.86);
+  }
+}
+
+.menu-caixa[data-saindo='true'] .menu-balao {
+  animation: menu-fecha 0.2s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+
+@keyframes menu-fecha {
+  to {
+    transform: scale(0.06) rotate(10deg);
+  }
+}
+
+/* celular baixo: tudo à vista, sem rolar */
+@media (max-height: 700px) {
+  .menu-balao {
+    top: 3.25rem;
+  }
+
+  .menu-link {
+    font-size: max(1.75rem, min(16.5vw, 6.3svh));
+  }
+
+  .menu-dentro {
+    gap: 0.4rem;
+  }
+
+  .menu-som {
+    padding-top: 0.5rem;
+  }
+
+  .menu-som-texto > span {
+    display: none;
+  }
+}
+
+/* celular deitado: o balão abre ao lado do botão, em duas colunas */
+@media (max-width: 767px) and (max-height: 480px) {
+  .menu-balao {
+    top: 2.5rem;
+    right: 7.5rem;
+    bottom: 1.5rem;
+    max-width: none;
+    margin-left: 0;
+  }
+
+  .menu-lista {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .menu-lista li:nth-child(n) .menu-link {
+    margin-left: 0;
+  }
+}
+
+/* com o menu aberto, a falha da trilha é contada lá dentro */
+body:has(.menu-caixa[open]) .soundtrack-aviso {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menu * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

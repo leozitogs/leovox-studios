@@ -12,7 +12,11 @@
   z-index: var(--z-content);
   height: 100vh;
   overflow: clip;
-  background: var(--color-black);
+  /* a cor do palco: em densidade quebrada (1,5x) sobra meio pixel na borda,
+     e o preto riscava a emenda com o Manifesto */
+  background: var(--color-offwhite);
+  /* e o tom do papel fecha a fresta por fora do recorte */
+  box-shadow: 0 0 0 var(--ponto) #ebebeb;
 }
 
 /* ---------- Palco (estado final, atrás do frame) ---------- */
@@ -29,7 +33,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: url('/textures/texture-paper.jpg') center / cover no-repeat;
+  background: var(--papel) center / cover no-repeat;
   mix-blend-mode: multiply;
   opacity: 0.26;
   pointer-events: none;
@@ -42,7 +46,7 @@
    começo a foto fica um pouco maior que a tela (useHeroScroll), e a borda
    rasgada fica fora do quadro até a foto recuar. */
 .hero-photo {
-  --photo-edge: 13px;
+  --photo-edge: calc(13 * var(--ponto));
   --photo-cut: calc(var(--photo-edge) * 0.55);
   position: absolute;
   inset: 0;
@@ -56,7 +60,7 @@
   inset: calc(0px - var(--photo-edge));
   background:
     linear-gradient(151deg, rgb(255 255 255 / 54%), transparent 35%, rgb(39 36 22 / 14%)),
-    url('/textures/texture-paper.jpg') center / 100% 100% no-repeat,
+    var(--papel) center / 100% 100% no-repeat,
     #e7e3d6;
   background-blend-mode: normal, multiply, normal;
   clip-path: polygon(
@@ -99,11 +103,11 @@
 .hero-photo::after {
   content: '';
   position: absolute;
-  inset: calc(2px - var(--photo-edge));
+  inset: calc(2 * var(--ponto) - var(--photo-edge));
   z-index: -1;
   box-shadow:
-    1px 3px 4px rgb(0 0 0 / 24%),
-    4px 9px 17px rgb(0 0 0 / 17%);
+    var(--ponto) calc(3 * var(--ponto)) calc(4 * var(--ponto)) rgb(0 0 0 / 24%),
+    calc(4 * var(--ponto)) calc(9 * var(--ponto)) calc(17 * var(--ponto)) rgb(0 0 0 / 17%);
   pointer-events: none;
 }
 
@@ -142,7 +146,9 @@
   transform: translate(-50%, -50%) rotate(var(--tape-angle));
   opacity: 0;
   pointer-events: none;
-  filter: drop-shadow(1px 2px 2px rgb(21 42 13 / 33%));
+  filter: drop-shadow(
+    var(--ponto) calc(2 * var(--ponto)) calc(2 * var(--ponto)) rgb(21 42 13 / 33%)
+  );
 }
 
 .hero-tape--top {
@@ -165,7 +171,7 @@
     linear-gradient(106deg, transparent 29%, rgb(27 66 15 / 26%) 33%, transparent 36%),
     linear-gradient(74deg, transparent 66%, rgb(25 61 15 / 29%) 68%, transparent 73%),
     linear-gradient(169deg, transparent 49%, rgb(20 52 10 / 19%) 52%, transparent 59%),
-    url('/textures/texture-paper.jpg') 49% 48% / 152% 222% no-repeat,
+    var(--papel) 49% 48% / 152% 222% no-repeat,
     color-mix(in srgb, var(--color-green) 73%, var(--color-green-pastel));
   background-blend-mode: normal, normal, normal, multiply, normal;
   clip-path: polygon(
@@ -219,7 +225,7 @@
 .hero-bg {
   position: absolute;
   inset: 0;
-  background: url('/background/bg-predios.webp') center / cover no-repeat;
+  background: var(--predios) center / cover no-repeat;
 }
 
 /* os três fundos sobem e crescem juntos na queda da frase (useHeroScroll):
@@ -327,11 +333,15 @@
 .headline-lit {
   opacity: var(--reveal);
   -webkit-mask-image: radial-gradient(
-    circle 240px at var(--mx) var(--my),
+    circle calc(240 * var(--ponto)) at var(--mx) var(--my),
     #000 35%,
     transparent 75%
   );
-  mask-image: radial-gradient(circle 340px at var(--mx) var(--my), #000 40%, transparent 82%);
+  mask-image: radial-gradient(
+    circle calc(340 * var(--ponto)) at var(--mx) var(--my),
+    #000 40%,
+    transparent 82%
+  );
 }
 
 /* varredura de luz ocasional: faixa diagonal estreita */
@@ -399,12 +409,31 @@
   pointer-events: none;
 }
 
+/* só no Safari (mascoteSafari.ts): o vídeo dobrado é a fonte e nunca
+   aparece. Fica em tamanho real porque há WebKit que decodifica no tamanho
+   do elemento */
+.hero-mascote-fonte {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 94vh;
+  aspect-ratio: 8 / 9;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-mascote-recorte:not(.is-vivo) {
+  background: url('/branding/mascot/mascot-full-body/mascot-hero-fallback.webp') 50% 100% / contain
+    no-repeat;
+}
+
 .hero-paper {
   position: absolute;
   inset: 0;
   /* o papel é opaco sobre branco: multiplicar dá o mesmo que a sujeira
      escura translúcida em cima da cena */
-  background: url('/textures/texture-paper.jpg') center / cover no-repeat;
+  background: var(--papel) center / cover no-repeat;
   mix-blend-mode: multiply;
   pointer-events: none;
 }
@@ -417,9 +446,11 @@
 .globe-hub {
   position: absolute;
   right: 3vw;
-  bottom: 5vh;
+  /* no celular a cena mede a tela sem a barra de endereço: o globo desconta
+     a barra pra não nascer debaixo dela */
+  bottom: calc(100vh - 100svh + 5vh);
   display: block;
-  width: clamp(88px, 7.6vw, 136px);
+  width: clamp(88 * var(--ponto), 7.6vw, 136 * var(--ponto));
   color: var(--color-offwhite);
   text-decoration: none;
 }
@@ -459,9 +490,9 @@
 }
 
 .globe-hub:focus-visible {
-  outline: 2px solid var(--color-offwhite);
-  outline-offset: 6px;
-  border-radius: 8px;
+  outline: calc(2 * var(--ponto)) solid var(--color-offwhite);
+  outline-offset: calc(6 * var(--ponto));
+  border-radius: calc(8 * var(--ponto));
 }
 
 /* ---------- Mascote estático (entra no crossfade do beat 3) ---------- */
@@ -510,7 +541,7 @@
 .hero.is-entering .hero-predios,
 .hero.is-entering .hero-grafism,
 .hero.is-entering .hero-paper,
-.hero.is-entering video.hero-mascote,
+.hero.is-entering .hero-mascote-vivo,
 .hero.is-entering .hero-headline,
 .hero.is-entering .globe-hub {
   opacity: 0;
@@ -525,7 +556,7 @@
   animation: hero-settle-frente 1.4s cubic-bezier(0.25, 1, 0.5, 1) backwards;
 }
 
-.hero.is-ready video.hero-mascote {
+.hero.is-ready .hero-mascote-vivo {
   animation: hero-rise-centered 0.9s cubic-bezier(0.33, 1, 0.68, 1) 0.1s backwards;
 }
 
@@ -547,7 +578,7 @@
 .hero.is-ready.is-instant .hero-predios,
 .hero.is-ready.is-instant .hero-grafism,
 .hero.is-ready.is-instant .hero-paper,
-.hero.is-ready.is-instant video.hero-mascote,
+.hero.is-ready.is-instant .hero-mascote-vivo,
 .hero.is-ready.is-instant .hero-headline,
 .hero.is-ready.is-instant .globe-hub {
   animation: none;
@@ -569,7 +600,7 @@
 @keyframes hero-rise-centered {
   from {
     opacity: 0;
-    transform: translateX(-50%) translateY(36px);
+    transform: translateX(-50%) translateY(calc(36 * var(--ponto)));
   }
 }
 
@@ -582,7 +613,38 @@
 @keyframes hero-up {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(calc(18 * var(--ponto)));
+  }
+}
+
+/* ============================================================
+   Tela em pé (celular e tablet): a frase e a assinatura ficam com
+   a metade de cima, o mascote com a de baixo. A frase assenta em
+   cima da cabeça dele (useHeroScroll, EM_PE). */
+
+@media (max-aspect-ratio: 1 / 1) {
+  .hero-mascote,
+  .hero-mascote-fonte {
+    height: min(68vh, 150vw);
+  }
+
+  .hero-grafism {
+    top: 11vh;
+    width: min(88vw, 55vh);
+  }
+}
+
+@media (max-aspect-ratio: 1 / 1) and (min-width: 768px) {
+  .hero-mascote,
+  .hero-mascote-fonte {
+    height: 64vh;
+  }
+}
+
+/* no celular o balão do menu está sempre à mão e já leva aos projetos */
+@media (max-width: 767px) {
+  .globe-hub {
+    display: none;
   }
 }
 
@@ -591,7 +653,7 @@
   .hero.is-entering .hero-predios,
   .hero.is-entering .hero-grafism,
   .hero.is-entering .hero-paper,
-  .hero.is-entering video.hero-mascote,
+  .hero.is-entering .hero-mascote-vivo,
   .hero.is-entering .hero-headline,
   .hero.is-entering .globe-hub {
     opacity: 1;
@@ -599,7 +661,7 @@
 
   .hero.is-ready .hero-bg,
   .hero.is-ready .hero-predios,
-  .hero.is-ready video.hero-mascote,
+  .hero.is-ready .hero-mascote-vivo,
   .hero.is-ready .hero-grafism,
   .hero.is-ready .hero-paper,
   .hero.is-ready .hero-headline,

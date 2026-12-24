@@ -9,7 +9,7 @@
   height: var(--ct-faixa-h);
   color: var(--color-offwhite);
   font-family: var(--font-body);
-  font-size: max(12px, calc(7 * var(--u)));
+  font-size: max(12 * var(--ponto), calc(7 * var(--u)));
   font-weight: 500;
   line-height: 1.4;
 }
@@ -31,8 +31,8 @@
 }
 
 .rodape a:focus-visible {
-  outline: 2px solid var(--color-offwhite);
-  outline-offset: 4px;
+  outline: calc(2 * var(--ponto)) solid var(--color-offwhite);
+  outline-offset: calc(4 * var(--ponto));
 }
 
 .rd-logo {
@@ -68,9 +68,12 @@
    chapa verde, texto preto em Anton e sombra dura de papel */
 .rodape .rd-topo {
   --sombra: calc(3.6 * var(--u));
+  /* onde a placa repousa: cada tela muda só isto, e os estados partem daqui */
+  --px: calc(440 * var(--u));
+  --py: 50%;
   position: absolute;
-  left: calc(440 * var(--u));
-  top: 50%;
+  left: var(--px);
+  top: var(--py);
   isolation: isolate;
   display: flex;
   align-items: center;
@@ -78,7 +81,7 @@
   padding: calc(7 * var(--u)) calc(14 * var(--u)) calc(7 * var(--u)) calc(12 * var(--u));
   color: var(--color-black);
   font-family: var(--font-display);
-  font-size: max(15px, calc(10 * var(--u)));
+  font-size: max(15 * var(--ponto), calc(10 * var(--u)));
   font-weight: 400;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -114,13 +117,13 @@
 .rd-topo-placa {
   fill: var(--color-green);
   stroke: var(--color-black);
-  stroke-width: 2px;
+  stroke-width: calc(2 * var(--ponto));
   stroke-linejoin: miter;
 }
 
 .rd-topo-seta {
   width: calc(9 * var(--u));
-  min-width: 12px;
+  min-width: calc(12 * var(--ponto));
   fill: var(--color-black);
   transition: translate 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -128,8 +131,8 @@
 /* o cursor levanta a placa da faixa e a seta aponta mais pra cima */
 .rodape .rd-topo:hover,
 .rodape .rd-topo:focus-visible {
-  top: calc(50% - 0.4 * var(--sombra));
-  left: calc(440 * var(--u) - 0.4 * var(--sombra));
+  top: calc(var(--py) - 0.4 * var(--sombra));
+  left: calc(var(--px) - 0.4 * var(--sombra));
 }
 
 .rd-topo:hover .rd-topo-sombra,
@@ -144,8 +147,8 @@
 
 /* segurando, a placa encosta na sombra */
 .rodape .rd-topo:active {
-  top: calc(50% + var(--sombra));
-  left: calc(440 * var(--u) + var(--sombra));
+  top: calc(var(--py) + var(--sombra));
+  left: calc(var(--px) + var(--sombra));
 }
 
 .rd-topo:active .rd-topo-sombra {
@@ -153,7 +156,7 @@
 }
 
 .rodape .rd-topo:focus-visible {
-  outline: 3px solid var(--color-offwhite);
+  outline: calc(3 * var(--ponto)) solid var(--color-offwhite);
   /* além do alcance da sombra levantada (1,4 x 3,6u) */
   outline-offset: calc(8 * var(--u));
 }
@@ -163,34 +166,93 @@
   content: none;
 }
 
+/* Em pé: a faixa entra na coluna do Contato e cresce com o texto. A marca e
+   a placa em cima, os dados embaixo, longe do braço e do balão do menu */
 @media (max-aspect-ratio: 1/1) {
   .rodape {
-    font-size: max(12px, calc(11.5 * var(--u)));
+    position: relative;
+    inset: auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    gap: 0.9rem 1.1rem;
+    height: auto;
+    min-height: var(--rodape);
+    /* à direita passam o braço do megafone e o balão do menu */
+    padding: 1.1rem max(6vw, 108 * var(--ponto), min(4.8rem, 40vw)) 1.2rem var(--margem);
+    background: var(--color-black);
+    font-size: min(max(0.8rem, 1.7vw), 6.5vw);
   }
 
   .rd-logo {
-    left: calc(24 * var(--u));
-    top: calc(34 * var(--u));
-    height: calc(42 * var(--u));
+    position: static;
+    height: max(40 * var(--ponto), 6vw);
+    translate: none;
   }
 
   .rd-texto {
-    left: calc(24 * var(--u));
-    top: calc(98 * var(--u));
+    position: static;
+    order: 1;
+    flex: 0 0 100%;
+    gap: 0.3rem;
     white-space: normal;
-    width: calc(235 * var(--u));
+    translate: none;
   }
 
   .rd-contato {
-    flex-direction: column;
-    gap: 0.2em;
+    flex-wrap: wrap;
+    gap: 0.1rem 1rem;
   }
 
-  .rodape .rd-topo,
-  .rodape .rd-topo:hover,
-  .rodape .rd-topo:focus-visible {
-    left: calc(130 * var(--u));
-    top: calc(34 * var(--u));
+  .rd-direitos {
+    text-wrap: balance;
+  }
+
+  .rd-contato a {
+    overflow-wrap: anywhere;
+  }
+
+  .rodape .rd-topo {
+    --sombra: calc(4 * var(--ponto));
+    --px: 0px;
+    --py: 0px;
+    position: relative;
+    gap: 0.5rem;
+    padding: 0.63em 1.15em 0.63em 0.95em;
+    font-size: min(max(0.95rem, 1.9vw), 5.4vw);
+    translate: none;
+  }
+}
+
+/* tela estreita: o braço do megafone desce mais perto do texto */
+@media (max-width: 374px) and (max-aspect-ratio: 1/1) {
+  .rodape {
+    padding-right: max(114px, min(4.8rem, 40vw));
+    font-size: min(0.78rem, 6.5vw);
+  }
+}
+
+/* Celular deitado: a letra tem piso, então a placa sai depois do texto, e na
+   tela mais curta a marca cede o lugar */
+@media (max-height: 599px) and (min-aspect-ratio: 1/1) {
+  .rodape .rd-topo {
+    --px: calc(134 * var(--u) + 21.5rem);
+  }
+}
+
+@media (max-height: 599px) and (min-aspect-ratio: 1/1) and (max-width: 779px) {
+  .rd-logo {
+    display: none;
+  }
+
+  .rd-texto {
+    left: calc(35 * var(--u));
+  }
+
+  .rodape .rd-topo {
+    --px: calc(35 * var(--u) + 21rem);
   }
 }
 
@@ -204,14 +266,14 @@
 
   .rodape .rd-topo:hover,
   .rodape .rd-topo:focus-visible {
-    top: 50%;
-    left: calc(440 * var(--u));
+    top: var(--py);
+    left: var(--px);
   }
 
   /* o clique ainda encosta a placa na sombra, sem deslizar */
   .rodape .rd-topo:active {
-    top: calc(50% + var(--sombra));
-    left: calc(440 * var(--u) + var(--sombra));
+    top: calc(var(--py) + var(--sombra));
+    left: calc(var(--px) + var(--sombra));
   }
 
   .rd-topo:active .rd-topo-sombra {

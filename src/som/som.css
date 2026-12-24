@@ -1,0 +1,456 @@
+/* ============================================================
+   Solta o som?
+   O preto do load continua. O quadro foi desenhado em 1846 x 883
+   (deitado) e 900 x 1600 (em pé); --u é o pixel dele na tela, a
+   mesma conta de src/som/lugar.ts.
+   ============================================================ */
+
+.som {
+  --u: min(100vw / 1846, 100dvh / 883);
+  /* meia altura do quadro, em --u: a conta de quem espera fora da tela */
+  --meio: 441.5;
+  --acoes: 670;
+  position: fixed;
+  inset: 0;
+  z-index: 81;
+  overflow: hidden;
+  color: var(--color-offwhite);
+  outline: none;
+  user-select: none;
+  touch-action: none;
+}
+
+.som[data-pegando='true'] {
+  cursor: grabbing;
+}
+
+.som-quadro {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--u) * 1846);
+  height: calc(var(--u) * 883);
+  translate: -50% -50%;
+}
+
+/* acima da folha do site: o disco voa por cima dela até o canto */
+.som-palco {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+}
+
+/* enquanto a pergunta está na tela, os botões ficam na frente do disco: com a
+   letra do aparelho ampliada eles crescem por cima dele */
+.som[data-fase='pede'] ~ .som-palco {
+  z-index: 80;
+}
+
+.som-palco canvas {
+  display: block;
+}
+
+.som-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.som-palavra {
+  --topo: 50;
+  --alto: 280;
+  position: absolute;
+  left: calc(var(--u) * 60);
+  top: calc(var(--u) * var(--topo));
+  width: calc(var(--u) * 560);
+  height: calc(var(--u) * var(--alto));
+}
+
+.som-palavra + .som-palavra {
+  --topo: 362;
+}
+
+/* fora da tela de verdade: a distância sai da posição da palavra e da altura
+   da janela, e não de um número fixo que falha em outra proporção */
+.som-palavra[data-vem='cima'] {
+  --fora: calc(-50dvh + (var(--meio) - var(--topo) - var(--alto)) * var(--u) - 12dvh);
+}
+
+.som-palavra[data-vem='baixo'] {
+  --fora: calc(50dvh + (var(--meio) - var(--topo)) * var(--u) + 12dvh);
+}
+
+.som-letra {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  overflow: visible;
+  fill: currentColor;
+  font: 400 100px var(--font-display);
+  transform: translateY(var(--fora)) rotate(var(--torce));
+  transition: transform 0.38s calc(var(--i) * 18ms) cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+.som[data-fase='pede'] .som-letra {
+  transform: none;
+  transition: transform 0.68s calc(var(--i) * 55ms) cubic-bezier(0.18, 1.14, 0.32, 1);
+}
+
+.som[data-fase='pede'] .som-palavra[data-vem='baixo'] .som-letra {
+  transition-delay: calc(140ms + var(--i) * 55ms);
+}
+
+/* ---------- Os botões: papel cortado, como o balão do menu ---------- */
+
+.som-acoes {
+  /* a caixa vai até o pé da janela e a primeira linha é o respiro acima dos
+     botões: quando a letra do aparelho cresce, ele cede e nada sai da tela */
+  --margem: calc(var(--u) * 60);
+  --vao: calc(var(--u) * 24);
+  position: absolute;
+  left: var(--margem);
+  top: 0;
+  display: grid;
+  width: calc(50vw + 50% - 2 * var(--margem));
+  height: calc(50dvh + 50% - max(6 * var(--ponto), var(--u) * 12));
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  grid-template-rows: minmax(0, calc(var(--u) * var(--acoes) - var(--vao)));
+  align-content: start;
+  justify-content: start;
+  align-items: center;
+  justify-items: start;
+  gap: var(--vao) calc(var(--u) * 34);
+  font: 400 max(1.15rem, calc(var(--u) * 58)) / 1 var(--font-display);
+  text-transform: uppercase;
+}
+
+.som-acoes::before {
+  grid-column: 1 / -1;
+  content: '';
+}
+
+.som-acoes button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42em;
+  border: 0;
+  background: none;
+  color: var(--color-black);
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  /* transparente: só aparece no alto contraste do sistema */
+  outline: calc(3 * var(--ponto)) solid transparent;
+  opacity: 0;
+  translate: 0 2.5rem;
+  transition:
+    opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    translate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1),
+    rotate 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.som-acoes .som-com {
+  grid-column: 1 / -1;
+  min-width: calc(var(--u) * 560);
+  padding: 0.3em 0.5em 0.36em;
+  rotate: -1.2deg;
+}
+
+.som-acoes .som-sem {
+  padding: 0.3em 0.6em 0.36em;
+  color: var(--color-offwhite);
+  font-size: max(1rem, 0.64em);
+  rotate: 0.8deg;
+}
+
+.som-recorte {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.som-recorte path {
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 4;
+}
+
+.som-recorte-papel {
+  fill: var(--color-offwhite);
+  stroke: var(--color-offwhite);
+  stroke-width: max(9px, calc(var(--u) * 15));
+}
+
+.som-recorte-tinta {
+  fill: var(--color-green);
+  stroke: var(--color-black);
+  stroke-width: max(3px, calc(var(--u) * 5));
+  transition: fill 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.som-sem .som-recorte-tinta {
+  fill: var(--color-gray-dark);
+}
+
+/* no preto a sombra é grafite: fica parada, e o papel sobe e afunda nela */
+.som-recorte-sombra {
+  z-index: -2;
+  fill: var(--color-gray-dark);
+  stroke: var(--color-gray-dark);
+  stroke-width: max(9px, calc(var(--u) * 15));
+  translate: max(5px, calc(var(--u) * 9)) max(5px, calc(var(--u) * 9));
+}
+
+.som-recorte-frente,
+.som-acoes button > span {
+  transition: translate 0.22s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.som-acoes button:is(:hover, :focus-visible) .som-recorte-frente,
+.som-acoes button:is(:hover, :focus-visible) > span {
+  translate: calc(-4 * var(--ponto)) calc(-4 * var(--ponto));
+}
+
+.som-acoes button:active .som-recorte-frente,
+.som-acoes button:active > span {
+  translate: calc(4 * var(--ponto)) calc(4 * var(--ponto));
+  transition-duration: 0.06s;
+}
+
+.som-acoes .som-com:is(:hover, :focus-visible) {
+  rotate: 0.6deg;
+}
+
+.som-acoes .som-sem:is(:hover, :focus-visible) {
+  color: var(--color-black);
+  rotate: -0.8deg;
+}
+
+.som-acoes .som-sem:is(:hover, :focus-visible) .som-recorte-tinta {
+  fill: var(--color-offwhite);
+}
+
+/* ---------- As barras: o som de pé, o silêncio no chão ---------- */
+
+.som-barras {
+  display: flex;
+  height: 0.86em;
+  align-items: flex-end;
+  gap: 0.075em;
+}
+
+.som-barras i {
+  width: 0.12em;
+  height: 100%;
+  background: currentColor;
+  transform: scaleY(var(--nivel));
+  transform-origin: 50% 100%;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.som-barras i:nth-child(1) {
+  --nivel: 0.45;
+}
+
+.som-barras i:nth-child(2) {
+  --nivel: 0.85;
+}
+
+.som-barras i:nth-child(3) {
+  --nivel: 0.6;
+}
+
+.som-barras i:nth-child(4) {
+  --nivel: 1;
+}
+
+.som-barras i:nth-child(5) {
+  --nivel: 0.35;
+}
+
+.som-sem .som-barras i {
+  --nivel: 0.14;
+}
+
+.som-com:is(:hover, :focus-visible) .som-barras i {
+  animation: som-bate 0.36s cubic-bezier(0.45, 0, 0.55, 1) 12 alternate;
+}
+
+.som-com:is(:hover, :focus-visible) .som-barras i:nth-child(even) {
+  animation-delay: -0.22s;
+}
+
+.som-com:is(:hover, :focus-visible) .som-barras i:nth-child(3n) {
+  animation-duration: 0.28s;
+}
+
+@keyframes som-bate {
+  from {
+    transform: scaleY(0.25);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* antes da pergunta entrar, os botões não recebem foco */
+.som[data-fase='monta'] .som-acoes {
+  visibility: hidden;
+}
+
+.som-acoes button:focus-visible {
+  z-index: 1;
+  outline: calc(3 * var(--ponto)) solid var(--color-offwhite);
+  outline-offset: max(10 * var(--ponto), calc(var(--u) * 16));
+}
+
+.som-nota {
+  width: max-content;
+  max-width: max(11rem, calc(var(--u) * 400));
+  margin: 0;
+  background: var(--color-black);
+  text-transform: none;
+  text-wrap: balance;
+  font: 400 max(0.9rem, calc(var(--u) * 25)) / 1.2 var(--font-hand);
+  opacity: 0;
+  transition: opacity 0.3s 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* no celular a trilha mora no menu do balão */
+.som-no-menu {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .som-no-disco {
+    display: none;
+  }
+
+  .som-no-menu {
+    display: inline;
+  }
+}
+
+.som[data-fase='pede'] :is(.som-acoes button, .som-nota) {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.som[data-fase='pede'] .som-sem {
+  transition-delay: 0.08s, 0.08s, 0s, 0s;
+}
+
+.som[data-fase='vai'] {
+  pointer-events: none;
+}
+
+.som[data-fase='vai'] :is(.som-acoes button, .som-nota) {
+  transition-duration: 0.18s;
+  transition-delay: 0s;
+}
+
+/* sem WebGL: o vinil chapado, no mesmo lugar */
+.som-plano {
+  position: absolute;
+  left: calc(var(--u) * 778);
+  top: calc(var(--u) * 41);
+  display: grid;
+  width: calc(var(--u) * 800);
+  aspect-ratio: 1;
+  place-items: center;
+  border: calc(3 * var(--ponto)) solid var(--color-offwhite);
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    var(--color-black) 0 calc(var(--u) * 7),
+    var(--color-gray-dark) calc(var(--u) * 7) calc(var(--u) * 9)
+  );
+}
+
+.som-plano img {
+  width: 48%;
+  border: calc(var(--u) * 12) solid var(--color-black);
+  border-radius: 50%;
+}
+
+.som[data-fase='vai'] .som-plano {
+  scale: 0;
+  transition: scale 0.5s cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+@media (max-aspect-ratio: 105 / 100) {
+  .som {
+    --u: min(100vw / 900, 100dvh / 1600);
+    --meio: 800;
+    --acoes: 1252;
+  }
+
+  .som-quadro {
+    width: calc(var(--u) * 900);
+    height: calc(var(--u) * 1600);
+  }
+
+  .som-palavra {
+    --alto: 210;
+    left: calc(var(--u) * 56);
+    width: calc(var(--u) * 788);
+  }
+
+  .som-palavra + .som-palavra {
+    --topo: 284;
+  }
+
+  .som-acoes {
+    --margem: calc(var(--u) * 56);
+    --vao: calc(var(--u) * 28);
+    grid-template-columns: minmax(0, max-content);
+    font-size: max(1.25rem, calc(var(--u) * 72));
+  }
+
+  .som-acoes .som-com {
+    min-width: calc(var(--u) * 788);
+  }
+
+  .som-nota {
+    max-width: 100%;
+    font-size: max(0.9rem, calc(var(--u) * 30));
+  }
+
+  .som-plano {
+    left: calc(var(--u) * 90);
+    top: calc(var(--u) * 590);
+    width: calc(var(--u) * 660);
+  }
+}
+
+/* celular deitado: o recado não encolhe junto, então as palavras cedem altura */
+@media (max-height: 480px) and (min-aspect-ratio: 105 / 100) {
+  .som-palavra {
+    --alto: 236;
+  }
+
+  .som-palavra + .som-palavra {
+    --topo: 306;
+  }
+
+  .som {
+    --acoes: 566;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .som * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

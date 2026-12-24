@@ -14,7 +14,7 @@ test('Pilares abre uma capa por frente oficial, na ordem', async ({ app }) => {
   await expect(app.locator('.pl-nav-btn')).toHaveCount(3)
 })
 
-test('a tira só declara placeholders, nunca cases falsos', async ({ app }) => {
+test('todo trabalho da tira tem mídia real, ou se declara placeholder', async ({ app }) => {
   const trabalhos = app.locator('.tr-trabalho')
   expect(await trabalhos.count()).toBeGreaterThanOrEqual(3)
   const estado = await trabalhos.evaluateAll((items) =>
@@ -34,8 +34,8 @@ test('a tira só declara placeholders, nunca cases falsos', async ({ app }) => {
     expect(t.placeholder === 'true').toBe(!t.temMidia)
     expect(t.paragrafos).toBe(0)
   }
-  const legendas = app.locator('.tr-trabalho[data-placeholder="true"] .tr-ph-legenda')
-  await expect(legendas.first()).toContainText('Placeholder')
+  // desde 2026-12-24 as seis vagas estão preenchidas
+  expect(estado.filter((t) => t.placeholder === 'true')).toHaveLength(0)
 })
 
 test('nenhum título de capa ou de trabalho estoura a coluna', async ({ app }) => {

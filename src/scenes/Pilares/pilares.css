@@ -5,7 +5,7 @@
    vira câmera: a tira de trabalhos anda como função pura do scroll e
    cada painel recebe --d (distância ao centro, em telas), --near e
    --reveal. Tudo o que um painel faz deriva desses números; gestos
-   (carimbos, troca de nome) disparam por classe is-on.
+   (marcas, troca de nome) disparam por classe is-on.
    ============================================================ */
 
 /* A velocidade da câmera vira inclinação do papel. Registrada pra
@@ -23,8 +23,10 @@
   background-color: var(--color-offwhite);
   /* costura com o manifesto: mesmo truque do sulco de subpixel usado
      na emenda hero/manifesto, pintado por cima da borda */
-  box-shadow: 0 -2px 0 0 var(--color-offwhite);
+  box-shadow: 0 calc(-2 * var(--ponto)) 0 0 var(--color-offwhite);
   transition: --skew 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  /* o dedo de lado é da tira (useTira); pra cima e pra baixo, da página */
+  touch-action: pan-y;
 }
 
 /* o papel amassado da tira: nasce invisível e entra com a luz caindo */
@@ -32,7 +34,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: url('/textures/texture-paper-two.webp') center / cover;
+  background: var(--papel-dois) center / cover;
   filter: brightness(0.45);
   opacity: 0;
   pointer-events: none;
@@ -68,7 +70,7 @@
 /* Prancheta unica 1920 x 1080: os recortes permanecem solidarios. */
 .pl-cartaz {
   position: absolute;
-  width: max(100%, 177.777778vh);
+  width: calc(max(100%, 177.777778vh) - 2 * var(--sobra));
   aspect-ratio: 16 / 9;
   left: 50%;
   top: 50%;
@@ -86,18 +88,14 @@
   .pl-cartaz::after {
     display: none;
   }
-
-  .pl-lockup {
-    left: 20%;
-  }
 }
 
 .pl-cartaz::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 calc(-1 * var(--sobra));
   z-index: 3;
-  background: url('/textures/texture-paper-two.webp') center / 100% 100%;
+  background: var(--papel-dois) center / 100% 100%;
   opacity: 0.32;
   pointer-events: none;
 }
@@ -151,6 +149,15 @@
   height: auto;
 }
 
+/* tablet e dobrável deitados: o cartaz sangra dos lados, o título não */
+@media (min-width: 768px) and (max-width: 1199px) and (max-aspect-ratio: 3 / 2) {
+  .pl-lockup {
+    left: 16.5%;
+    top: 21%;
+    width: 36%;
+  }
+}
+
 .pl-personagem {
   position: absolute;
   inset: 0;
@@ -158,11 +165,11 @@
   height: 100%;
   object-fit: contain;
   z-index: 1;
-  scale: 0.98;
   transform-origin: 50% 100%;
   --plx: 0%;
   transform: translate(var(--plx), 0);
   opacity: 0;
+  scale: 0.98;
 }
 
 /* Percursos independentes, reversiveis pelo mesmo progresso de scroll.
@@ -170,7 +177,7 @@
 .pl-abertura .pl-lockup {
   opacity: 1;
   z-index: var(--pl-title-layer, 2);
-  transform: translateX(calc(-145% * var(--pl-title-motion, 0)));
+  transform: translateX(calc((-145% - var(--sobra)) * var(--pl-title-motion, 0)));
 }
 .pl-abertura .pl-personagem {
   opacity: 1;
@@ -185,11 +192,11 @@
   opacity: 1;
 }
 .pl-mark-star-verde {
-  transform: translateX(calc(-105% * var(--pl-green-motion, 0)));
+  transform: translateX(calc((-105% - var(--sobra)) * var(--pl-green-motion, 0)));
 }
 .pl-mark-seta {
   transform: translate(
-    calc(-110% * var(--pl-arrow-motion, 0)),
+    calc((-110% - var(--sobra)) * var(--pl-arrow-motion, 0)),
     calc(45% * var(--pl-arrow-motion, 0))
   );
 }
@@ -197,25 +204,10 @@
   transform: translateY(calc(110% * var(--pl-white-motion, 0)));
 }
 .pl-mark-pixacao {
-  transform: translateX(calc(-110% * var(--pl-white-motion, 0)));
+  transform: translateX(calc((-110% - var(--sobra)) * var(--pl-white-motion, 0)));
 }
 .pl-cartaz::after {
   opacity: calc(0.32 * var(--pl-paper-reveal, 1));
-}
-
-@keyframes pl-carimba {
-  0% {
-    opacity: 0;
-    transform: scale(1.22);
-  }
-  62% {
-    opacity: 1;
-    transform: scale(0.97);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 
 @keyframes pl-spray {
@@ -248,28 +240,28 @@
 /* ---------- Capa de capítulo: folha rasgada pendurada ---------- */
 
 .tr-capa {
-  width: 62vw;
+  width: calc(62 * var(--arte));
 }
 
 .tr-capa-folha {
   position: absolute;
-  left: 5vw;
-  right: 5vw;
+  left: calc(5 * var(--arte));
+  right: calc(5 * var(--arte));
   top: 14vh;
   bottom: 15vh;
   transform-origin: 50% 0%;
-  transform: perspective(1800px) translateY(calc(var(--d) * 5vh))
+  transform: perspective(calc(1800 * var(--ponto))) translateY(calc(var(--d) * 5vh))
     rotate(calc(var(--d) * -1.4deg + var(--f-ang, 0) * 1deg)) rotateX(calc(var(--f-rx, 0) * 1deg))
-    rotateY(calc(var(--f-ry, 0) * 1deg)) translateY(calc(var(--f-lift, 0) * -6px));
+    rotateY(calc(var(--f-ry, 0) * 1deg)) translateY(calc(var(--f-lift, 0) * -6 * var(--ponto)));
   will-change: transform;
 }
 
 .tr-capa-papel {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   overflow: hidden;
-  background: var(--color-offwhite) url('/textures/texture-paper.jpg') var(--papel-pos, 30% 60%) /
-    260% auto;
+  background: var(--color-offwhite) var(--papel) var(--papel-pos, 30% 60%) / 260% auto;
   background-blend-mode: multiply;
   color: var(--color-black);
 }
@@ -287,43 +279,39 @@
 .tr-capa-num {
   position: absolute;
   right: -5%;
-  bottom: -19%;
+  bottom: -0.2em;
   font-family: var(--font-numeric);
-  font-size: 66vh;
+  /* a largura também limita: em 1440 o número subia no título */
+  font-size: min(66vh, 31.5 * var(--arte));
   line-height: 1;
   color: var(--color-gray-dark);
-  transform: translateX(calc(var(--d) * -10vw));
+  transform: translateX(calc(var(--d) * -10 * var(--arte)));
 }
 
-/* o grafismo half-style da marca, serigrafado no meio da folha */
-.tr-capa-grafismo {
+/* a retícula do papel entra por duas quinas opostas, sempre preta e
+   fraca: quem se lê é o texto. Bitmap pronto: a folha é redesenhada a
+   cada quadro da travessia e o SVG pesaria */
+.tr-capa-papel::before,
+.tr-capa-papel::after {
+  content: '';
   position: absolute;
-  left: 4%;
-  top: 30%;
-  width: 66%;
-  height: auto;
-  pointer-events: none;
-  rotate: -9deg;
-  transform: translateX(calc(var(--d) * 7vw));
+  /* sempre atrás do texto, também quando a folha estreita */
+  z-index: -1;
+  width: 44%;
+  aspect-ratio: 1;
+  background: url('/textures/reticula-canto-preta.webp') 0 0 / 100% no-repeat;
+  opacity: 0.18;
 }
 
-.tr-capa-grafismo--digital {
-  left: 6%;
-  top: 22%;
-  width: 46%;
-  rotate: 14deg;
-  /* a estrela branca vira tinta preta sobre o papel */
-  filter: brightness(0.14);
-  opacity: 0.85;
+.tr-capa-papel::before {
+  top: 0;
+  right: 0;
 }
 
-.tr-capa-grafismo--tecnologia {
-  left: 10%;
-  top: 26%;
-  width: 40%;
-  rotate: -6deg;
-  filter: brightness(0.14);
-  opacity: 0.85;
+.tr-capa-papel::after {
+  bottom: 0;
+  left: 0;
+  rotate: 180deg;
 }
 
 .tr-capa-kicker {
@@ -333,7 +321,7 @@
   font-family: var(--font-numeric);
   font-size: 1.15rem;
   letter-spacing: 0.22em;
-  transform: translateX(calc(var(--d) * 6vw));
+  transform: translateX(calc(var(--d) * 6 * var(--arte)));
 }
 
 .tr-capa-nome {
@@ -342,36 +330,44 @@
   top: 14%;
   width: 72%;
   font-family: var(--font-display);
-  font-size: clamp(3rem, 5.6vw, 7rem);
+  font-size: clamp(3rem, 5.6 * var(--arte), 7rem);
   font-weight: 400;
-  line-height: 0.88;
+  /* 1.14: mais apertado, o til da segunda linha some dentro da primeira */
+  line-height: 1.14;
   text-transform: uppercase;
-  transform: translateX(calc(var(--d) * 4vw));
+  transform: translateX(calc(var(--d) * 4 * var(--arte)));
 }
 
-.tr-capa-ancora {
+/* o que a frente entrega, anotado à caneta no canto da folha: texto em
+   preto, seta em verde */
+.tr-capa-entregas {
   position: absolute;
   left: 8%;
-  bottom: 10%;
-  transform: translateX(calc(var(--d) * 9vw));
+  bottom: 11%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-hand);
+  font-size: clamp(1.15rem, 2.5 * var(--arte), 3.2rem);
+  line-height: 1.3;
+  transform: translateX(calc(var(--d) * 9 * var(--arte)));
+  rotate: -3deg;
 }
 
-.tr-carimbo {
-  display: inline-block;
-  font-family: var(--font-display);
-  font-size: clamp(2.4rem, 4vw, 4.8rem);
-  line-height: 1;
-  color: var(--color-green);
-  background: var(--color-offwhite);
-  border: 0.12em solid var(--color-green);
-  border-radius: 0.14em;
-  padding: 0.12em 0.3em 0.04em;
-  rotate: -8deg;
-  opacity: 0;
+.tr-capa-entregas li {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
 }
 
-.tr-capa.is-on .tr-carimbo {
-  animation: pl-carimba 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+.tr-capa-entregas svg {
+  flex: none;
+  width: 0.8em;
+  fill: none;
+  stroke: var(--color-green);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* uma fita só no topo: a capa pende dela */
@@ -397,13 +393,13 @@
    em 1850x880). O painel acompanha o cartão, pra os vizinhos espiarem
    sempre na mesma medida. */
 .tr-trabalho {
-  --cartao-h: min(37.5vw, calc(86vh - 15rem));
-  width: calc(var(--cartao-h) * 1.6 + 16vw);
+  --cartao-h: min(37.5 * var(--arte), calc(86vh - 15rem));
+  width: calc(var(--cartao-h) * 1.6 + 16 * var(--arte));
 }
 
 .tr-trabalho--retrato {
   --cartao-h: min(68vh, calc(86vh - 15rem));
-  width: calc(var(--cartao-h) * 0.8 + 30vw);
+  width: calc(var(--cartao-h) * 0.8 + 30 * var(--arte));
 }
 
 /* marca d'água da frente: tinta cheia quase do tom do palco. Contorno
@@ -419,29 +415,30 @@
   line-height: 0.8;
   white-space: nowrap;
   color: rgba(251, 251, 251, 0.035);
-  transform: translate(calc(-50% + var(--d) * -46vw), -50%) skewX(calc(var(--skew) * 1deg));
+  transform: translate(calc(-50% + var(--d) * -46 * var(--arte)), -50%)
+    skewX(calc(var(--skew) * 1deg));
   pointer-events: none;
 }
 
 .tr-cartao {
   position: absolute;
   z-index: 1;
-  left: 8vw;
+  left: calc(8 * var(--arte));
   top: 11vh;
   height: var(--cartao-h);
   aspect-ratio: 16 / 10;
   margin: 0;
   /* pendurado pela fita: gira e empena a partir do topo */
   transform-origin: 50% 0%;
-  transform: perspective(1800px)
+  transform: perspective(calc(1800 * var(--ponto)))
     rotate(calc(var(--d) * 3deg + var(--papel-giro, 1) * -0.7deg + var(--f-ang, 0) * 1deg))
     rotateX(calc(var(--f-rx, 0) * 1deg)) rotateY(calc(var(--f-ry, 0) * 1deg))
-    translateY(calc(var(--f-lift, 0) * -6px));
+    translateY(calc(var(--f-lift, 0) * -6 * var(--ponto)));
   will-change: transform;
 }
 
 .tr-trabalho--retrato .tr-cartao {
-  left: 15vw;
+  left: calc(15 * var(--arte));
   aspect-ratio: 4 / 5;
 }
 
@@ -452,12 +449,12 @@
 .tr-sombra {
   position: absolute;
   inset: 4% 3% 0;
-  box-shadow: 0 0 46px 14px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 calc(46 * var(--ponto)) calc(14 * var(--ponto)) rgba(0, 0, 0, 0.6);
   will-change: transform;
   opacity: calc(var(--reveal) * (0.75 + var(--f-lift, 0) * 0.25));
   transform: translate(
-      calc(var(--f-ang, 0) * -1.2px + var(--f-lift, 0) * 10px),
-      calc(14px + var(--f-lift, 0) * 16px)
+      calc(var(--f-ang, 0) * -1.2 * var(--ponto) + var(--f-lift, 0) * 10 * var(--ponto)),
+      calc(14 * var(--ponto) + var(--f-lift, 0) * 16 * var(--ponto))
     )
     scale(calc(1 - var(--f-lift, 0) * 0.03));
 }
@@ -467,7 +464,6 @@
   z-index: 1;
   inset: 0;
   overflow: hidden;
-  background: var(--color-offwhite);
   /* o papel abre da esquerda pra direita conforme o painel chega */
   clip-path: inset(0 calc((1 - var(--reveal)) * 100%) 0 0);
 }
@@ -480,15 +476,55 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: translateX(calc(var(--d) * -52px)) scale(1.12);
+  transform: translateX(calc(var(--d) * -52 * var(--ponto))) scale(1.12);
+}
+
+/* a prancha de marca não perde as cenas da ponta no paralaxe */
+.tr-impresso.is-inteira img,
+.tr-impresso.is-inteira video {
+  transform: none;
+}
+
+/* O trabalho real é impresso na mesma folha do placeholder: papel com o
+   rasgo em volta, margem fina e as dobras por cima da tinta. */
+.tr-papel {
+  position: absolute;
+  inset: 0;
+  background: var(--color-offwhite) var(--papel) var(--papel-pos, 50% 50%) / 240% auto;
+  background-blend-mode: multiply;
+}
+
+/* a margem dos lados acompanha a proporção da folha: assim a impressão
+   mantém os mesmos 16:10 (ou 4:5) e nada é cortado */
+.tr-impresso {
+  --margem: calc(0.7 * var(--arte));
+  position: absolute;
+  inset: var(--margem) calc(var(--margem) * 1.6);
+  overflow: hidden;
+}
+
+.tr-trabalho--retrato .tr-impresso {
+  --margem: calc(0.9 * var(--arte));
+  inset: var(--margem) calc(var(--margem) * 0.8);
+}
+
+.tr-papel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/textures/vinco-papel.webp') 50% 50% / cover no-repeat;
+  pointer-events: none;
+}
+
+.tr-trabalho[style*='--papel-giro: -1'] .tr-papel::after {
+  scale: -1 1;
 }
 
 .tr-ph {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--color-offwhite) url('/textures/texture-paper.jpg') var(--papel-pos, 50% 50%) /
-    240% auto;
+  background: var(--color-offwhite) var(--papel) var(--papel-pos, 50% 50%) / 240% auto;
   background-blend-mode: multiply;
 }
 
@@ -497,8 +533,12 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle, rgba(34, 34, 34, 0.5) 1.1px, transparent 1.6px);
-  background-size: 9px 9px;
+  background-image: radial-gradient(
+    circle,
+    rgba(34, 34, 34, 0.5) calc(1.1 * var(--ponto)),
+    transparent calc(1.6 * var(--ponto))
+  );
+  background-size: calc(9 * var(--ponto)) calc(9 * var(--ponto));
   mask-image: linear-gradient(118deg, #000 0%, transparent 58%);
 }
 
@@ -507,13 +547,13 @@
 .tr-ph-ancora {
   position: relative;
   font-family: var(--font-display);
-  font-size: 6.4vw;
+  font-size: calc(6.4 * var(--arte));
   line-height: 1;
   color: rgba(34, 34, 34, 0.22);
 }
 
 .tr-trabalho--retrato .tr-ph-ancora {
-  font-size: 4.6vw;
+  font-size: calc(4.6 * var(--arte));
 }
 
 /* aviso de placeholder no canto do próprio papel: só existe enquanto a
@@ -536,8 +576,9 @@
   position: absolute;
   z-index: 3;
   top: -0.9rem;
-  width: 6.5rem;
-  height: 1.9rem;
+  /* com a letra ampliada a fita não cresce por cima da peça */
+  width: min(6.5rem, 33%);
+  height: min(1.9rem, 14%);
   background: rgba(197, 244, 157, 0.85);
   opacity: var(--reveal);
 }
@@ -575,11 +616,10 @@
   min-width: 15rem;
   max-width: calc(100% - 0.6rem);
   padding: 2rem 1.6rem 1.15rem;
-  background: var(--color-offwhite) url('/textures/texture-paper.jpg') var(--papel-pos, 50% 50%) /
-    420% auto;
+  background: var(--color-offwhite) var(--papel) var(--papel-pos, 50% 50%) / 420% auto;
   background-blend-mode: multiply;
   color: var(--color-black);
-  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 calc(16 * var(--ponto)) calc(30 * var(--ponto)) rgba(0, 0, 0, 0.45);
   transform-origin: 85% 0%;
   /* recolhida: entra inteira atrás do cartão (desfaz o vazamento da
      esquerda) e sobe até sobrar 0,6rem de papel abaixo dele */
@@ -614,7 +654,7 @@
 .tr-titulo {
   margin-top: 0.75rem;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 2.9vw, 3.6rem);
+  font-size: clamp(2rem, 2.9 * var(--arte), 3.6rem);
   font-weight: 400;
   line-height: 0.98;
   text-transform: uppercase;
@@ -646,6 +686,75 @@
   color: rgba(34, 34, 34, 0.78);
 }
 
+/* o número e o link dividem a linha: a ficha não cresce pra baixo */
+.tr-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1.6rem;
+}
+
+/* o caminho pro repositório: texto na ficha, com a ficha inteira de alvo */
+.tr-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.2em 0 0.1em;
+  font-family: var(--font-numeric);
+  font-size: 1.25rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--color-black);
+  white-space: nowrap;
+  text-decoration: none;
+  border-bottom: calc(3 * var(--ponto)) solid var(--color-green);
+  cursor: pointer;
+}
+
+.tr-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.tr-link svg {
+  width: 0.68em;
+  height: 0.68em;
+  margin-top: -0.12em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tr-cartao:hover .tr-link svg,
+.tr-link:focus-visible svg {
+  transform: translate(0.14em, -0.14em);
+}
+
+.tr-link:focus-visible {
+  outline: none;
+}
+
+.tr-link:focus-visible::after {
+  outline: calc(3 * var(--ponto)) solid var(--color-black);
+  outline-offset: calc(-8 * var(--ponto));
+}
+
+/* a peça toda clicável, por cima do vídeo */
+.tr-abre {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  cursor: pointer;
+}
+
+[data-folha].is-pega .tr-abre,
+[data-folha].is-pega .tr-link {
+  cursor: grabbing;
+}
+
 /* a anotação à mão fica na parede, ao lado da ficha */
 .tr-anotacao {
   position: absolute;
@@ -673,7 +782,7 @@
 
 .tr-fecho-folha {
   position: absolute;
-  inset: 0 0 0 -3vw;
+  inset: 0 0 0 calc(-3 * var(--arte));
   /* coberto pela folha da Cena 7 (--cobre, 0 a 1, escrito pelo useSobre):
      o fecho fica parado atrás, cresce 8% e sobe 6% da tela. Propriedades
      individuais, pra não brigar com o transform da câmera da tira. */
@@ -683,7 +792,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 0 8vw 0 11vw;
+  padding: 0 calc(8 * var(--arte) + var(--sobra)) 0 calc(11 * var(--arte) + var(--sobra));
   background: var(--color-green);
   color: var(--color-black);
 }
@@ -692,13 +801,13 @@
   font-family: var(--font-numeric);
   font-size: 1.2rem;
   letter-spacing: 0.24em;
-  transform: translateX(calc(var(--d) * 12vw));
+  transform: translateX(calc(var(--d) * 12 * var(--arte)));
 }
 
 .tr-fecho-titulo {
   margin-top: 2.5vh;
   font-family: var(--font-display);
-  font-size: clamp(4rem, 12.5vw, 16rem);
+  font-size: clamp(4rem, 12.5 * var(--arte), 16rem);
   line-height: 0.86;
   text-transform: uppercase;
 }
@@ -708,19 +817,19 @@
 }
 
 .tr-fecho-titulo span:first-child {
-  transform: translateX(calc(var(--d) * -16vw)) skewX(calc(var(--skew) * 1deg));
+  transform: translateX(calc(var(--d) * -16 * var(--arte))) skewX(calc(var(--skew) * 1deg));
 }
 
 .tr-fecho-titulo span:last-child {
-  transform: translateX(calc(var(--d) * 9vw)) skewX(calc(var(--skew) * 1deg));
+  transform: translateX(calc(var(--d) * 9 * var(--arte))) skewX(calc(var(--skew) * 1deg));
 }
 
 .tr-fecho-sub {
   margin-top: 3vh;
   font-family: var(--font-numeric);
-  font-size: clamp(1.4rem, 2.4vw, 2.8rem);
+  font-size: clamp(1.4rem, 2.4 * var(--arte), 2.8rem);
   letter-spacing: 0.08em;
-  transform: translateX(calc(var(--d) * 20vw));
+  transform: translateX(calc(var(--d) * 20 * var(--arte)));
 }
 
 /* ---------- Trilho de orientação ----------
@@ -794,9 +903,29 @@
   font-size: 0.85rem;
   letter-spacing: 0;
   color: var(--color-offwhite);
-  border: 1px solid rgba(251, 251, 251, 0.35);
-  border-bottom-width: 2px;
+  border: var(--ponto) solid rgba(251, 251, 251, 0.35);
+  border-bottom-width: calc(2 * var(--ponto));
   border-radius: 0.3rem;
+}
+
+.tr-dica-mouse {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tr-dica-toque {
+  display: none;
+}
+
+@media (hover: none) {
+  .tr-dica-mouse {
+    display: none;
+  }
+
+  .tr-dica-toque {
+    display: inline;
+  }
 }
 
 /* ---------- A régua: capítulos e trabalhos ---------- */
@@ -821,7 +950,7 @@
   min-height: 2.75rem;
   padding: 0.55rem 0.4rem 0.35rem;
   margin-right: 0.35rem;
-  color: rgba(251, 251, 251, 0.45);
+  color: rgba(251, 251, 251, 0.6);
   transition: color 0.25s ease;
 }
 
@@ -863,8 +992,8 @@
 }
 
 .pl-nav-btn:focus-visible {
-  outline: 2px solid var(--color-offwhite);
-  outline-offset: 2px;
+  outline: calc(2 * var(--ponto)) solid var(--color-offwhite);
+  outline-offset: calc(2 * var(--ponto));
   border-radius: 0.25rem;
 }
 
@@ -882,7 +1011,7 @@
   left: 0;
   right: 0;
   top: 50%;
-  height: 4px;
+  height: calc(4 * var(--ponto));
   translate: 0 -50%;
   transition: height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -907,7 +1036,7 @@
 
 .tr-tick.is-atual::before,
 .tr-tick.is-atual::after {
-  height: 10px;
+  height: calc(10 * var(--ponto));
 }
 
 .tr-tick:hover::before {
@@ -915,8 +1044,8 @@
 }
 
 .tr-tick:focus-visible {
-  outline: 2px solid var(--color-offwhite);
-  outline-offset: 2px;
+  outline: calc(2 * var(--ponto)) solid var(--color-offwhite);
+  outline-offset: calc(2 * var(--ponto));
 }
 
 /* ---------- Contador ---------- */
@@ -957,9 +1086,9 @@
   white-space: nowrap;
 }
 
-/* ---------- Sem pin: reduced motion e telas estreitas ----------
+/* ---------- Sem pin: reduced motion ----------
    A tira vira página vertical no palco escuro, com tudo em estado
-   final. A responsividade fina desta cena vem depois do laptop. */
+   final. */
 
 .pilares.is-static {
   height: auto;
@@ -1000,6 +1129,8 @@
 }
 
 .pilares.is-static .tr-capa-folha {
+  top: 5vh;
+  bottom: 5vh;
   transform: none;
 }
 
@@ -1057,6 +1188,10 @@
   transition: none;
 }
 
+.pilares.is-static .tr-link svg {
+  transition: none;
+}
+
 .pilares.is-static .tr-anotacao {
   position: static;
   display: block;
@@ -1073,11 +1208,365 @@
   display: none;
 }
 
-.pilares.is-static .tr-carimbo {
-  opacity: 1;
-  animation: none;
+/* em tela estreita o número segue a largura: por altura ele cobria a
+   folha inteira e o título junto */
+.pilares.is-static .tr-capa-num {
+  font-size: min(66vh, 62vw);
 }
 
 .pilares.is-static .tr-fecho {
   height: 80vh;
+}
+
+/* ---------- Em pé: celular e tablet ----------
+   A mesma tira andando de lado, com o quadro alto: a folha ocupa a largura
+   e deixa a vizinha espiar na beirada. --c é a medida das capas e do
+   cartaz: segue a largura e, no tablet, a altura. As alturas partem de
+   svh, pra barra do navegador não cobrir o trilho. */
+@media (max-width: 1199px) and (orientation: portrait) {
+  .pilares {
+    --c: min(1vw, 0.5svh);
+    /* o que a barra do navegador pode cobrir no pé */
+    --barra: calc(100vh - 100svh);
+  }
+
+  /* o cartaz: o lockup de margem a margem e o personagem de pé embaixo */
+  .pl-cartaz {
+    inset: 0;
+    width: auto;
+    aspect-ratio: auto;
+    translate: none;
+  }
+
+  .pl-cartaz::after {
+    display: block;
+    background-size: cover;
+  }
+
+  .pl-lockup {
+    left: calc(50% - 46 * var(--c));
+    top: 11svh;
+    width: calc(92 * var(--c));
+  }
+
+  .pl-personagem {
+    --alto: min(64svh, 122vw);
+    inset: auto;
+    left: calc(50vw - var(--alto) * 0.985);
+    bottom: 0;
+    width: calc(var(--alto) * 1.7778);
+    max-width: none;
+    height: var(--alto);
+  }
+
+  .pl-mark-star-verde {
+    width: calc(150 * var(--c));
+    max-width: none;
+    left: calc(-80 * var(--c));
+    top: 30svh;
+  }
+
+  .pl-mark-star-branca {
+    width: calc(46 * var(--c));
+    left: calc(-12 * var(--c));
+    top: auto;
+    bottom: 3svh;
+  }
+
+  .pl-mark-seta {
+    width: calc(120 * var(--c));
+    max-width: none;
+    left: auto;
+    right: calc(-62 * var(--c));
+    top: 48svh;
+  }
+
+  .pl-mark-pixacao {
+    display: none;
+  }
+
+  /* as capas: nome no alto, entregas no meio, número no pé */
+  .tr-capa {
+    width: 88vw;
+  }
+
+  .tr-capa-folha {
+    left: 3vw;
+    right: 3vw;
+    top: 10svh;
+    bottom: calc(var(--barra) + min(9.8rem, 170px));
+  }
+
+  .tr-capa-papel {
+    background-size: 340% auto;
+  }
+
+  .tr-capa-kicker {
+    top: 7%;
+    font-size: max(1rem, 4.4 * var(--c));
+  }
+
+  .tr-capa-nome {
+    top: calc(7% + max(8 * var(--c), 1.9rem));
+    width: 88%;
+    font-size: calc(14.6 * var(--c));
+  }
+
+  .tr-capa-num {
+    font-size: calc(66 * var(--c));
+  }
+
+  .tr-capa-entregas {
+    bottom: calc(57 * var(--c));
+    font-size: calc(6.6 * var(--c));
+  }
+
+  /* os trabalhos: cartão e ficha centrados acima do trilho */
+  .tr-trabalho,
+  .tr-trabalho--retrato {
+    width: 88vw;
+  }
+
+  .tr-trabalho {
+    --cartao-h: min(51.25vw, 46svh);
+    --cartao-w: calc(var(--cartao-h) * 1.6);
+  }
+
+  .tr-trabalho--retrato {
+    --cartao-h: min(94vw, 54svh, 100svh - 19.5rem);
+    --cartao-w: calc(var(--cartao-h) * 0.8);
+  }
+
+  .tr-cartao,
+  .tr-trabalho--retrato .tr-cartao {
+    left: calc((88vw - var(--cartao-w)) / 2);
+    top: max(3rem, calc((100svh - 7rem - var(--cartao-h) - 9rem) / 2));
+  }
+
+  .tr-fantasma {
+    top: 18svh;
+    font-size: 26svh;
+  }
+
+  .tr-ph-ancora,
+  .tr-trabalho--retrato .tr-ph-ancora {
+    font-size: calc(var(--cartao-w) * 0.2);
+  }
+
+  .tr-fita {
+    width: 5.2rem;
+    height: 1.6rem;
+  }
+
+  .tr-ficha {
+    left: -0.5rem;
+    /* com a letra do aparelho ampliada, o texto quebra em vez de sair */
+    min-width: min(15rem, 100%);
+    max-width: calc((88vw + var(--cartao-w)) / 2);
+    padding: min(2rem, 32px) min(1.6rem, 26px) min(1.15rem, 18px);
+    transform: translate(0.5rem, calc(-100% + 2rem)) rotate(0deg);
+  }
+
+  .tr-titulo {
+    font-size: min(2rem, 9vw);
+  }
+
+  /* letra ampliada: a ficha para antes do trilho */
+  .tr-topo {
+    column-gap: min(1.6rem, 16px);
+  }
+
+  .tr-tipo {
+    font-size: min(1.15rem, 6vw);
+  }
+
+  .tr-ordem {
+    font-size: min(1.05rem, 5.6vw);
+  }
+
+  .tr-link {
+    font-size: min(1.25rem, 6.4vw);
+  }
+
+  .tr-anotacao {
+    left: min(1.6rem, 26px);
+    top: calc(100% + 0.9rem);
+    bottom: auto;
+    font-size: min(1.5rem, 6.4vw);
+  }
+
+  /* o fecho */
+  .tr-fecho-folha {
+    padding: 0 5vw 0 9vw;
+  }
+
+  .tr-fecho-kicker {
+    font-size: max(1.05rem, 2.6vw);
+    letter-spacing: 0.12em;
+  }
+
+  .tr-fecho-titulo {
+    font-size: 16.4vw;
+    line-height: 0.98;
+  }
+
+  .tr-fecho-sub {
+    font-size: max(1.4rem, 6vw);
+  }
+
+  /* o trilho: o nome da frente em cima, as marcas dela embaixo */
+  .tr-trilho {
+    left: 6vw;
+    right: 6vw;
+    bottom: calc(var(--barra) + max(14px, env(safe-area-inset-bottom)));
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .tr-regua {
+    gap: 18px;
+  }
+
+  .tr-regua-grupo {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 5px;
+  }
+
+  .pl-rolo {
+    font-size: min(1.35rem, 5.4vw, 32px);
+  }
+
+  .pl-nav-btn {
+    grid-column: 1 / -1;
+    min-height: 44px;
+    margin: 0;
+    padding: 9px 0 6px;
+  }
+
+  .tr-tick {
+    width: auto;
+    height: 28px;
+  }
+
+  .tr-dica {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    font-size: min(1.05rem, 4.4vw);
+  }
+}
+
+/* no celular o balão do menu mora no canto: o trilho para antes dele */
+@media (max-width: 767px) {
+  .tr-trilho {
+    right: 118px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tr-contador,
+  .tr-cap-num {
+    display: none;
+  }
+
+  /* só o anúncio do leitor de tela: não ocupa linha */
+  .tr-atual {
+    position: absolute;
+  }
+
+  .tr-regua {
+    gap: 13px;
+  }
+}
+
+/* dobrável deitado: a régua aperta pra não encostar no contador */
+@media (min-width: 768px) and (max-width: 959px) and (orientation: landscape) {
+  .tr-regua {
+    gap: 1rem;
+  }
+
+  .tr-tick {
+    width: 1.8rem;
+  }
+}
+
+/* ---------- Celular deitado ----------
+   Falta altura e sobra largura: a ficha sai do lado do cartão. */
+@media (max-height: 599px) and (max-width: 1199px) and (orientation: landscape) {
+  .tr-capa-folha {
+    top: 9vh;
+    bottom: 22vh;
+  }
+
+  .tr-capa-kicker {
+    font-size: 1rem;
+  }
+
+  .tr-capa-nome {
+    top: 15%;
+    font-size: min(5.6vw, 13vh);
+  }
+
+  .tr-capa-entregas {
+    bottom: 8%;
+    font-size: min(2.5vw, 6.4vh);
+  }
+
+  .tr-trabalho {
+    --cartao-h: 62vh;
+    width: calc(var(--cartao-h) * 1.6 + 30rem);
+  }
+
+  .tr-trabalho--retrato {
+    --cartao-h: 68vh;
+    width: calc(var(--cartao-h) * 0.8 + 30rem);
+  }
+
+  .tr-cartao,
+  .tr-trabalho--retrato .tr-cartao {
+    left: 7rem;
+    top: 11vh;
+  }
+
+  .tr-ficha {
+    left: calc(100% - 1.4rem);
+    top: 22%;
+    max-width: 17rem;
+    padding: 1rem 1.4rem 0.9rem 2.4rem;
+    transform-origin: 0% 50%;
+    transform: translateX(calc(-100% + 2.4rem)) rotate(0deg);
+  }
+
+  .tr-titulo {
+    font-size: 1.7rem;
+  }
+
+  .tr-anotacao {
+    left: 2.4rem;
+    top: calc(100% + 0.6rem);
+    bottom: auto;
+    font-size: 1.25rem;
+  }
+
+  .tr-trilho {
+    bottom: calc(100vh - 100svh + 0.3rem);
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .tr-regua {
+    gap: 1rem;
+  }
+
+  .tr-tick {
+    width: 1.8rem;
+  }
+
+  .tr-dica {
+    display: none;
+  }
+
+  .tr-fita {
+    width: 4.6rem;
+    height: 1.5rem;
+  }
 }

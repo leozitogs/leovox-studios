@@ -22,7 +22,6 @@
   --font-conversational: 'Poppins', Arial, sans-serif; /* formulário, microcopy próximo */
   --font-seal: 'Lost in South', cursive; /* selo Isso é Leovox, frases-assinatura */
   --font-hand: 'Schoolbell', cursive; /* anotação à mão, voz humana */
-  --font-brush: 'Brush Up', cursive; /* excecao aprovada: protagonista da cena 404 */
 
   /* ---------- Escala tipográfica ---------- */
   --text-xs: 0.75rem;
@@ -57,15 +56,50 @@
   --duration-scene: 1.15s; /* transição entre cenas: 0.9 a 1.4s */
 }
 
+/* ---------- Imagens pesadas ----------
+   Um endereço só pra cada fundo: AVIF pra quem lê, a versão antiga de reserva
+   (scripts/imagens/leves.mjs refaz). O loader pede os mesmos arquivos, em
+   lib/formatos.ts. */
+:root {
+  --papel: url('/textures/texture-paper.jpg');
+  --papel-dois: url('/textures/texture-paper-two.webp');
+  --predios: url('/background/bg-predios.webp');
+}
+
+@supports (background-image: image-set(url('a.avif') type('image/avif'))) {
+  :root {
+    --papel: image-set(
+      url('/textures/texture-paper.avif') type('image/avif'),
+      url('/textures/texture-paper.jpg') type('image/jpeg')
+    );
+    --papel-dois: image-set(
+      url('/textures/texture-paper-two.avif') type('image/avif'),
+      url('/textures/texture-paper-two.webp') type('image/webp')
+    );
+    --predios: image-set(
+      url('/background/bg-predios.avif') type('image/avif'),
+      url('/background/bg-predios.webp') type('image/webp')
+    );
+  }
+
+  @media (max-width: 767px) {
+    :root {
+      --papel: image-set(
+        url('/textures/texture-paper-celular.avif') type('image/avif'),
+        url('/textures/texture-paper.jpg') type('image/jpeg')
+      );
+    }
+  }
+}
+
 /* ============================================================
-   Font-face · apontando para os arquivos reais em public/fonts/.
-   Pendência registrada: converter para woff2 antes do lançamento
-   e resolver a licença comercial da Extenda (cortes trial).
+   Font-face · woff2 em public/fonts/, feito por scripts/fontes/woff2.py.
+   Licenças dadas como resolvidas pelo PO (decisão 112).
    ============================================================ */
 
 @font-face {
   font-family: 'Anton';
-  src: url('/fonts/Anton/Anton-Regular.ttf') format('truetype');
+  src: url('/fonts/Anton/Anton-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -73,7 +107,7 @@
 
 @font-face {
   font-family: 'Bebas Neue';
-  src: url('/fonts/Bebas Neue/BebasNeue-Regular.ttf') format('truetype');
+  src: url('/fonts/Bebas Neue/BebasNeue-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -82,7 +116,7 @@
 /* Extenda: cortes reais nos arquivos: 30 Deca, 40 Hecto (trial), 80 Peta (trial) */
 @font-face {
   font-family: 'Extenda 30';
-  src: url('/fonts/Extenda/extenda-30-deca.otf') format('opentype');
+  src: url('/fonts/Extenda/extenda-30-deca.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -90,7 +124,7 @@
 
 @font-face {
   font-family: 'Extenda 40';
-  src: url('/fonts/Extenda/Extenda-40-Hecto-trial.ttf') format('truetype');
+  src: url('/fonts/Extenda/Extenda-40-Hecto-trial.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -98,7 +132,7 @@
 
 @font-face {
   font-family: 'Extenda 80';
-  src: url('/fonts/Extenda/Extenda-80-Peta-trial.ttf') format('truetype');
+  src: url('/fonts/Extenda/Extenda-80-Peta-trial.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -106,7 +140,7 @@
 
 @font-face {
   font-family: 'Montserrat';
-  src: url('/fonts/Montserrat/Montserrat-VariableFont_wght.ttf') format('truetype');
+  src: url('/fonts/Montserrat/Montserrat-VariableFont_wght.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -114,7 +148,7 @@
 
 @font-face {
   font-family: 'Poppins';
-  src: url('/fonts/Poppins/Poppins-Regular.ttf') format('truetype');
+  src: url('/fonts/Poppins/Poppins-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -122,7 +156,7 @@
 
 @font-face {
   font-family: 'Poppins';
-  src: url('/fonts/Poppins/Poppins-Medium.ttf') format('truetype');
+  src: url('/fonts/Poppins/Poppins-Medium.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -130,23 +164,15 @@
 
 @font-face {
   font-family: 'Poppins';
-  src: url('/fonts/Poppins/Poppins-SemiBold.ttf') format('truetype');
+  src: url('/fonts/Poppins/Poppins-SemiBold.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Brush Up';
-  src: url('/fonts/brush-up-regular/BrushUp-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: 'Lost in South';
-  src: url('/fonts/Lost in South/Lost in South.otf') format('opentype');
+  src: url('/fonts/Lost in South/Lost in South.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -154,7 +180,7 @@
 
 @font-face {
   font-family: 'Schoolbell';
-  src: url('/fonts/Schoolbell/Schoolbell-Regular.ttf') format('truetype');
+  src: url('/fonts/Schoolbell/Schoolbell-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;

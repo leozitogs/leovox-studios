@@ -152,6 +152,8 @@ test('a tela final não tem selo nem número de cena', async ({ app }) => {
 test('o convite, o endereço, os direitos e a volta ao topo estão no mesmo quadro', async ({
   app,
 }) => {
+  // o megafone 3D sem placa de vídeo deixa o WebKit de teste lento
+  test.slow()
   await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('contato', 1))
   await expect(app.getByRole('heading', { name: /fale com a leovox/i })).toBeInViewport()
   const convite = app.getByRole('link', { name: /iniciar um projeto/i })

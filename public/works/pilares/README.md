@@ -2,6 +2,17 @@
 
 Os painéis já possuem composição, interação e movimento. Preencha os caminhos em `src/scenes/Pilares/frentes.ts` quando os trabalhos reais estiverem aprovados para publicação.
 
+## No ar
+
+- `moto-burguer.webp`: prancha 2560 x 1600 do trabalho 01.1. Só publicar com a autorização do cliente.
+- `camisa-olympus.webp`: foto 1280 x 1600 do trabalho 01.2.
+- `amaranthos.mp4` e `amaranthos-poster.webp`: site gravado, 1280 x 800, laço de 17 s, trabalho 02.1. Só publicar com a autorização da cliente.
+- `leovox-site.mp4` e `leovox-site-poster.webp`: este site gravado, 1280 x 800, 30 s, trabalho 02.2. Regravar quando uma cena mudar.
+- `image-pipelines.mp4` e `image-pipelines-poster.webp`: animação 1280 x 800, laço de 21 s, trabalho 03.1. Usa flyers do Moto Burguer: mesma autorização do cliente.
+- `analista-agentico.mp4` e `analista-agentico-poster.webp`: animação 1280 x 800, laço de 21 s, trabalho 03.2. Dados de projeto próprio sobre a base pública da Olist.
+
+Vídeo gravado do navegador sai em bt709 (`out_color_matrix=bt709` e as marcas de cor no ffmpeg), senão o verde da marca escurece.
+
 ## 01 Identidade & Design
 
 Pasta sugerida: `public/works/pilares/identidade/`
