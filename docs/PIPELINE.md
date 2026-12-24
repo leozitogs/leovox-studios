@@ -526,6 +526,15 @@ resto. O JavaScript usa as mesmas contas em `lib/ponto.ts`.
 - **Originais:** ficam em `public/` e fora do site publicado, pela lista
   `public/.assetsignore`. `tests/publicacao.test.ts` impede que um arquivo em
   uso entre nela.
+- **Celular:** até 767px o site pede vídeos do Pilares e do mascote, selo do
+  disco e mascote parado em versão menor. O pôster de cada trabalho só baixa
+  quando a câmera chega perto.
+- **Movimento por variável de CSS:** a variável de quadro a quadro é registrada
+  com `@property` e `inherits: false`, e `escreve()` (`src/lib/variaveis.ts`) a
+  põe só em quem usa. Um elemento novo que leia uma delas precisa entrar na
+  lista do motor da cena. Pseudo-elemento recebe com `--nome: inherit`.
+- **Medir antes de escrever:** `getBoundingClientRect` depois de mexer no estilo
+  refaz a conta da página no meio do quadro.
 
 ## Footer · Obrigado. · ENTREGUE
 

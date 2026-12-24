@@ -28,6 +28,8 @@ Sequência definida pelo PO em 2026-12-22:
 4. Trabalhos reais nas seis vagas dos Pilares (concluído em 2026-12-24).
 5. Celular, tablet, telas grandes, dobráveis e ultrawide (aprovado pelo PO).
 6. Site publicado e aberto aos buscadores (2026-12-24).
+7. Site mais leve no celular (2026-12-24, no ar); falta o teste no aparelho
+   do PO.
 
 Falta: fotos e fichas de Kauan e Cauã, a ficha do Eduardo Vinícius e o link
 do Image Pipelines quando houver um repositório público.

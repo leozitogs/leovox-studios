@@ -14,7 +14,7 @@ import type { Pouso } from '../../lib/som'
 import { FAIXAS } from './faixas'
 
 // o centro do disco e o pivô do braço, no viewBox 0 0 64 64
-const CENTRO = '29 35'
+const CENTRO = `${(29 / 64) * 100}% ${(35 / 64) * 100}%`
 const PIVO = '55 9'
 /** o braço fora do disco, em graus */
 const BRACO_FORA = -20
@@ -28,7 +28,7 @@ interface DiscoProps {
 }
 
 export function Disco({ tocando, calmo, pouso }: DiscoProps) {
-  const discoRef = useRef<SVGGElement>(null)
+  const discoRef = useRef<HTMLSpanElement>(null)
   const bracoRef = useRef<SVGGElement>(null)
   const giro = useRef<gsap.core.Tween | null>(null)
   // a mudança de velocidade do prato, guardada para ser cancelada na troca
@@ -41,7 +41,7 @@ export function Disco({ tocando, calmo, pouso }: DiscoProps) {
     if (!disco || !braco) return
     giro.current = gsap.to(disco, {
       rotation: 360,
-      svgOrigin: CENTRO,
+      transformOrigin: CENTRO,
       duration: VOLTA_S,
       ease: 'none',
       repeat: -1,
@@ -123,31 +123,37 @@ export function Disco({ tocando, calmo, pouso }: DiscoProps) {
   }, [tocando, calmo, pouso])
 
   return (
-    <svg className="disco" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <g ref={discoRef} className="disco-prato">
-        <circle className="disco-vinil" cx="29" cy="35" r="23" />
-        <circle className="disco-sulco" cx="29" cy="35" r="19.5" />
-        <circle className="disco-sulco" cx="29" cy="35" r="16" />
-        {/* a faixa ondulada, desenhada à mão: luz no vinil */}
-        <path className="disco-faixa" d={FAIXAS[0]} />
-        <path className="disco-faixa" d={FAIXAS[1]} />
-        <circle className="disco-selo" cx="29" cy="35" r="7.5" />
-        <circle className="disco-furo" cx="29" cy="35" r="1.7" />
-      </g>
-      <g ref={bracoRef} className="disco-braco">
-        <path className="disco-braco-borda" d="M55 9 L55 33 L48.5 43" />
-        <path className="disco-braco-haste" d="M55 9 L55 33 L48.5 43" />
-        <rect
-          className="disco-agulha"
-          x="44.2"
-          y="41.6"
-          width="6.4"
-          height="8.4"
-          rx="1.2"
-          transform="rotate(34 47.4 45.8)"
-        />
-        <circle className="disco-pivo" cx="55" cy="9" r="4" />
-      </g>
-    </svg>
+    // o prato gira numa camada só dele: girando dentro do desenho, o navegador
+    // refazia o ícone inteiro a cada quadro, em todas as cenas
+    <span className="disco" aria-hidden="true">
+      <span ref={discoRef} className="disco-prato">
+        <svg viewBox="0 0 64 64" focusable="false">
+          <circle className="disco-vinil" cx="29" cy="35" r="23" />
+          <circle className="disco-sulco" cx="29" cy="35" r="19.5" />
+          <circle className="disco-sulco" cx="29" cy="35" r="16" />
+          {/* a faixa ondulada, desenhada à mão: luz no vinil */}
+          <path className="disco-faixa" d={FAIXAS[0]} />
+          <path className="disco-faixa" d={FAIXAS[1]} />
+          <circle className="disco-selo" cx="29" cy="35" r="7.5" />
+          <circle className="disco-furo" cx="29" cy="35" r="1.7" />
+        </svg>
+      </span>
+      <svg viewBox="0 0 64 64" focusable="false">
+        <g ref={bracoRef} className="disco-braco">
+          <path className="disco-braco-borda" d="M55 9 L55 33 L48.5 43" />
+          <path className="disco-braco-haste" d="M55 9 L55 33 L48.5 43" />
+          <rect
+            className="disco-agulha"
+            x="44.2"
+            y="41.6"
+            width="6.4"
+            height="8.4"
+            rx="1.2"
+            transform="rotate(34 47.4 45.8)"
+          />
+          <circle className="disco-pivo" cx="55" cy="9" r="4" />
+        </g>
+      </svg>
+    </span>
   )
 }

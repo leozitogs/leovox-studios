@@ -3,16 +3,88 @@
    O palco pina em altura cheia, a luz cai do off-white do manifesto
    pro #222222 e o cartaz PILARES DA LEOVOX assembla. Depois o scroll
    vira câmera: a tira de trabalhos anda como função pura do scroll e
-   cada painel recebe --d (distância ao centro, em telas), --near e
-   --reveal. Tudo o que um painel faz deriva desses números; gestos
+   cada painel recebe --pl-d (distância ao centro, em telas), --pl-near e
+   --pl-reveal. Tudo o que um painel faz deriva desses números; gestos
    (marcas, troca de nome) disparam por classe is-on.
    ============================================================ */
 
-/* A velocidade da câmera vira inclinação do papel. Registrada pra
-   poder transicionar: quando o scroll para, o papel volta ao prumo. */
-@property --skew {
+/* Escritas quadro a quadro em quem usa (lib/variaveis.ts), sem herança */
+@property --pl-d {
   syntax: '<number>';
-  inherits: true;
+  inherits: false;
+  initial-value: 0;
+}
+@property --pl-near {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@property --pl-reveal {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@property --f-ang {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --f-rx {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --f-ry {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --f-lift {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --cobre {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --pl-title-motion {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --pl-personagem-motion {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --pl-green-motion {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --pl-arrow-motion {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --pl-white-motion {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --pl-paper-reveal {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+/* A velocidade da câmera vira inclinação do texto. Registrada pra poder
+   transicionar em quem a recebe: quando o scroll para, ele volta ao prumo. */
+@property --pl-skew {
+  syntax: '<number>';
+  inherits: false;
   initial-value: 0;
 }
 
@@ -24,7 +96,6 @@
   /* costura com o manifesto: mesmo truque do sulco de subpixel usado
      na emenda hero/manifesto, pintado por cima da borda */
   box-shadow: 0 calc(-2 * var(--ponto)) 0 0 var(--color-offwhite);
-  transition: --skew 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   /* o dedo de lado é da tira (useTira); pra cima e pra baixo, da página */
   touch-action: pan-y;
 }
@@ -42,6 +113,11 @@
 
 /* ---------- A tira: cartaz, capas, trabalhos e fecho ---------- */
 
+.tr-fantasma,
+.tr-fecho-titulo span {
+  transition: --pl-skew 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .pl-track {
   position: relative;
   z-index: 2;
@@ -55,9 +131,6 @@
   position: relative;
   flex: none;
   height: 100%;
-  --d: 0;
-  --near: 0;
-  --reveal: 0;
 }
 
 .pl-abertura {
@@ -207,6 +280,7 @@
   transform: translateX(calc((-110% - var(--sobra)) * var(--pl-white-motion, 0)));
 }
 .pl-cartaz::after {
+  --pl-paper-reveal: inherit;
   opacity: calc(0.32 * var(--pl-paper-reveal, 1));
 }
 
@@ -250,9 +324,10 @@
   top: 14vh;
   bottom: 15vh;
   transform-origin: 50% 0%;
-  transform: perspective(calc(1800 * var(--ponto))) translateY(calc(var(--d) * 5vh))
-    rotate(calc(var(--d) * -1.4deg + var(--f-ang, 0) * 1deg)) rotateX(calc(var(--f-rx, 0) * 1deg))
-    rotateY(calc(var(--f-ry, 0) * 1deg)) translateY(calc(var(--f-lift, 0) * -6 * var(--ponto)));
+  transform: perspective(calc(1800 * var(--ponto))) translateY(calc(var(--pl-d) * 5vh))
+    rotate(calc(var(--pl-d) * -1.4deg + var(--f-ang, 0) * 1deg))
+    rotateX(calc(var(--f-rx, 0) * 1deg)) rotateY(calc(var(--f-ry, 0) * 1deg))
+    translateY(calc(var(--f-lift, 0) * -6 * var(--ponto)));
   will-change: transform;
 }
 
@@ -285,7 +360,7 @@
   font-size: min(66vh, 31.5 * var(--arte));
   line-height: 1;
   color: var(--color-gray-dark);
-  transform: translateX(calc(var(--d) * -10 * var(--arte)));
+  transform: translateX(calc(var(--pl-d) * -10 * var(--arte)));
 }
 
 /* a retícula do papel entra por duas quinas opostas, sempre preta e
@@ -321,7 +396,7 @@
   font-family: var(--font-numeric);
   font-size: 1.15rem;
   letter-spacing: 0.22em;
-  transform: translateX(calc(var(--d) * 6 * var(--arte)));
+  transform: translateX(calc(var(--pl-d) * 6 * var(--arte)));
 }
 
 .tr-capa-nome {
@@ -335,7 +410,7 @@
   /* 1.14: mais apertado, o til da segunda linha some dentro da primeira */
   line-height: 1.14;
   text-transform: uppercase;
-  transform: translateX(calc(var(--d) * 4 * var(--arte)));
+  transform: translateX(calc(var(--pl-d) * 4 * var(--arte)));
 }
 
 /* o que a frente entrega, anotado à caneta no canto da folha: texto em
@@ -350,7 +425,7 @@
   font-family: var(--font-hand);
   font-size: clamp(1.15rem, 2.5 * var(--arte), 3.2rem);
   line-height: 1.3;
-  transform: translateX(calc(var(--d) * 9 * var(--arte)));
+  transform: translateX(calc(var(--pl-d) * 9 * var(--arte)));
   rotate: -3deg;
 }
 
@@ -415,8 +490,10 @@
   line-height: 0.8;
   white-space: nowrap;
   color: rgba(251, 251, 251, 0.035);
-  transform: translate(calc(-50% + var(--d) * -46 * var(--arte)), -50%)
-    skewX(calc(var(--skew) * 1deg));
+  transform: translate(calc(-50% + var(--pl-d) * -46 * var(--arte)), -50%)
+    skewX(calc(var(--pl-skew) * 1deg));
+  /* camada própria: andando dentro da tira, ela repintava o painel */
+  will-change: transform;
   pointer-events: none;
 }
 
@@ -431,7 +508,7 @@
   /* pendurado pela fita: gira e empena a partir do topo */
   transform-origin: 50% 0%;
   transform: perspective(calc(1800 * var(--ponto)))
-    rotate(calc(var(--d) * 3deg + var(--papel-giro, 1) * -0.7deg + var(--f-ang, 0) * 1deg))
+    rotate(calc(var(--pl-d) * 3deg + var(--papel-giro, 1) * -0.7deg + var(--f-ang, 0) * 1deg))
     rotateX(calc(var(--f-rx, 0) * 1deg)) rotateY(calc(var(--f-ry, 0) * 1deg))
     translateY(calc(var(--f-lift, 0) * -6 * var(--ponto)));
   will-change: transform;
@@ -451,7 +528,7 @@
   inset: 4% 3% 0;
   box-shadow: 0 0 calc(46 * var(--ponto)) calc(14 * var(--ponto)) rgba(0, 0, 0, 0.6);
   will-change: transform;
-  opacity: calc(var(--reveal) * (0.75 + var(--f-lift, 0) * 0.25));
+  opacity: calc(var(--pl-reveal) * (0.75 + var(--f-lift, 0) * 0.25));
   transform: translate(
       calc(var(--f-ang, 0) * -1.2 * var(--ponto) + var(--f-lift, 0) * 10 * var(--ponto)),
       calc(14 * var(--ponto) + var(--f-lift, 0) * 16 * var(--ponto))
@@ -465,7 +542,7 @@
   inset: 0;
   overflow: hidden;
   /* o papel abre da esquerda pra direita conforme o painel chega */
-  clip-path: inset(0 calc((1 - var(--reveal)) * 100%) 0 0);
+  clip-path: inset(0 calc((1 - var(--pl-reveal)) * 100%) 0 0);
 }
 
 .tr-midia img,
@@ -476,7 +553,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: translateX(calc(var(--d) * -52 * var(--ponto))) scale(1.12);
+  transform: translateX(calc(var(--pl-d) * -52 * var(--ponto))) scale(1.12);
 }
 
 /* a prancha de marca não perde as cenas da ponta no paralaxe */
@@ -516,7 +593,7 @@
   pointer-events: none;
 }
 
-.tr-trabalho[style*='--papel-giro: -1'] .tr-papel::after {
+.tr-trabalho--espelho .tr-papel::after {
   scale: -1 1;
 }
 
@@ -569,7 +646,7 @@
   white-space: nowrap;
   color: rgba(34, 34, 34, 0.62);
   /* texto de vizinho não aparece na beirada da tela */
-  opacity: clamp(0, calc((var(--near) - 0.5) * 2.4), 1);
+  opacity: clamp(0, calc((var(--pl-near) - 0.5) * 2.4), 1);
 }
 
 .tr-fita {
@@ -580,7 +657,7 @@
   width: min(6.5rem, 33%);
   height: min(1.9rem, 14%);
   background: rgba(197, 244, 157, 0.85);
-  opacity: var(--reveal);
+  opacity: var(--pl-reveal);
 }
 
 .tr-fita--a {
@@ -801,7 +878,7 @@
   font-family: var(--font-numeric);
   font-size: 1.2rem;
   letter-spacing: 0.24em;
-  transform: translateX(calc(var(--d) * 12 * var(--arte)));
+  transform: translateX(calc(var(--pl-d) * 12 * var(--arte)));
 }
 
 .tr-fecho-titulo {
@@ -817,11 +894,11 @@
 }
 
 .tr-fecho-titulo span:first-child {
-  transform: translateX(calc(var(--d) * -16 * var(--arte))) skewX(calc(var(--skew) * 1deg));
+  transform: translateX(calc(var(--pl-d) * -16 * var(--arte))) skewX(calc(var(--pl-skew) * 1deg));
 }
 
 .tr-fecho-titulo span:last-child {
-  transform: translateX(calc(var(--d) * 9 * var(--arte))) skewX(calc(var(--skew) * 1deg));
+  transform: translateX(calc(var(--pl-d) * 9 * var(--arte))) skewX(calc(var(--pl-skew) * 1deg));
 }
 
 .tr-fecho-sub {
@@ -829,7 +906,7 @@
   font-family: var(--font-numeric);
   font-size: clamp(1.4rem, 2.4 * var(--arte), 2.8rem);
   letter-spacing: 0.08em;
-  transform: translateX(calc(var(--d) * 20 * var(--arte)));
+  transform: translateX(calc(var(--pl-d) * 20 * var(--arte)));
 }
 
 /* ---------- Trilho de orientação ----------
@@ -1108,9 +1185,6 @@
 .pilares.is-static .pl-painel {
   width: 100%;
   height: auto;
-  --d: 0;
-  --near: 1;
-  --reveal: 1;
 }
 
 .pilares.is-static .pl-abertura {

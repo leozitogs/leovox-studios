@@ -8,6 +8,23 @@
    retrato e a fita do set.
    ============================================================ */
 
+/* Escritas quadro a quadro em quem usa (lib/variaveis.ts), sem herança */
+@property --revela {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@property --fio-ang {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --sag {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 .sobre {
   --sv-raio: clamp(18 * var(--ponto), 3 * var(--arte), 44 * var(--ponto));
   /* 5:1 sobre o papel: cinza de texto que passa no AA */

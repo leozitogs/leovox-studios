@@ -38,6 +38,17 @@ const PECAS = [
       }),
   ],
   [
+    'branding/mascot/mascot-full-body/mascot-hero-fallback-celular.webp',
+    () =>
+      sharp(`${P}/branding/mascot/mascot-full-body/mascot-hero-fallback.webp`)
+        .resize(1920)
+        .webp({ quality: 82, alphaQuality: 85, effort: 6 }),
+  ],
+  [
+    'textures/selo-disco-celular.webp',
+    () => sharp(`${P}/textures/selo-disco.webp`).resize(640).webp({ quality: 84, effort: 6 }),
+  ],
+  [
     'components/component-globe.webp',
     () => sharp(`${P}/components/component-globe.png`).webp({ lossless: true, effort: 6 }),
   ],

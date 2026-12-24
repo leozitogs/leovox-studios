@@ -98,7 +98,7 @@ export async function montaPalco(
   // (no desktop, o botão do canto; no celular, o selo do balão do menu)
   const disquinho = () =>
     [
-      ...document.querySelectorAll<SVGSVGElement>('.soundtrack-toggle .disco, .menu-botao .disco'),
+      ...document.querySelectorAll<HTMLElement>('.soundtrack-toggle .disco, .menu-botao .disco'),
     ].find((el) => el.getClientRects().length > 0)
   const site = document.querySelector<HTMLElement>('.site')
   /** o que falta pro site chegar no topo da tela */

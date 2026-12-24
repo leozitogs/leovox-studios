@@ -36,7 +36,7 @@ export function TrabalhoPainel({ frente, trabalho, ordem, indice }: Props) {
 
   return (
     <article
-      className={`pl-painel tr-trabalho tr-trabalho--${trabalho.formato}`}
+      className={`pl-painel tr-trabalho tr-trabalho--${trabalho.formato}${indice % 2 ? ' tr-trabalho--espelho' : ''}`}
       data-panel-kind="trabalho"
       data-panel-id={trabalho.id}
       data-frente={frente.id}
@@ -95,14 +95,18 @@ export function TrabalhoPainel({ frente, trabalho, ordem, indice }: Props) {
               <div className={`tr-impresso${trabalho.midia.inteira ? ' is-inteira' : ''}`}>
                 {trabalho.midia.kind === 'video' ? (
                   <video
-                    src={trabalho.midia.src}
-                    poster={trabalho.midia.poster}
+                    data-poster={trabalho.midia.poster}
                     muted
                     loop
                     playsInline
                     preload="none"
                     aria-label={trabalho.midia.alt}
-                  />
+                  >
+                    {/* sem o segundo media: navegador que não lê media em vídeo
+                        fica com o arquivo grande */}
+                    <source src={trabalho.midia.src} media="(min-width: 768px)" />
+                    <source src={trabalho.midia.celular ?? trabalho.midia.src} />
+                  </video>
                 ) : (
                   <img
                     src={trabalho.midia.src}

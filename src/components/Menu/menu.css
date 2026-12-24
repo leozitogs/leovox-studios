@@ -8,10 +8,17 @@
 }
 
 .balao {
+  position: relative;
   display: block;
   overflow: visible;
   stroke-linejoin: miter;
   stroke-miterlimit: 6;
+}
+
+/* sem a folga de linha embaixo, e com o contorno livre pra passar da caixa */
+.balao > svg {
+  display: block;
+  overflow: visible;
 }
 
 /* a borda de papel separa o balão de qualquer cena: preta, clara ou verde */
@@ -48,8 +55,25 @@
   fill: var(--color-offwhite);
 }
 
-.balao-pontos {
-  fill: var(--color-offwhite);
+.balao-pontos i {
+  /* no desenho de 140 x 132: raio 7, na altura 70, em 37, 58 e 79 */
+  position: absolute;
+  left: 21.4286%;
+  top: 47.7273%;
+  width: 10%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-offwhite);
+  /* no alto contraste do sistema o fundo sumiria, e os pontos com ele */
+  forced-color-adjust: none;
+}
+
+.balao-pontos i:nth-child(2) {
+  left: 36.4286%;
+}
+
+.balao-pontos i:nth-child(3) {
+  left: 51.4286%;
 }
 
 .balao-x {
@@ -127,25 +151,25 @@ html.is-loading .menu:not([data-pouso='disco']) {
 }
 
 /* a fala acompanha a trilha; para junto com ela */
-.menu-botao[data-tocando='true'] .balao-pontos circle {
+.menu-botao[data-tocando='true'] .balao-pontos i {
   animation: balao-fala 0.84s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
 }
 
-.menu-botao[data-tocando='true'] .balao-pontos circle:nth-child(2) {
+.menu-botao[data-tocando='true'] .balao-pontos i:nth-child(2) {
   animation-delay: -0.56s;
 }
 
-.menu-botao[data-tocando='true'] .balao-pontos circle:nth-child(3) {
+.menu-botao[data-tocando='true'] .balao-pontos i:nth-child(3) {
   animation-delay: -0.28s;
 }
 
 @keyframes balao-fala {
   from {
-    transform: translateY(5px);
+    transform: translateY(35.714%);
   }
 
   to {
-    transform: translateY(-6px);
+    transform: translateY(-42.857%);
   }
 }
 

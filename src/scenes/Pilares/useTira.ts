@@ -3,7 +3,7 @@
 // 1. CHEGADA: a luz cai do off-white do manifesto pro #222222 da tira,
 //    função pura do progresso (inalterada desde a decisão 59).
 // 2. CÂMERA: a posição da tira é função pura do scroll dentro do pin.
-//    Cada painel recebe `--d` (distância ao centro, em telas) e o CSS
+//    Cada painel recebe `--pl-d` (distância ao centro, em telas) e o CSS
 //    deriva dele parallax, revelação e inclinação. Parou o scroll, a
 //    gravidade assenta no painel mais próximo: a tela nunca descansa
 //    entre dois (decisões 35 e 47).
@@ -16,6 +16,7 @@ import { paraLaco, tocaLaco } from '../../lib/som'
 import { getLenis } from '../../lib/lenis'
 import { medidaDoPonto } from '../../lib/ponto'
 import { marcarRolagem, navegando, registrarDestino } from '../../lib/navegar'
+import { escreve } from '../../lib/variaveis'
 import { TIRA, TOTAL_TRABALHOS } from './frentes'
 import {
   D_MAX,
@@ -44,6 +45,19 @@ export const STATIC_QUERY = '(prefers-reduced-motion: reduce)'
 // Histerese do liga e desliga de cada painel, em telas de distância.
 const LIGA = 0.38
 const DESLIGA = 0.5
+
+// quem anda com o --pl-d em pilares.css
+const USA_D = [
+  '.tr-capa-folha, .tr-capa-num, .tr-capa-kicker, .tr-capa-nome, .tr-capa-entregas',
+  '.tr-fantasma, .tr-cartao, .tr-midia img, .tr-midia video, .tr-ph',
+  '.tr-fecho-kicker, .tr-fecho-titulo span, .tr-fecho-sub',
+].join(', ')
+
+const poePoster = (painel: HTMLElement) => {
+  painel.querySelectorAll<HTMLVideoElement>('video[data-poster]').forEach((v) => {
+    v.poster = v.dataset.poster ?? ''
+  })
+}
 
 const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3)
 
@@ -82,6 +96,13 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
     if (window.matchMedia(STATIC_QUERY).matches) {
       section.classList.add('is-static')
       paineis.forEach((el) => el.classList.add('is-on'))
+      const vigia = new IntersectionObserver(
+        (lista) => {
+          for (const e of lista) if (e.isIntersecting) poePoster(e.target as HTMLElement)
+        },
+        { rootMargin: '100% 0px' },
+      )
+      paineis.forEach((el) => vigia.observe(el))
       // sem pin, o destino de cada painel é o topo dele na página
       const tirar = paineis.map((el, i) =>
         registrarDestino(`pilares:${TIRA[i]?.id ?? i}`, () =>
@@ -90,6 +111,7 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
       )
       return () => {
         tirar.forEach((t) => t())
+        vigia.disconnect()
         section.classList.remove('is-static')
       }
     }
@@ -126,6 +148,40 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
     let arrivalProgress = 0
     let idle = 0
     const ligado = paineis.map(() => false)
+    // cada valor vai só pra quem o usa em pilares.css
+    const nosPaineis = paineis.map((el) => ({
+      d: escreve([el, ...el.querySelectorAll<HTMLElement>(USA_D)], '--pl-d'),
+      near: escreve(el.querySelectorAll<HTMLElement>('.tr-ph-legenda'), '--pl-near'),
+      reveal: escreve(
+        el.querySelectorAll<HTMLElement>('.tr-sombra, .tr-midia, .tr-fita'),
+        '--pl-reveal',
+      ),
+    }))
+    // o pôster só baixa quando a câmera chega a uma tela e meia do painel
+    const semPoster = new Set(paineis.keys())
+    const nosTicks = ticks.map((tick) => escreve([tick], '--fill'))
+    const inclina = escreve(
+      section.querySelectorAll<HTMLElement>('.tr-fantasma, .tr-fecho-titulo span'),
+      '--pl-skew',
+    )
+    const no = (seletor: string, nome: string) =>
+      escreve(section.querySelectorAll<HTMLElement>(seletor), nome)
+    const chegada = {
+      cor: escreve([paper?.querySelector<HTMLElement>('.story-paper-bg')], '--paper-color'),
+      textura: escreve([paper?.querySelector<HTMLElement>('.story-paper-bg')], '--paper-texture'),
+      pauta: escreve(
+        paper?.querySelectorAll<HTMLElement>('.manifesto, .mf-bg') ?? [],
+        '--paper-lines',
+      ),
+      menu: escreve([header], '--paper-menu'),
+      personagem: no('.pl-personagem', '--pl-personagem-motion'),
+      titulo: no('.pl-lockup', '--pl-title-motion'),
+      camada: no('.pl-lockup', '--pl-title-layer'),
+      verde: no('.pl-mark-star-verde', '--pl-green-motion'),
+      seta: no('.pl-mark-seta', '--pl-arrow-motion'),
+      branca: no('.pl-mark-star-branca, .pl-mark-pixacao', '--pl-white-motion'),
+      papel: no('.pl-cartaz', '--pl-paper-reveal'),
+    }
     const ultimoD = paineis.map(() => Number.NaN)
 
     const ramp = (p: number, start: number, end: number) => {
@@ -143,8 +199,9 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
       const naTira = current > 0 && TIRA[current]?.kind !== 'fecho'
       const alpha =
         current <= 0 ? 1 - ramp(arrivalProgress, 0.12, 0.55) : naTira && !cursorNoTopo ? 0 : 1
-      header?.style.setProperty('--paper-menu', String(alpha))
-      if (header) header.inert = alpha < 0.01
+      chegada.menu(String(alpha))
+      const some = alpha < 0.01
+      if (header && header.inert !== some) header.inert = some
     }
     const onPointer = (ev: PointerEvent) => {
       const noTopo = ev.clientY < 110 * medidaDoPonto()
@@ -194,9 +251,10 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
         const d = clamp(panelOffset(box, x, layout.vw), -D_MAX, D_MAX)
         if (d !== ultimoD[i]) {
           ultimoD[i] = d
-          el.style.setProperty('--d', d.toFixed(4))
-          el.style.setProperty('--near', nearness(d).toFixed(4))
-          el.style.setProperty('--reveal', reveal(d).toFixed(4))
+          if (Math.abs(d) < D_MAX && semPoster.delete(i)) poePoster(el)
+          nosPaineis[i]?.d(d.toFixed(4))
+          nosPaineis[i]?.near(nearness(d).toFixed(4))
+          nosPaineis[i]?.reveal(reveal(d).toFixed(4))
         }
         const ad = Math.abs(d)
         let on = ligado[i] ? ad <= DESLIGA : ad < LIGA
@@ -217,9 +275,9 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
         current = perto
         atualizarTrilho(perto)
       }
-      ticks.forEach((tick, j) => {
+      ticks.forEach((_, j) => {
         const box = layout.panels[tickPanel[j]]
-        if (box) tick.style.setProperty('--fill', railFill(box, x, layout.vw).toFixed(3))
+        if (box) nosTicks[j]?.(railFill(box, x, layout.vw).toFixed(3))
       })
       updateMenu()
     }
@@ -233,7 +291,7 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
     let dedos = 0
     let volta = -1
     const settle = () => {
-      section.style.setProperty('--skew', '0')
+      inclina('0')
       // no meio de uma navegação deliberada (trilho, teclado, menu) a
       // gravidade espera: senão um temporizador antigo assentava no painel
       // de partida e cancelava o clique (teste do trilho instável)
@@ -275,7 +333,7 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
       onUpdate: (self) => {
         section.classList.add('is-andando')
         render(self.scroll() - self.start)
-        section.style.setProperty('--skew', velocitySkew(self.getVelocity()).toFixed(3))
+        inclina(velocitySkew(self.getVelocity()).toFixed(3))
         tentativas = 0
         window.clearTimeout(idle)
         idle = window.setTimeout(settle, 150)
@@ -300,16 +358,16 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
 
     const paintArrival = (p: number) => {
       arrivalProgress = p
-      paper?.style.setProperty('--paper-color', corLuz(ramp(p, 0.2, 0.86)))
-      paper?.style.setProperty('--paper-texture', String(ramp(p, 0.02, 0.88)))
-      paper?.style.setProperty('--paper-lines', String(1 - ramp(p, 0.05, 0.5)))
-      section.style.setProperty('--pl-personagem-motion', String(1 - ramp(p, 0.35, 0.98)))
-      section.style.setProperty('--pl-title-motion', String(1 - ramp(p, 0.39, 0.84)))
-      section.style.setProperty('--pl-title-layer', p < 0.64 ? '0' : '2')
-      section.style.setProperty('--pl-green-motion', String(1 - ramp(p, 0.3, 0.87)))
-      section.style.setProperty('--pl-arrow-motion', String(1 - ramp(p, 0.4, 0.94)))
-      section.style.setProperty('--pl-white-motion', String(1 - ramp(p, 0.49, 1)))
-      section.style.setProperty('--pl-paper-reveal', String(ramp(p, 0.4, 1)))
+      chegada.cor(corLuz(ramp(p, 0.2, 0.86)))
+      chegada.textura(String(ramp(p, 0.02, 0.88)))
+      chegada.pauta(String(1 - ramp(p, 0.05, 0.5)))
+      chegada.personagem(String(1 - ramp(p, 0.35, 0.98)))
+      chegada.titulo(String(1 - ramp(p, 0.39, 0.84)))
+      chegada.camada(p < 0.64 ? '0' : '2')
+      chegada.verde(String(1 - ramp(p, 0.3, 0.87)))
+      chegada.seta(String(1 - ramp(p, 0.4, 0.94)))
+      chegada.branca(String(1 - ramp(p, 0.49, 1)))
+      chegada.papel(String(ramp(p, 0.4, 1)))
       updateMenu()
     }
     const arrival = signature
@@ -509,27 +567,15 @@ export function useTira(sectionRef: RefObject<HTMLElement | null>): void {
       arrival?.kill()
       track.style.removeProperty('transform')
       paineis.forEach((el) => {
-        for (const name of ['--d', '--near', '--reveal']) el.style.removeProperty(name)
         el.classList.remove('is-on')
         el.removeAttribute('inert')
         tocarMidia(el, false)
       })
       paper?.classList.remove('has-paper-transition')
-      for (const name of ['--paper-color', '--paper-texture', '--paper-lines'])
-        paper?.style.removeProperty(name)
-      for (const name of [
-        '--skew',
-        '--pl-personagem-motion',
-        '--pl-title-motion',
-        '--pl-title-layer',
-        '--pl-green-motion',
-        '--pl-arrow-motion',
-        '--pl-white-motion',
-        '--pl-paper-reveal',
-      ])
-        section.style.removeProperty(name)
+      nosPaineis.forEach((p) => Object.values(p).forEach((limpa) => limpa(null)))
+      Object.values(chegada).forEach((limpa) => limpa(null))
+      inclina(null)
       section.classList.remove('is-aceso', 'has-trilho', 'is-andando', 'is-fecho-perto')
-      header?.style.removeProperty('--paper-menu')
       if (header) header.inert = false
     }
   }, [sectionRef])

@@ -83,7 +83,28 @@ button {
 /* A cor do papel na passagem Sobre, Contato: do off-white ao verde da
    marca conforme --passagem-verde (0 a 1, escrita pelo useContato), pelo
    OKLCH, que não acinzenta no meio do caminho */
-html {
+@property --passagem-verde {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --passagem-queda {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --paper-texture {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --paper-lines {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+.sobre,
+.ct-fundo {
   --passagem-cor: color-mix(
     in oklch,
     var(--color-offwhite),
@@ -168,6 +189,7 @@ html {
   inset: 0;
   background: var(--papel-dois) center / cover;
   filter: brightness(0.45);
+  --paper-texture: inherit;
   opacity: var(--paper-texture, 0);
 }
 .has-paper-transition .manifesto,

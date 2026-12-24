@@ -20,6 +20,7 @@ import {
   proximidade,
 } from './folhaFisica'
 import { medidaDoPonto } from '../../lib/ponto'
+import { escreve } from '../../lib/variaveis'
 import { STATIC_QUERY } from './useTira'
 
 const PROPS = ['--f-ang', '--f-rx', '--f-ry', '--f-lift'] as const
@@ -27,6 +28,8 @@ const PROPS = ['--f-ang', '--f-rx', '--f-ry', '--f-lift'] as const
 type Viva = {
   readonly el: HTMLElement
   readonly painel: HTMLElement | null
+  /** a sombra na parede usa os mesmos números da folha */
+  readonly escreve: Record<(typeof PROPS)[number], (v: string | null) => void>
   readonly material: Material
   estado: Folha
   escrita: boolean
@@ -52,6 +55,12 @@ export function useFolhas(sectionRef: RefObject<HTMLElement | null>): void {
         return {
           el,
           painel: el.closest<HTMLElement>('.pl-painel'),
+          escreve: {
+            '--f-ang': escreve([el, el.querySelector<HTMLElement>('.tr-sombra')], '--f-ang'),
+            '--f-rx': escreve([el], '--f-rx'),
+            '--f-ry': escreve([el], '--f-ry'),
+            '--f-lift': escreve([el, el.querySelector<HTMLElement>('.tr-sombra')], '--f-lift'),
+          },
           material: {
             ...base,
             gravidade: base.gravidade * (0.82 + 0.36 * fracao(i * 0.618)),
@@ -91,7 +100,7 @@ export function useFolhas(sectionRef: RefObject<HTMLElement | null>): void {
     const limpar = (f: Viva) => {
       f.estado = novaFolha()
       if (!f.escrita) return
-      for (const p of PROPS) f.el.style.removeProperty(p)
+      for (const p of PROPS) f.escreve[p](null)
       f.escrita = false
     }
 
@@ -119,30 +128,33 @@ export function useFolhas(sectionRef: RefObject<HTMLElement | null>): void {
       fy = py
 
       // leituras primeiro, escritas depois: um único layout por quadro
-      const vivas: Array<{ f: Viva; box: DOMRect }> = []
+      // no toque não há cursor nem mão na folha: medir ali só obrigaria o
+      // navegador a refazer a conta do quadro que a câmera acabou de escrever
+      const vivas: Array<{ f: Viva; box: DOMRect | null }> = []
       for (const f of folhas) {
-        const d = Number.parseFloat(f.painel?.style.getPropertyValue('--d') ?? '')
+        const d = Number.parseFloat(f.painel?.style.getPropertyValue('--pl-d') ?? '')
         const emQuadro = Number.isFinite(d) && Math.abs(d) < 1.1
         if (!emQuadro && pega?.folha !== f) {
           limpar(f)
           continue
         }
-        vivas.push({ f, box: f.el.getBoundingClientRect() })
+        vivas.push({ f, box: cursorFino ? f.el.getBoundingClientRect() : null })
       }
 
       // a física foi afinada em px da arte
       const u = medidaDoPonto()
       let agitado = pega !== null || Math.abs(camV) > 2
       for (const { f, box } of vivas) {
-        const perto = cursorFino ? proximidade(box, px, py, 140 * u) : 0
-        const pivoX = box.left + box.width / 2
-        const alvoMao = pega?.folha === f ? anguloDaMao(pivoX, box.top, px, py) - pega.offset : null
+        const perto = box ? proximidade(box, px, py, 140 * u) : 0
+        const pivoX = box ? box.left + box.width / 2 : 0
+        const alvoMao =
+          box && pega?.folha === f ? anguloDaMao(pivoX, box.top, px, py) - pega.offset : null
         f.estado = passo(
           f.estado,
           {
             prox: perto,
-            alavanca: clamp((py - box.top) / box.height, 0, 1),
-            lado: clamp((px - pivoX) / (box.width / 2), -1, 1),
+            alavanca: box ? clamp((py - box.top) / box.height, 0, 1) : 0,
+            lado: box ? clamp((px - pivoX) / (box.width / 2), -1, 1) : 0,
             vx: perto > 0 ? vx / u : 0,
             vy: perto > 0 ? vy / u : 0,
             camAcc: camAcc / u,
@@ -152,10 +164,10 @@ export function useFolhas(sectionRef: RefObject<HTMLElement | null>): void {
           dt,
         )
         const s = f.estado
-        f.el.style.setProperty('--f-ang', s.ang.toFixed(3))
-        f.el.style.setProperty('--f-rx', s.rx.toFixed(3))
-        f.el.style.setProperty('--f-ry', s.ry.toFixed(3))
-        f.el.style.setProperty('--f-lift', s.lift.toFixed(3))
+        f.escreve['--f-ang'](s.ang.toFixed(3))
+        f.escreve['--f-rx'](s.rx.toFixed(3))
+        f.escreve['--f-ry'](s.ry.toFixed(3))
+        f.escreve['--f-lift'](s.lift.toFixed(3))
         f.escrita = true
         if (perto > 0 || !emRepouso(s)) agitado = true
       }

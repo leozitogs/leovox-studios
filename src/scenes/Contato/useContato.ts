@@ -12,6 +12,7 @@ import { type RefObject, useEffect } from 'react'
 import { gsap, ScrollTrigger } from '../../lib/gsap'
 import { ANCORA, mao, mudarMegafone } from '../../lib/megafone'
 import { irPara, pedirQuadroLivre, registrarDestino } from '../../lib/navegar'
+import { escreve } from '../../lib/variaveis'
 import { INICIO, passagem } from './passagem'
 import { criarSomDoGrito } from './somDoGrito'
 
@@ -61,12 +62,18 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
 
     // ---------- a passagem e a subida ----------
     // A folha do Sobre e as provas são de outra cena: o recado vai por
-    // variáveis no html, que o sobre.css lê.
-    const raiz = document.documentElement
+    // variáveis em cada peça, que o sobre.css lê.
+    const folha = document.querySelector<HTMLElement>('.sobre')
+    const provas = document.querySelectorAll<HTMLElement>('.sv-prova')
+    const fundo = section.querySelector<HTMLElement>('.ct-fundo')
+    const rotulos = document.querySelectorAll<HTMLElement>('.sv-varal .sv-rot')
+    const poeFolha = escreve([folha], '--passagem-sobre')
+    const poeQueda = escreve(provas, '--passagem-queda')
+    const poeVerde = escreve([folha, fundo, ...rotulos], '--passagem-verde')
     const limpar = () => {
-      raiz.style.removeProperty('--passagem-sobre')
-      raiz.style.removeProperty('--passagem-queda')
-      raiz.style.removeProperty('--passagem-verde')
+      poeFolha(null)
+      poeQueda(null)
+      poeVerde(null)
     }
     let ultimo = Number.NaN
     const passar = (base: number, forcar = false) => {
@@ -79,13 +86,10 @@ export function useContato(sectionRef: RefObject<HTMLElement | null>): void {
       const queda = reduzido ? 0 : p.queda
       const verde = p.tinta
       section.dataset.verde = verde.toFixed(3)
-      if (trava > 0) {
-        raiz.style.setProperty('--passagem-sobre', `translateY(${(trava * 100).toFixed(3)}vh)`)
-      } else raiz.style.removeProperty('--passagem-sobre')
-      if (queda > 0) raiz.style.setProperty('--passagem-queda', queda.toFixed(4))
-      else raiz.style.removeProperty('--passagem-queda')
+      poeFolha(trava > 0 ? `translateY(${(trava * 100).toFixed(3)}vh)` : null)
+      poeQueda(queda > 0 ? queda.toFixed(4) : null)
       // a folha do Sobre e o fundo do Contato mudam de cor juntos
-      raiz.style.setProperty('--passagem-verde', verde.toFixed(4))
+      poeVerde(verde.toFixed(4))
     }
     const onTamanho = () => passar(ultimo, true)
     window.addEventListener('resize', onTamanho)

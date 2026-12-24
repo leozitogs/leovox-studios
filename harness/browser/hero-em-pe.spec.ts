@@ -42,7 +42,8 @@ for (const [width, height] of TELAS) {
         a: caixa('.headline-ghost .hl-a'),
         b: caixa('.headline-ghost .hl-b'),
         mascote: caixa('.hero-mascote-vivo'),
-        globo: caixa('.globe-hub'),
+        // no celular o globo não existe: o menu leva aos projetos
+        globo: document.querySelector('.globe-hub') && caixa('.globe-hub'),
         canto: caixa(innerWidth < 768 ? '.menu-botao' : '.soundtrack-toggle'),
       }
     })
@@ -68,6 +69,8 @@ for (const [width, height] of TELAS) {
     expect(m.b.d).toBeLessThanOrEqual(width)
     expect(m.b.b).toBeLessThan(m.mascote.y + m.mascote.h * 0.12)
 
+    expect(m.globo === null).toBe(celular)
+    if (!m.globo) return
     const cruza =
       m.globo.x < m.canto.d &&
       m.canto.x < m.globo.d &&

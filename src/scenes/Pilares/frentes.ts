@@ -17,6 +17,8 @@ export type Midia = {
   readonly kind: 'image' | 'video'
   readonly src: string
   readonly poster?: string
+  /** O mesmo vídeo em 800 px, com metade do peso. */
+  readonly celular?: string
   readonly alt: string
   /** Prancha com várias cenas: aparece inteira, sem a sobra do paralaxe. */
   readonly inteira?: boolean
@@ -101,6 +103,7 @@ export const TRABALHOS: readonly Trabalho[] = [
     midia: {
       kind: 'video',
       src: '/works/pilares/amaranthos.mp4',
+      celular: '/works/pilares/amaranthos-celular.mp4',
       poster: '/works/pilares/amaranthos-poster.webp',
       alt: 'Site da Amaranthos gravado em uso: a câmera entra por um portal de flores, chega a um buquê lilás na floresta e volta',
       inteira: true,
@@ -117,6 +120,7 @@ export const TRABALHOS: readonly Trabalho[] = [
     midia: {
       kind: 'video',
       src: '/works/pilares/leovox-site.mp4',
+      celular: '/works/pilares/leovox-site-celular.mp4',
       poster: '/works/pilares/leovox-site-poster.webp',
       alt: 'Este site gravado em uso: a escolha do som no disco de vinil, a abertura com o mascote, o manifesto, os trabalhos e o contato',
       inteira: true,
@@ -133,6 +137,7 @@ export const TRABALHOS: readonly Trabalho[] = [
     midia: {
       kind: 'video',
       src: '/works/pilares/image-pipelines.mp4',
+      celular: '/works/pilares/image-pipelines-celular.mp4',
       poster: '/works/pilares/image-pipelines-poster.webp',
       alt: 'Motor de flyers em ação: cada imagem recebe nota em nove critérios, volta para conserto quando reprova e só sai aprovada. Foram 20 tentativas, 11 reprovadas e 9 aprovadas',
       inteira: true,
@@ -151,6 +156,7 @@ export const TRABALHOS: readonly Trabalho[] = [
     midia: {
       kind: 'video',
       src: '/works/pilares/analista-agentico.mp4',
+      celular: '/works/pilares/analista-agentico-celular.mp4',
       poster: '/works/pilares/analista-agentico-poster.webp',
       alt: 'Modelo de IA que transforma pergunta em português em consulta ao banco de dados. Antes do treino acertava 18 de 44 consultas, depois passou a acertar 32. Quando a pergunta é ambígua, ele pede esclarecimento',
       inteira: true,

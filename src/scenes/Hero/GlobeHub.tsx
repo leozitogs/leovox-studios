@@ -4,6 +4,7 @@
 // menu (lib/navegar), por dentro do Lenis.
 
 import { type MouseEvent, useCallback } from 'react'
+import { useCelular } from '../../hooks/useCelular'
 import { irPara } from '../../lib/navegar'
 
 // a arte do globo (component-globe.webp, 1674 x 1184) é uma elipse com o
@@ -15,10 +16,14 @@ const RY = 672
 const ARCO = `M ${CX - RX} ${CY} A ${RX} ${RY} 0 0 1 ${CX + RX} ${CY}`
 
 export function GlobeHub() {
+  const celular = useCelular()
   const aoClicar = useCallback((ev: MouseEvent<HTMLAnchorElement>) => {
     ev.preventDefault()
     void irPara('pilares:identidade-01')
   }, [])
+
+  // no celular quem leva aos trabalhos é o balão do menu
+  if (celular) return null
 
   return (
     <a className="globe-hub" href="#pilares" onClick={aoClicar} aria-label="Ver o portfólio">

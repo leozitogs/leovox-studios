@@ -14,6 +14,7 @@ import { gsap } from '../lib/gsap'
 import { escolheSom, mudaPouso } from '../lib/som'
 import { hasWebGL } from '../lib/webgl'
 import type { Palco } from './palco'
+import { ARTE_SELO } from './selo'
 import './som.css'
 
 /** Rede lenta ou 3D que não veio: a pergunta entra sem o disco 3D. */
@@ -210,7 +211,7 @@ export function SoltaOSom({ marcaRef, segue, prepara, assentou, aoFim }: Props) 
           </div>
           {plano ? (
             <div className="som-plano" aria-hidden="true">
-              <img src="/textures/selo-disco.webp" alt="" />
+              <img src={ARTE_SELO} alt="" />
             </div>
           ) : null}
         </div>

@@ -5,6 +5,7 @@
 // cima de DESENVOLVA. No fechamento, a cena vira uma foto presa ao papel.
 
 import { useEffect, useRef, type RefObject } from 'react'
+import { ehCelular } from '../../hooks/useCelular'
 import { onPrepara, onReveal } from '../../lib/reveal'
 import { tocaLaco } from '../../lib/som'
 import { PautaPalco } from '../../components/Pauta'
@@ -18,6 +19,20 @@ import './hero.css'
 interface HeroProps {
   videoRef: RefObject<HTMLVideoElement | null>
 }
+
+// no celular o mascote aparece menor: vídeo em 720p e desenho em 1920 px,
+// com menos da metade do trabalho pra abrir cada quadro
+const ARTE = ehCelular()
+  ? {
+      video: '/animation/mascote-hero-celular.webm',
+      recorte: '/animation/mascote-hero-safari-celular.mp4',
+      parado: '/branding/mascot/mascot-full-body/mascot-hero-fallback-celular.webp',
+    }
+  : {
+      video: '/animation/mascote-hero.webm',
+      recorte: '/animation/mascote-hero-safari.mp4',
+      parado: '/branding/mascot/mascot-full-body/mascot-hero-fallback.webp',
+    }
 
 export function Hero({ videoRef }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -188,16 +203,8 @@ export function Hero({ videoRef }: HeroProps) {
           <video
             ref={videoRef}
             className={SEM_ALFA_NO_VIDEO ? 'hero-mascote-fonte' : 'hero-mascote hero-mascote-vivo'}
-            src={
-              SEM_ALFA_NO_VIDEO
-                ? '/animation/mascote-hero-safari.mp4'
-                : '/animation/mascote-hero.webm'
-            }
-            poster={
-              SEM_ALFA_NO_VIDEO
-                ? undefined
-                : '/branding/mascot/mascot-full-body/mascot-hero-fallback.webp'
-            }
+            src={SEM_ALFA_NO_VIDEO ? ARTE.recorte : ARTE.video}
+            poster={SEM_ALFA_NO_VIDEO ? undefined : ARTE.parado}
             preload="auto"
             aria-hidden="true"
             muted
@@ -216,7 +223,7 @@ export function Hero({ videoRef }: HeroProps) {
           <img
             ref={mascoteStaticRef}
             className="hero-mascote hero-mascote-static"
-            src="/branding/mascot/mascot-full-body/mascot-hero-fallback.webp"
+            src={ARTE.parado}
             alt=""
             draggable={false}
           />
