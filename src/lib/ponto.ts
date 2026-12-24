@@ -3,8 +3,20 @@
 // anima ou desenha em px multiplica por ele.
 
 /** Quantos px de tela vale um px da arte: 1 até o Full HD, 2 em 4K, 4 em 8K. */
-export function medidaDoPonto(w = window.innerWidth, h = window.innerHeight): number {
+function ponto(w: number, h: number): number {
   return w >= 1920 && h >= 900 ? Math.max(1, Math.min(w / 1920, h / 1080)) : 1
+}
+
+// perguntar o tamanho da janela no meio de um quadro obriga o navegador a
+// refazer a conta da página. Ele só muda no resize: guarda até lá
+let daJanela = 0
+if (typeof window !== 'undefined')
+  window.addEventListener('resize', () => (daJanela = 0), { capture: true, passive: true })
+
+export function medidaDoPonto(w?: number, h?: number): number {
+  if (w !== undefined && h !== undefined) return ponto(w, h)
+  daJanela ||= ponto(window.innerWidth, window.innerHeight)
+  return daJanela
 }
 
 /** O `--arte` do global.css: um centésimo da largura da arte, que no ultrawide

@@ -2,6 +2,7 @@
 // O brilho é gravura: as fatias de luz são feitas dos próprios sulcos, que
 // engrossam no meio da fatia. Nada de degradê nem de luz difusa.
 
+import { ARTE_SELO } from './selo'
 import {
   BoxGeometry,
   type BufferGeometry,
@@ -73,7 +74,7 @@ export async function carregaArtes() {
     return t
   }
   const [selo, mini] = await Promise.all([
-    imagem('/textures/selo-disco.webp'),
+    imagem(ARTE_SELO),
     imagem(`data:image/svg+xml,${encodeURIComponent(MINI)}`),
   ])
   return { selo, mini }

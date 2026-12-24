@@ -7,7 +7,7 @@ const desvioDoAtivo = () => {
   const cena = document.querySelector<HTMLElement>('[data-harness-scene="pilares"]')!
   const ids = [...cena.querySelectorAll<HTMLElement>('.pl-track > *')]
   const ativo = ids.find((el) => el.dataset.panelId === cena.dataset.panel)
-  return Math.abs(Number.parseFloat(ativo?.style.getPropertyValue('--d') || 'NaN'))
+  return Math.abs(Number.parseFloat(ativo?.style.getPropertyValue('--pl-d') || 'NaN'))
 }
 
 test('parado no meio da travessia, a tira assenta num painel', async ({ app }) => {
@@ -72,6 +72,25 @@ test('as folhas soltas balançam com o cursor e voltam ao prumo', async ({ app }
 
   await app.mouse.move(5, 5)
   await expect.poll(async () => Math.abs((await ler()).ang), { timeout: 8000 }).toBeLessThan(0.3)
+})
+
+test('a inclinação da tira muda macio, sem salto', async ({ app }) => {
+  test.skip(!DESKTOP.includes(test.info().project.name), 'A tira pina em laptop e desktop')
+  await app.evaluate(() => window.__LEOVOX_HARNESS__!.setProgress('pilares', 0.3))
+  await app.evaluate(() => window.__LEOVOX_HARNESS__!.settle(3000))
+  for (const alvo of ['.tr-fantasma', '.tr-fecho-titulo span']) {
+    const el = app.locator(alvo).first()
+    const ler = () => el.evaluate((e) => Number(getComputedStyle(e).getPropertyValue('--pl-skew')))
+    // a chegada também inclina: espera voltar ao prumo
+    await expect.poll(ler).toBe(0)
+    const logo = await el.evaluate(async (e: HTMLElement) => {
+      e.style.setProperty('--pl-skew', '6')
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      return Number(getComputedStyle(e).getPropertyValue('--pl-skew'))
+    })
+    expect(logo).toBeLessThan(6)
+    await expect.poll(ler).toBe(6)
+  }
 })
 
 test('a ficha do trabalho sai quando a tira assenta e não cobre a peça', async ({ app }) => {

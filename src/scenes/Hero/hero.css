@@ -428,6 +428,12 @@
     no-repeat;
 }
 
+@media (max-width: 767px) {
+  .hero-mascote-recorte:not(.is-vivo) {
+    background-image: url('/branding/mascot/mascot-full-body/mascot-hero-fallback-celular.webp');
+  }
+}
+
 .hero-paper {
   position: absolute;
   inset: 0;
@@ -446,8 +452,8 @@
 .globe-hub {
   position: absolute;
   right: 3vw;
-  /* no celular a cena mede a tela sem a barra de endereço: o globo desconta
-     a barra pra não nascer debaixo dela */
+  /* no tablet a cena mede a tela sem a barra de endereço: o globo desconta
+     a barra pra não nascer debaixo dela. No celular ele não existe */
   bottom: calc(100vh - 100svh + 5vh);
   display: block;
   width: clamp(88 * var(--ponto), 7.6vw, 136 * var(--ponto));

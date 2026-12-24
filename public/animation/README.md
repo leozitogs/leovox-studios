@@ -89,3 +89,13 @@ cor na metade de cima e a máscara na de baixo. Só o motor da Apple usa
 ```
 ffmpeg -c:v libvpx -i mascote-hero.webm -filter_complex "[0]scale=1600:900,format=rgba,split[a][b];[b]alphaextract,format=rgb24[m];[a]format=rgb24[c];[c][m]vstack,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -crf 19 -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart -an mascote-hero-safari.mp4
 ```
+
+## Versões do celular
+
+Até 767px de largura o Hero pede arquivos menores (`src/scenes/Hero/index.tsx`).
+Trocou o `mascote-hero.webm` ou o do Safari, gere os dois de novo:
+
+```
+ffmpeg -c:v libvpx -i mascote-hero.webm -vf "scale=1280:720:flags=lanczos,format=yuva420p" -c:v libvpx -deadline good -cpu-used 1 -crf 16 -b:v 900k -qmin 0 -qmax 38 -auto-alt-ref 0 -g 121 -an mascote-hero-celular.webm
+ffmpeg -i mascote-hero-safari.mp4 -vf "scale=1280:1440:flags=lanczos,format=yuv420p" -c:v libx264 -preset slow -crf 24 -profile:v high -movflags +faststart -an mascote-hero-safari-celular.mp4
+```

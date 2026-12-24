@@ -15,6 +15,7 @@ import { type RefObject, useEffect } from 'react'
 import { gsap, ScrollTrigger } from '../../lib/gsap'
 import { registrarDestino } from '../../lib/navegar'
 import { medidaDoPonto } from '../../lib/ponto'
+import { escreve } from '../../lib/variaveis'
 import {
   type Folha,
   type Material,
@@ -88,13 +89,17 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
     // o fecho é o pin dos Pilares, uma tela mais longo (useTira).
     const noToque = window.matchMedia('(hover: none)').matches
     const pilares = document.querySelector<HTMLElement>('.pilares')
+    const poeCobre = escreve(
+      [pilares, pilares?.querySelector<HTMLElement>('.tr-fecho-folha')],
+      '--cobre',
+    )
     let cobreAtual = -1
     const cobrir = (p: number) => {
       if (!pilares || Math.abs(p - cobreAtual) < 0.0005) return
       cobreAtual = p
       if (!noToque)
         pilares.style.translate = p > 0 ? `0 ${(p * window.innerHeight).toFixed(1)}px` : ''
-      pilares.style.setProperty('--cobre', p.toFixed(4))
+      poeCobre(p.toFixed(4))
     }
     const antesDoRefresh = () => {
       cobreAtual = -1
@@ -133,9 +138,15 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
     const cursorFino = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     const provas = Array.from(section.querySelectorAll<HTMLElement>('.sv-prova')).map((el, i) => ({
       el,
+      sag: escreve([el], '--sag'),
+      fio: escreve(el.querySelectorAll<SVGElement>('.sv-corda-fio'), '--fio-ang'),
+      ang: escreve([el, ...el.querySelectorAll<SVGElement>('.sv-corda-fio')], '--f-ang'),
+      rx: escreve([el], '--f-rx'),
+      ry: escreve([el], '--f-ry'),
       estado: novaFolha() as Folha,
       material: { ...PROVA, gravidade: PROVA.gravidade * (0.86 + 0.12 * i) },
     }))
+    let linhaAtual = ''
     let px = -1e5
     let py = -1e5
     let fx = px
@@ -155,16 +166,19 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
     let sentido = 1
     let ultimo = performance.now()
 
+    const poeRevela = tiras.map((t) =>
+      escreve([t, ...t.querySelectorAll<HTMLElement>('.sv-papel-foto')], '--revela'),
+    )
     const atualizarLeitura = () => {
       const vh = window.innerHeight
-      for (const t of tiras) {
+      tiras.forEach((t, i) => {
         const r = t.getBoundingClientRect()
         const d = (r.top + r.height / 2 - vh * 0.5) / vh
-        t.style.setProperty('--revela', revelacao(d).toFixed(3))
+        poeRevela[i]?.(revelacao(d).toFixed(3))
         const circulada = t.classList.contains('is-circulada')
         if (!circulada && d < CIRCULA) t.classList.add('is-circulada')
         else if (circulada && d > DESCIRCULA) t.classList.remove('is-circulada')
-      }
+      })
       if (tese) {
         const r = tese.getBoundingClientRect()
         const d = (r.top + r.height / 2 - vh * 0.5) / vh
@@ -174,12 +188,29 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
       }
     }
 
+    // no toque não há cursor pra soprar as provas: com a rolagem parada e
+    // tudo assentado, o varal descansa e não mede mais nada
+    let varalQuieto = false
+    let varalPerto = false
+    const vigiaVaral = new IntersectionObserver(
+      (lista) => {
+        for (const e of lista) varalPerto = e.isIntersecting
+      },
+      { rootMargin: '20% 0px' },
+    )
+    if (varal) vigiaVaral.observe(varal)
     const tique = () => {
       if (!ativa && !pega) return
       const agora = performance.now()
       const dt = clamp((agora - ultimo) / 1000, 1 / 240, 0.05)
       ultimo = agora
-      const vh = window.innerHeight
+
+      // as medidas vêm antes de qualquer escrita: medir depois de mexer
+      // obriga o navegador a refazer a conta da página no meio do quadro
+      const andando = Math.abs(velocidade) > 1 || Math.abs(aceleracao) > 1
+      const varalVivo = varalPerto && (cursorFino || andando || !varalQuieto)
+      const fr = varalVivo ? fioSvg?.getBoundingClientRect() : undefined
+      const caixas = fr ? provas.map((p) => p.el.getBoundingClientRect()) : []
 
       // fitas: base lenta, mais rápidas quanto mais rápida a rolagem
       // velocidades e alcances foram afinados em px da arte
@@ -197,59 +228,61 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
       }
 
       // varal: o fio cede, as provas balançam
-      if (varal && fio && fioSvg) {
-        const vr = varal.getBoundingClientRect()
-        if (vr.bottom > -vh * 0.2 && vr.top < vh * 1.2) {
-          const flecha = flechaDoFio(velocidade / u)
-          fio.setAttribute('d', `M0 2 Q 50 ${(2 + flecha).toFixed(2)} 100 2`)
-          const fr = fioSvg.getBoundingClientRect()
-          if (fx < -1e4) {
-            fx = px
-            fy = py
-          }
-          vx += ((px - fx) / dt - vx) * 0.35
-          vy += ((py - fy) / dt - vy) * 0.35
+      if (fio && fr) {
+        varalQuieto = !andando
+        const flecha = flechaDoFio(velocidade / u)
+        const linha = `M0 2 Q 50 ${(2 + flecha).toFixed(2)} 100 2`
+        // mesmo igual, o atributo refaz o desenho
+        if (linha !== linhaAtual) fio.setAttribute('d', linha)
+        linhaAtual = linha
+        if (fx < -1e4) {
           fx = px
           fy = py
-          for (const p of provas) {
-            const box = p.el.getBoundingClientRect()
-            const pivoX = box.left + box.width / 2
-            const t = clamp((pivoX - fr.left) / Math.max(1, fr.width))
-            const sag = `${(4 * t * (1 - t) * flecha * u).toFixed(1)}px`
-            p.el.style.setProperty('--sag', sag)
-            // a inclinação do fio ali: o pedaço de fio da corda acompanha
-            const inclina = Math.atan((4 * (1 - 2 * t) * flecha * u) / Math.max(1, fr.width))
-            p.el.style.setProperty('--fio-ang', ((inclina * 180) / Math.PI).toFixed(3))
-            const perto = cursorFino ? proximidade(box, px, py, 140 * u) : 0
-            const alvoMao =
-              pega?.prova === p ? anguloDaMao(pivoX, box.top, px, py) - pega.offset : null
-            p.estado = passo(
-              p.estado,
-              {
-                prox: perto,
-                alavanca: clamp((py - box.top) / box.height),
-                lado: clamp((px - pivoX) / (box.width / 2), -1, 1),
-                vx: perto > 0 ? vx / u : 0,
-                vy: perto > 0 ? vy / u : 0,
-                // a rolagem vertical sacode o varal de lado
-                camAcc: (aceleracao / u) * 0.6,
-                alvoMao,
-              },
-              p.material,
-              dt,
-            )
-            const s = p.estado
-            if (emRepouso(s) && !pega) {
-              p.el.style.removeProperty('--f-ang')
-              p.el.style.removeProperty('--f-rx')
-              p.el.style.removeProperty('--f-ry')
-              continue
-            }
-            p.el.style.setProperty('--f-ang', s.ang.toFixed(3))
-            p.el.style.setProperty('--f-rx', s.rx.toFixed(3))
-            p.el.style.setProperty('--f-ry', s.ry.toFixed(3))
-          }
         }
+        vx += ((px - fx) / dt - vx) * 0.35
+        vy += ((py - fy) / dt - vy) * 0.35
+        fx = px
+        fy = py
+        provas.forEach((p, i) => {
+          const box = caixas[i]
+          if (!box) return
+          const pivoX = box.left + box.width / 2
+          const t = clamp((pivoX - fr.left) / Math.max(1, fr.width))
+          const sag = `${(4 * t * (1 - t) * flecha * u).toFixed(1)}px`
+          p.sag(sag)
+          // a inclinação do fio ali: o pedaço de fio da corda acompanha
+          const inclina = Math.atan((4 * (1 - 2 * t) * flecha * u) / Math.max(1, fr.width))
+          p.fio(((inclina * 180) / Math.PI).toFixed(3))
+          const perto = cursorFino ? proximidade(box, px, py, 140 * u) : 0
+          const alvoMao =
+            pega?.prova === p ? anguloDaMao(pivoX, box.top, px, py) - pega.offset : null
+          p.estado = passo(
+            p.estado,
+            {
+              prox: perto,
+              alavanca: clamp((py - box.top) / box.height),
+              lado: clamp((px - pivoX) / (box.width / 2), -1, 1),
+              vx: perto > 0 ? vx / u : 0,
+              vy: perto > 0 ? vy / u : 0,
+              // a rolagem vertical sacode o varal de lado
+              camAcc: (aceleracao / u) * 0.6,
+              alvoMao,
+            },
+            p.material,
+            dt,
+          )
+          const s = p.estado
+          if (!emRepouso(s)) varalQuieto = false
+          if (emRepouso(s) && !pega) {
+            p.ang(null)
+            p.rx(null)
+            p.ry(null)
+            return
+          }
+          p.ang(s.ang.toFixed(3))
+          p.rx(s.rx.toFixed(3))
+          p.ry(s.ry.toFixed(3))
+        })
       }
 
       // a rolagem parou: a velocidade cai sozinha entre um onUpdate e outro
@@ -347,6 +380,7 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
     return () => {
       gsap.ticker.remove(tique)
       vigiaFitas.disconnect()
+      vigiaVaral.disconnect()
       st.kill()
       ScrollTrigger.removeEventListener('refreshInit', antesDoRefresh)
       window.removeEventListener('pointermove', onCor)
@@ -362,7 +396,7 @@ export function useSobre(sectionRef: RefObject<HTMLElement | null>): void {
       })
       if (pilares) {
         pilares.style.translate = ''
-        pilares.style.removeProperty('--cobre')
+        poeCobre(null)
       }
       offDestino()
     }

@@ -135,7 +135,7 @@ try {
       page.evaluate(() => {
         const cena = document.querySelector('.pilares')
         const ativo = cena.querySelector(`[data-panel-id="${cena.dataset.panel}"]`)
-        const d = Number.parseFloat(ativo?.style.getPropertyValue('--d') || 'NaN')
+        const d = Number.parseFloat(ativo?.style.getPropertyValue('--pl-d') || 'NaN')
         return { painel: cena.dataset.panel, d: Math.abs(d) }
       })
 

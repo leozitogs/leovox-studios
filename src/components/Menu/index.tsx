@@ -12,12 +12,12 @@ import { startLenis, stopLenis } from '../../lib/lenis'
 import { irPara } from '../../lib/navegar'
 import { escolheSom, usePouso, useTrilha } from '../../lib/som'
 import { NAV_ITENS, type SecaoId, secaoCorrente } from '../Header/useNav'
+import { CELULAR } from '../../hooks/useCelular'
 import { Disco } from '../Soundtrack/Disco'
 import { BalaoGrande, BalaoPequeno } from './Balao'
 import './menu.css'
 
 const SAI_MS = 200
-const CELULAR = '(max-width: 767px)'
 
 /** Leva o foco à seção escolhida: o leitor de tela continua de lá. */
 function focaDestino(alvo: string) {

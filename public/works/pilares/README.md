@@ -49,3 +49,5 @@ Pasta sugerida: `public/works/pilares/tecnologia/`
 - SVG é preferido para marcas e símbolos.
 - Imagens raster devem preservar margem para crops responsivos.
 - Vídeos entram mudos, em loop, com poster e `preload="metadata"`.
+- Cada vídeo tem uma versão `-celular.mp4`, de 800x500, servida até 767px:
+  `ffmpeg -i nome.mp4 -vf "scale=800:500:flags=lanczos,format=yuv420p" -c:v libx264 -preset slow -crf 27 -profile:v high -movflags +faststart -an nome-celular.mp4`

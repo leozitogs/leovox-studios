@@ -7,32 +7,38 @@ const SELO = 'M88 9 L113 5 L134 21 L131 48 L107 57 L84 43 Z'
 
 export function BalaoPequeno({ fechar = false }: { fechar?: boolean }) {
   return (
-    <svg className="balao" viewBox="0 0 140 132" aria-hidden="true" focusable="false">
-      <g className="balao-papel">
-        <path d={COROA} />
-        <path d={CORPO} />
-        <path d={CORPO} transform="translate(5 5)" />
-        {fechar ? null : <path d={SELO} />}
-      </g>
-      <path className="balao-coroa" d={COROA} />
-      <path className="balao-sombra" d={CORPO} transform="translate(5 5)" />
-      <path className="balao-corpo" d={CORPO} />
-      <path className="balao-lasca" d="M17 49 L43 39.5 L27 52 L17 66 Z" />
-      <path className="balao-lasca" d="M109 60 L112 91 L86 93.5 L104 82 Z" />
-      {fechar ? (
-        <path className="balao-x" d="M42 52 L79 83 M79 51 L43 85" />
-      ) : (
-        <>
-          <g className="balao-pontos">
-            <circle cx="37" cy="70" r="7" />
-            <circle cx="58" cy="70" r="7" />
-            <circle cx="79" cy="70" r="7" />
-          </g>
-          <path className="balao-sombra" d={SELO} transform="translate(3 4)" />
-          <path className="balao-selo" d={SELO} />
-        </>
+    <span className="balao" aria-hidden="true">
+      <svg viewBox="0 0 140 132" focusable="false">
+        <g className="balao-papel">
+          <path d={COROA} />
+          <path d={CORPO} />
+          <path d={CORPO} transform="translate(5 5)" />
+          {fechar ? null : <path d={SELO} />}
+        </g>
+        <path className="balao-coroa" d={COROA} />
+        <path className="balao-sombra" d={CORPO} transform="translate(5 5)" />
+        <path className="balao-corpo" d={CORPO} />
+        <path className="balao-lasca" d="M17 49 L43 39.5 L27 52 L17 66 Z" />
+        <path className="balao-lasca" d="M109 60 L112 91 L86 93.5 L104 82 Z" />
+        {fechar ? (
+          <path className="balao-x" d="M42 52 L79 83 M79 51 L43 85" />
+        ) : (
+          <>
+            <path className="balao-sombra" d={SELO} transform="translate(3 4)" />
+            <path className="balao-selo" d={SELO} />
+          </>
+        )}
+      </svg>
+      {/* os pontos dançam por cima, cada um na sua camada: dentro do desenho,
+          o balão inteiro se refazia a cada quadro */}
+      {fechar ? null : (
+        <span className="balao-pontos">
+          <i />
+          <i />
+          <i />
+        </span>
       )}
-    </svg>
+    </span>
   )
 }
 

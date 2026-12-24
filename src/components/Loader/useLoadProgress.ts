@@ -4,13 +4,16 @@
 // pra sempre.
 
 import { useEffect, useRef, type RefObject } from 'react'
+import { ehCelular } from '../../hooks/useCelular'
 import { fundos } from '../../lib/formatos'
 import { combineMarks, type Marks } from './progressMath'
 
 const KEY_IMAGES = [
   '/background/bg-predios-frente.webp',
   '/branding/typography/leovox-grafism.webp',
-  '/branding/mascot/mascot-full-body/mascot-hero-fallback.webp',
+  ehCelular()
+    ? '/branding/mascot/mascot-full-body/mascot-hero-fallback-celular.webp'
+    : '/branding/mascot/mascot-full-body/mascot-hero-fallback.webp',
 ]
 
 const FAILSAFE_MS = 9000

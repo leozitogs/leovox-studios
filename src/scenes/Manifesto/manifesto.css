@@ -138,6 +138,7 @@
   background: var(--papel) top center / max(100%, 1440 * var(--ponto)) auto repeat-y;
   filter: grayscale(1);
   mix-blend-mode: multiply;
+  --paper-lines: inherit;
   opacity: calc(0.18 * var(--paper-lines, 1));
   pointer-events: none;
   /* a folha entra em cruz com a costura do hero (sem degrau no topo) e
@@ -171,6 +172,7 @@
   height: 100vh;
   background: var(--papel) center / cover no-repeat;
   mix-blend-mode: multiply;
+  --paper-lines: inherit;
   opacity: calc(0.26 * var(--paper-lines, 1));
   transform: scaleY(-1);
   pointer-events: none;

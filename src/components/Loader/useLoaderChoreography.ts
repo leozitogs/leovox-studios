@@ -16,6 +16,8 @@ import { useEffect, type RefObject } from 'react'
 import { gsap, ScrollTrigger } from '../../lib/gsap'
 import { approach } from './progressMath'
 import { startLenis } from '../../lib/lenis'
+import { hasWebGL } from '../../lib/webgl'
+import { ARTE_SELO } from '../../som/selo'
 import { medidaDoPonto } from '../../lib/ponto'
 import { dispatchPrepara, dispatchReveal } from '../../lib/reveal'
 
@@ -90,6 +92,12 @@ export function useLoaderChoreography({
     const dance = gsap.timeline({
       onComplete: () => {
         danceDone = true
+        // a marca parou: é a hora de abrir o pacote da cena do disco, que
+        // vem a seguir. Antes disso a dança engasgaria no celular
+        if (hasWebGL()) {
+          void import('../../som/palco').catch(() => {})
+          new Image().src = ARTE_SELO
+        }
       },
     })
     dance

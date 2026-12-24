@@ -4,6 +4,7 @@
 
 import { type MouseEvent, useCallback, useEffect, useRef } from 'react'
 import { gsap } from '../../lib/gsap'
+import { ehCelular } from '../../hooks/useCelular'
 import { getLenis } from '../../lib/lenis'
 import { irPara, registrarDestino } from '../../lib/navegar'
 
@@ -87,6 +88,8 @@ export function useNav() {
     }
 
     const atualizar = () => {
+      // no celular a pill não existe: quem navega é o balão (components/Menu)
+      if (ehCelular()) return
       const agora = secaoCorrente()
       if (agora === corrente) return
       corrente = agora
@@ -109,7 +112,12 @@ export function useNav() {
     const lenis = getLenis()
     lenis?.on('scroll', agendar)
     window.addEventListener('scroll', agendar, { passive: true })
-    window.addEventListener('resize', pintar)
+    // saiu do celular: a pill aparece já na seção certa
+    const aoMedir = () => {
+      atualizar()
+      pintar()
+    }
+    window.addEventListener('resize', aoMedir)
 
     atualizar()
 
@@ -118,7 +126,7 @@ export function useNav() {
       cancelAnimationFrame(pendente)
       lenis?.off('scroll', agendar)
       window.removeEventListener('scroll', agendar)
-      window.removeEventListener('resize', pintar)
+      window.removeEventListener('resize', aoMedir)
     }
   }, [])
 
